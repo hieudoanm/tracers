@@ -38,7 +38,14 @@ fn detects_django_on_fixture() {
         .find(|f| f.name == "django")
         .unwrap();
     assert_eq!(django.display_name, "Django");
-    assert_eq!(django.version.as_deref(), Some("6.1.3"));
+    // Version comes from the fixture's requirements.txt — read it there so
+    // dependency bumps (e.g. Renovate) don't require test edits.
+    let requirements = std::fs::read_to_string(path.join("requirements.txt")).unwrap();
+    let pinned = requirements
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("django=="))
+        .expect("fixture requirements.txt must pin django==<version>");
+    assert_eq!(django.version.as_deref(), Some(pinned));
 }
 
 #[test]
