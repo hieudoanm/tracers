@@ -3,5 +3,11 @@
   "version": "1.0.0",
   "dependencies": {
     "vue": "3.5.46"
-  }
+  },
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "license": "MIT"
 }

@@ -4,5 +4,11 @@
   "dependencies": {
     "@nestjs/core": "12.6.3",
     "@nestjs/common": "12.6.3"
-  }
+  },
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "license": "MIT"
 }
