@@ -144,7 +144,7 @@ Suggested structure:
     ├── .gitignore
     ├── .github/
     │   └── workflows/
-    │       └── ci.yml
+    │       └── ci.yaml
     ├── crates/
     │   ├── tracers-cli/
     │   │   ├── src/

@@ -188,7 +188,7 @@ Removed the `--format`/`--f` flag from the `scan` command.
 
 #### CI (updated)
 
-- `.github/workflows/ci.yml` — Added `concurrency: cancel-in-progress: true` to cancel previous runs on the same branch.
+- `.github/workflows/ci.yaml` — Added `concurrency: cancel-in-progress: true` to cancel previous runs on the same branch.
 
 #### Bug fixes
 
