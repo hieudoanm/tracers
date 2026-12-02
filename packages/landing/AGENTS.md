@@ -39,3 +39,7 @@ pnpm run lint
 - Fonts: Inter via `next/font`; mono stack for terminal/code only.
 - Design follows the "AI unslop" rules: no filler badges, monospace only for
   code/commands, real CLI output in demos.
+
+## Validation
+
+`pnpm typecheck` + `pnpm lint` + `pnpm build` (static export → `out/`).
