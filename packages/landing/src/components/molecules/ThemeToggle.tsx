@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { PiMoon, PiSun } from 'react-icons/pi';
 
 export const THEME_STORAGE_KEY = 'tracers-theme';
-export const LIGHT_THEME = 'tracers';
+export const LIGHT_THEME = 'tracers-light';
 export const DARK_THEME = 'tracers-dark';
 
 const toggleTheme = () => {
