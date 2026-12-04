@@ -246,8 +246,8 @@ importers:
   packages/extensions/editors/zed/grammars/tree-sitter-dotenv:
     devDependencies:
       tree-sitter-cli:
-        specifier: 0.25.10
-        version: 0.25.10
+        specifier: 0.27.2
+        version: 0.27.2
 
   packages/landing:
     dependencies:
@@ -3215,8 +3215,8 @@ packages:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
 
-  tree-sitter-cli@0.25.10:
-    resolution: {integrity: sha512-KoebQguKMCIghisEOdA372TIbrUl0kdnfZ9YQIBRAeOvNSKe85XbU4LuFW7hduRUwJj0rAG7pX5wo9sZhbBF1g==}
+  tree-sitter-cli@0.27.2:
+    resolution: {integrity: sha512-uuqW/tbzkGaV5pJeNYI0OwixzpXg3Ozx3XH3DXhnSz8DCrvQp5JACLr4/0y9C5AfmL6irfLoTkvN1338m8UGYw==}
     engines: {node: '>=12.0.0'}
     hasBin: true
 
@@ -6426,7 +6426,7 @@ snapshots:
     dependencies:
       is-number: 7.0.0
 
-  tree-sitter-cli@0.25.10: {}
+  tree-sitter-cli@0.27.2: {}
 
   ts-api-utils@2.5.0(typescript@6.0.3):
     dependencies:
