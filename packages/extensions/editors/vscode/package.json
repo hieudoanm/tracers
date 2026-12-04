@@ -1,0 +1,101 @@
+{
+  "name": "tracers-vscode",
+  "displayName": "Tracers Dotenv",
+  "icon": "icons/icon.png",
+  "description": "Syntax highlighting, validation and key completion for .env files — a drop-in replacement for mikestead.dotenv.",
+  "version": "0.0.1",
+  "publisher": "hieudoanm",
+  "license": "MIT",
+  "packageManager": "pnpm@12.26.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hieudoanm/tracers",
+    "directory": "packages/extensions/editors/vscode"
+  },
+  "engines": {
+    "vscode": "1.149.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "dotenv",
+    "env",
+    "environment variables",
+    "tracers"
+  ],
+  "activationEvents": [
+    "onLanguage:dotenv"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "dotenv",
+        "aliases": [
+          "Dotenv",
+          "dotenv"
+        ],
+        "extensions": [
+          ".env"
+        ],
+        "filenames": [
+          ".env",
+          ".flaskenv"
+        ],
+        "filenamePatterns": [
+          ".env.*",
+          "*.env.*"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "dotenv",
+        "scopeName": "source.dotenv",
+        "path": "./syntaxes/dotenv.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Tracers Dotenv",
+      "properties": {
+        "tracers.dotenv.validation.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report dotenv syntax problems (missing '=', duplicate or malformed keys) as diagnostics."
+        },
+        "tracers.dotenv.completion.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suggest environment variable names collected from .env files in the workspace."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --cache --write .",
+    "format:check": "prettier --cache --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "package": "tsc -p . && node -e \"require('fs').mkdirSync('vsix',{recursive:true})\" && vsce package --no-dependencies --out vsix/tracers-vscode.vsix",
+    "clean": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\""
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "@types/vscode": "1.146.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vscode/vsce": "4.1.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

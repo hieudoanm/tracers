@@ -1,0 +1,36 @@
+{
+  "name": "tree-sitter-dotenv",
+  "version": "0.0.1",
+  "description": "Tree-sitter grammar for .env (dotenv) files",
+  "license": "MIT",
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hieudoanm/tracers",
+    "directory": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv"
+  },
+  "keywords": [
+    "tree-sitter",
+    "dotenv",
+    "env"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test"
+  },
+  "tree-sitter": [
+    {
+      "scope": "source.dotenv",
+      "file-types": [
+        "env"
+      ]
+    }
+  ],
+  "devDependencies": {
+    "tree-sitter-cli": "0.25.10"
+  }
+}

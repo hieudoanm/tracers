@@ -1,0 +1,9 @@
+name = "Dotenv"
+grammar = "dotenv"
+# Suffix match only — `.env.local`-style names need `file_types` in Zed
+# settings (path_suffixes does not support globs):
+#   "file_types": { ".env.*" = "dotenv", "*.env.*" = "dotenv" }
+path_suffixes = ["env", "dotenv"]
+line_comments = ["#"]
+tab_size = 2
+hard_tabs = false

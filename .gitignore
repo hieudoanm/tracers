@@ -11,3 +11,7 @@ node_modules/
 
 # Tracers graph export
 !.tracers/graph.dot
+
+# Turborepo
+.turbo/
+**/.turbo/

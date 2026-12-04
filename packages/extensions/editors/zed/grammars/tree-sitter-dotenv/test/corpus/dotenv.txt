@@ -1,0 +1,47 @@
+==============================
+Comments, export, quoted values
+==============================
+
+# comment
+export FOO=bar
+KEY="a ${B} \n"
+EMPTY=
+
+---
+
+(source_file
+  (comment)
+  (entry
+    (keyword)
+    key: (key)
+    value: (bare_value))
+  (entry
+    key: (key)
+    value: (string
+      (double_quoted_string
+        (interpolation)
+        (escape_sequence))))
+  (entry
+    key: (key)))
+
+==============================
+Bare values keep inline '#'
+==============================
+
+A=foo#bar
+B=two words
+C='single'
+
+---
+
+(source_file
+  (entry
+    key: (key)
+    value: (bare_value))
+  (entry
+    key: (key)
+    value: (bare_value))
+  (entry
+    key: (key)
+    value: (string
+      (single_quoted_string))))

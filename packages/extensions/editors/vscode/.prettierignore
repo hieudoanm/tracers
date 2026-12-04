@@ -1,0 +1,10 @@
+node_modules
+out
+vsix
+coverage
+*.vsix
+*.map
+**/*.map
+package-lock.json
+.turbo
+**/.turbo/**

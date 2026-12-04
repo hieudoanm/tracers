@@ -1,0 +1,17 @@
+[package]
+name = "tracers-zed"
+version = "0.0.1"
+edition = "2021"
+description = "Zed extension: dotenv language support (tree-sitter grammar)"
+license = "MIT"
+repository = "https://github.com/hieudoanm/tracers"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api = "=0.7.0"
+
+[profile.release]
+opt-level = "z"
+lto = true

@@ -1,0 +1,14 @@
+id = "tracers"
+name = "Tracers Dotenv"
+description = "Syntax highlighting and language support for .env files"
+version = "0.0.1"
+schema_version = 1
+authors = ["Hieu Doan <hieu.doan.professional@gmail.com>"]
+repository = "https://github.com/hieudoanm/tracers"
+license = "MIT"
+
+[[languages]]
+path = "languages/dotenv"
+
+[grammars.dotenv]
+repository = "file://./grammars/tree-sitter-dotenv"

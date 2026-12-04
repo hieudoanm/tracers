@@ -7,6 +7,9 @@ members = [
     "crates/tracers-export",
     "crates/tracers-cli",
 ]
+exclude = [
+    "packages/extensions/editors/zed",
+]
 
 [workspace.package]
 version = "0.0.1"
