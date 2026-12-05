@@ -1,0 +1,57 @@
+<idea-plugin>
+    <id>io.github.hieudoanm.tracers.idea</id>
+    <name>Tracers Dotenv</name>
+    <vendor>hieudoanm</vendor>
+    <description><![CDATA[
+        Dotenv (.env) support for JetBrains IDEs — a port of the
+        tracers-vscode extension.
+
+        Provides the dotenv file type (.env, .env.*, *.env, .flaskenv) with
+        syntax highlighting, structural validation (missing `=`, duplicate
+        or malformed keys, unterminated quotes) and environment-variable
+        name completion collected from .env files in the project.
+
+        Validation and completion can be toggled in
+        Settings → Tools → Tracers Dotenv. Variable values are never shown.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType
+            name="Dotenv"
+            implementationClass="com.tracers.idea.DotenvFileType"
+            fieldName="DOTENV_FILE_TYPE"
+            language="Dotenv"
+            extensions="env"
+            fileNames=".env,.flaskenv"
+            patterns=".env.*;*.env.*"
+            description="Dotenv environment file"
+            defaultExtension="env"/>
+
+        <syntaxHighlighterFactory
+            implementation="com.tracers.idea.DotenvSyntaxHighlighterFactory"
+            language="Dotenv"/>
+
+        <applicationService
+            serviceImplementation="com.tracers.idea.DotenvSettings"/>
+        <applicationConfigurable
+            parentId="tools"
+            instance="com.tracers.idea.DotenvSettingsConfigurable"
+            id="com.tracers.idea.settings"
+            displayName="Tracers Dotenv"/>
+
+        <localInspection
+            language="Dotenv"
+            shortName="DotenvValidation"
+            displayName="Dotenv validation"
+            groupName="Tracers"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="com.tracers.idea.DotenvInspection"/>
+
+        <completion.contributor
+            language="Dotenv"
+            implementationClass="com.tracers.idea.DotenvCompletionContributor"/>
+    </extensions>
+</idea-plugin>
