@@ -2,3 +2,7 @@ packages:
   - 'packages/**'
 
 minimumReleaseAge: 0
+
+allowBuilds:
+  '@vscode/vsce-sign': true
+  tree-sitter-cli: true
