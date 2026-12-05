@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import type { FC, ReactNode } from 'react';
-import type { IconType } from 'react-icons';
+import type { FC } from 'react';
+
 import {
   PiAppleLogo,
   PiBrain,
-  PiDownloadSimple,
   PiLinuxLogo,
   PiTerminal,
   PiWindowsLogo,
 } from 'react-icons/pi';
+import DownloadsTemplate from '@/components/templates/DownloadsTemplate';
+import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 
 export const metadata: Metadata = {
   title: 'Downloads',
@@ -22,19 +23,7 @@ const RELEASES = `${GITHUB}/releases/latest/download`;
 const RELEASE_PAGE = `${GITHUB}/releases/latest`;
 const INSTALL_SH = `curl -fsSL ${GITHUB}/raw/master/scripts/install.sh`;
 
-interface Asset {
-  label: string;
-  href: string;
-}
-
-interface Cell {
-  name: string;
-  icon: IconType;
-  desc: string;
-  assets: Asset[];
-}
-
-const CLI: Cell[] = [
+const CLI: DownloadCell[] = [
   {
     name: 'macOS (Silicon)',
     icon: PiAppleLogo,
@@ -78,108 +67,33 @@ const CLI: Cell[] = [
   },
 ];
 
-const MODELS: Cell[] = [];
-
-function Section({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: IconType;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="mb-12 last:mb-0">
-      <h2 className="text-base-content mb-6 flex items-center gap-2 text-2xl leading-tight">
-        <Icon className="text-primary h-6 w-6" />
-        {title}
-      </h2>
-      {children}
-    </div>
-  );
-}
-
-function CardGrid({ cells, cols }: { cells: Cell[]; cols: string }) {
-  const visible = cells.filter((c) => c.assets.length > 0);
-  if (visible.length === 0) return null;
-  return (
-    <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${cols}`}>
-      {visible.map((c) => (
-        <div
-          key={c.name}
-          className="card border-base-300 bg-base-100 border p-6">
-          <div className="bg-primary/10 text-primary mb-3.5 flex h-11 w-11 items-center justify-center rounded-lg">
-            <c.icon className="h-6 w-6" />
-          </div>
-          <h3 className="text-base-content m-0 text-lg leading-tight">
-            {c.name}
-          </h3>
-          <p className="text-base-content/60 mt-1 truncate text-sm">{c.desc}</p>
-          <div className="mt-4 flex flex-col gap-2">
-            {c.assets.map((a) => (
-              <a
-                key={a.href}
-                href={a.href}
-                className="btn btn-primary btn-sm gap-2">
-                <PiDownloadSimple className="h-3.5 w-3.5" />
-                {a.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+const MODELS: DownloadCell[] = [];
 
 const Downloads: FC = () => (
-  <main>
-    <section className="py-20">
-      <div className="mx-auto w-full max-w-6xl px-5">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <h1 className="m-0 text-4xl leading-tight tracking-normal text-balance">
-            Download tracers
-          </h1>
-          <p className="text-base-content/60 mt-3 text-lg">
-            Code intelligence graphs for any repository, built with Tree-sitter
-            — fully local, no cloud.
-          </p>
-          <p className="text-base-content/60 mt-3 text-lg">
-            Assets are in the{' '}
-            <a href={RELEASE_PAGE} className="text-primary">
-              latest release
-            </a>
-            .
-          </p>
-        </div>
-
-        <Section icon={PiTerminal} title="CLI">
-          <CardGrid cells={CLI} cols="lg:grid-cols-4" />
-        </Section>
-
-        {MODELS.length > 0 && (
-          <Section icon={PiBrain} title="Models">
-            <CardGrid cells={MODELS} cols="lg:grid-cols-3" />
-          </Section>
-        )}
-
-        <div className="border-base-300 bg-base-200/50 rounded-2xl border p-6">
-          <h2 className="text-base-content m-0 mb-2 flex items-center gap-2 text-lg leading-tight">
-            <PiTerminal className="text-primary h-5 w-5" />
-            Install script
-          </h2>
-          <p className="text-base-content/60 mb-4 text-sm">
+  <DownloadsTemplate
+    title="Download tracers"
+    tagline="Code intelligence graphs for any repository, built with Tree-sitter — fully local, no cloud."
+    releaseUrl={RELEASE_PAGE}
+    sections={[
+      { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
+      ...(MODELS.length > 0
+        ? [{ icon: PiBrain, title: 'Models', cells: MODELS }]
+        : []),
+    ]}
+    panels={[
+      {
+        icon: PiTerminal,
+        title: 'Install script',
+        body: (
+          <>
             Downloads the right prebuilt binary into <code>~/.local/bin</code>{' '}
             (override with <code>INSTALL_DIR=/path</code>).
-          </p>
-          <pre className="bg-base-300 overflow-x-auto rounded-lg p-4 font-mono text-sm">
-            <code>{INSTALL_SH}</code>
-          </pre>
-        </div>
-      </div>
-    </section>
-  </main>
+          </>
+        ),
+        command: INSTALL_SH,
+      },
+    ]}
+  />
 );
 
 export default Downloads;
