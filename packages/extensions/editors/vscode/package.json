@@ -82,7 +82,7 @@
     "format:check": "prettier --cache --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "package": "tsc -p . && node -e \"require('fs').mkdirSync('vsix',{recursive:true})\" && vsce package --no-dependencies --out vsix/tracers-vscode.vsix",
+    "package": "tsc -p . && node -e \"require('fs').mkdirSync('vsix',{recursive:true})\" && vsce package --no-dependencies --out vsix/extension-vscode-tracers.vsix",
     "clean": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\""
   },
   "devDependencies": {

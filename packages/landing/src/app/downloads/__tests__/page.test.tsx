@@ -26,7 +26,6 @@ describe('downloads page', () => {
   it('hides sections that have no assets', () => {
     expect(html).not.toContain('Models</h2>');
     expect(html).not.toContain('Desktop</h2>');
-    expect(html).not.toContain('Editor Extensions</h2>');
     expect(html).not.toContain('Browser Extensions</h2>');
   });
 
@@ -37,5 +36,8 @@ describe('downloads page', () => {
       `${RELEASES}/cli-tracers-x86_64-pc-windows-msvc.exe`
     );
     expect(html).toContain(`${RELEASES}/cli-tracers-x86_64-unknown-linux-gnu`);
+    expect(html).toContain(`${RELEASES}/extension-vscode-tracers.vsix`);
+    expect(html).toContain(`${RELEASES}/extension-zed-tracers.tar.gz`);
+    expect(html).toContain(`${RELEASES}/extension-jetbrains-tracers.zip`);
   });
 });

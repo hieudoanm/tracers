@@ -31,6 +31,6 @@ Or build from source:
 
 ```bash
 pnpm install
-pnpm --filter tracers-vscode package   # → vsix/tracers-vscode.vsix
-code --install-extension vsix/tracers-vscode.vsix
+pnpm --filter tracers-vscode package   # → vsix/extension-vscode-tracers.vsix
+code --install-extension vsix/extension-vscode-tracers.vsix
 ```

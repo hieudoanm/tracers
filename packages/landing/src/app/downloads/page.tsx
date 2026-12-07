@@ -4,10 +4,13 @@ import type { FC } from 'react';
 import {
   PiAppleLogo,
   PiBrain,
+  PiCode,
   PiLinuxLogo,
+  PiPuzzlePiece,
   PiTerminal,
   PiWindowsLogo,
 } from 'react-icons/pi';
+import { SiJetbrains } from 'react-icons/si';
 import DownloadsTemplate from '@/components/templates/DownloadsTemplate';
 import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 
@@ -67,6 +70,42 @@ const CLI: DownloadCell[] = [
   },
 ];
 
+const EDITOR_EXT: DownloadCell[] = [
+  {
+    name: 'VS Code',
+    icon: PiCode,
+    desc: 'Dotenv language support — grammar, diagnostics, and env-key completion.',
+    assets: [
+      {
+        label: 'VS Code (.vsix)',
+        href: `${RELEASES}/extension-vscode-tracers.vsix`,
+      },
+    ],
+  },
+  {
+    name: 'Zed',
+    icon: PiTerminal,
+    desc: 'Zed editor extension — tree-sitter dotenv grammar and language config.',
+    assets: [
+      {
+        label: 'Zed (.tar.gz)',
+        href: `${RELEASES}/extension-zed-tracers.tar.gz`,
+      },
+    ],
+  },
+  {
+    name: 'JetBrains',
+    icon: SiJetbrains,
+    desc: 'IntelliJ Platform plugin — dotenv file type, inspections, and completion.',
+    assets: [
+      {
+        label: 'JetBrains (.zip)',
+        href: `${RELEASES}/extension-jetbrains-tracers.zip`,
+      },
+    ],
+  },
+];
+
 const MODELS: DownloadCell[] = [];
 
 const Downloads: FC = () => (
@@ -76,6 +115,7 @@ const Downloads: FC = () => (
     releaseUrl={RELEASE_PAGE}
     sections={[
       { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
+      { icon: PiPuzzlePiece, title: 'Editor Extensions', cells: EDITOR_EXT },
       ...(MODELS.length > 0
         ? [{ icon: PiBrain, title: 'Models', cells: MODELS }]
         : []),

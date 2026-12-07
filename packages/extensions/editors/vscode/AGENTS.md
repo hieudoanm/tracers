@@ -28,7 +28,7 @@ pnpm --filter tracers-vscode typecheck
 pnpm --filter tracers-vscode lint
 pnpm --filter tracers-vscode test
 pnpm --filter tracers-vscode build      # tsc → out/
-pnpm --filter tracers-vscode package    # → vsix/tracers-vscode.vsix
+pnpm --filter tracers-vscode package    # → vsix/extension-vscode-tracers.vsix
 ```
 
 ## Conventions
