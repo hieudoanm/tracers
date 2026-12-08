@@ -8,11 +8,14 @@ server.
 
 ### Download
 
-| Platform | Asset |
-| --- | --- |
-| Linux x86_64 | `tracers-x86_64-unknown-linux-gnu` |
-| macOS Apple Silicon | `tracers-aarch64-apple-darwin` |
-| Windows x86_64 | `tracers-x86_64-pc-windows-msvc.exe` |
+| Platform            | Asset                                     |
+| ------------------- | ----------------------------------------- |
+| Linux x86_64        | `cli-tracers-x86_64-unknown-linux-gnu`    |
+| Linux ARM64         | `cli-tracers-aarch64-unknown-linux-gnu`   |
+| macOS Apple Silicon | `cli-tracers-aarch64-apple-darwin`        |
+| macOS Intel         | `cli-tracers-x86_64-apple-darwin`         |
+| Windows x86_64      | `cli-tracers-x86_64-pc-windows-msvc.exe`  |
+| Windows ARM64       | `cli-tracers-aarch64-pc-windows-msvc.exe` |
 
 ### Quick start
 

@@ -33,7 +33,7 @@ fi
 case "$OS" in
   linux)  TRIPLE="${ARCH}-unknown-linux-gnu" ;;
   darwin) TRIPLE="${ARCH}-apple-darwin" ;;
-  *)      TRIPLE="x86_64-pc-windows-msvc" ;;
+  *)      TRIPLE="${ARCH}-pc-windows-msvc" ;;
 esac
 
 BINARY_URL="https://github.com/${REPO}/releases/latest/download/cli-tracers-${TRIPLE}"
