@@ -123,7 +123,7 @@ const Downloads: FC = () => (
     releaseUrl={RELEASE_PAGE}
     sections={[
       { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
-      { icon: PiPuzzlePiece, title: 'Editor Extensions', cells: EDITOR_EXT },
+      { icon: PiPuzzlePiece, title: 'Editors Extensions', cells: EDITOR_EXT },
       ...(MODELS.length > 0
         ? [{ icon: PiBrain, title: 'Models', cells: MODELS }]
         : []),
