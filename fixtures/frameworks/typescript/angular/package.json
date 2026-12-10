@@ -2,8 +2,8 @@
   "name": "angular-app",
   "version": "1.0.0",
   "dependencies": {
-    "@angular/core": "22.3.2",
-    "@angular/common": "22.3.2"
+    "@angular/core": "22.3.3",
+    "@angular/common": "22.3.3"
   },
   "author": {
     "name": "hieudoanm",
