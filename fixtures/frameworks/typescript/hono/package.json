@@ -2,7 +2,7 @@
   "name": "hono-app",
   "version": "1.0.0",
   "dependencies": {
-    "hono": "5.0.0"
+    "hono": "5.0.1"
   },
   "author": {
     "name": "hieudoanm",
