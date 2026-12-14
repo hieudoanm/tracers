@@ -48,7 +48,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/complex.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "class:src/complex.py::Shape",
@@ -70,7 +73,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/complex.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "class:src/main.py::Shape",
@@ -92,7 +98,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/main.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "class:src/service.py::Repository",
@@ -114,7 +123,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/service.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "class:src/service.py::ShapeService",
@@ -136,7 +148,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/service.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "class:src/shapes.py::Circle",
@@ -158,7 +173,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/shapes.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "class:src/shapes.py::Rectangle",
@@ -180,7 +198,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/shapes.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "class:src/shapes.py::Square",
@@ -202,7 +223,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/shapes.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "constructor:src/complex.py::Circle.__init__",
@@ -348,7 +372,10 @@ expression: document
       "kind": "file",
       "name": "src/main.py",
       "file": "src/main.py",
-      "language": "python"
+      "language": "python",
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "file:src/service.py",
@@ -362,14 +389,20 @@ expression: document
       "kind": "file",
       "name": "src/shapes.py",
       "file": "src/shapes.py",
-      "language": "python"
+      "language": "python",
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "file:src/utils.py",
       "kind": "file",
       "name": "src/utils.py",
       "file": "src/utils.py",
-      "language": "python"
+      "language": "python",
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "function:src/complex.py::total",
@@ -391,7 +424,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/complex.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "function:src/main.py::main",
@@ -413,7 +449,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/main.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "function:src/main.py::total_area",
@@ -435,7 +474,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/main.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "function:src/service.py::create_service",
@@ -457,7 +499,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/service.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "function:src/utils.py::circle_area",
@@ -501,7 +546,10 @@ expression: document
       },
       "language": "python",
       "parent": "module:src/utils.py",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "method:src/complex.py::Circle.area",
@@ -633,7 +681,10 @@ expression: document
       },
       "language": "python",
       "parent": "class:src/service.py::ShapeService",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "method:src/shapes.py::Circle.area",
@@ -735,7 +786,10 @@ expression: document
       "kind": "module",
       "name": "src.main",
       "file": "src/main.py",
-      "language": "python"
+      "language": "python",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "module:src/service.py",
@@ -767,13 +821,19 @@ expression: document
       "id": "unresolved:python:Protocol",
       "kind": "unknown",
       "name": "Protocol",
-      "language": "python"
+      "language": "python",
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "unresolved:python:area",
       "kind": "unknown",
       "name": "area",
-      "language": "python"
+      "language": "python",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "variable:src/main.py::main.shapes",
@@ -2256,5 +2316,42 @@ expression: document
       "unresolved": 7
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "main",
+      "size": 4
+    },
+    {
+      "id": 1,
+      "label": "total_area",
+      "size": 4
+    },
+    {
+      "id": 2,
+      "label": "create_service",
+      "size": 3
+    },
+    {
+      "id": 3,
+      "label": "src/main.py",
+      "size": 3
+    },
+    {
+      "id": 4,
+      "label": "Shape",
+      "size": 2
+    },
+    {
+      "id": 5,
+      "label": "Shape",
+      "size": 2
+    },
+    {
+      "id": 6,
+      "label": "Rectangle",
+      "size": 2
+    }
+  ]
 }

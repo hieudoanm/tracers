@@ -245,7 +245,10 @@ expression: document
       },
       "language": "php",
       "parent": "class:Complex.php::Circle",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "method:Complex.php::Shape.area",
@@ -333,7 +336,10 @@ expression: document
       },
       "language": "php",
       "parent": "class:src/Service.php::InMemoryRepository",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "method:src/Service.php::InMemoryRepository.save",
@@ -475,13 +481,19 @@ expression: document
       "id": "unresolved:php:isset",
       "kind": "unknown",
       "name": "isset",
-      "language": "php"
+      "language": "php",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "unresolved:php:pi",
       "kind": "unknown",
       "name": "pi",
-      "language": "php"
+      "language": "php",
+      "metadata": {
+        "community": "0"
+      }
     }
   ],
   "edges": [
@@ -1031,5 +1043,17 @@ expression: document
       "unresolved": 2
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "Complex.php",
+      "size": 2
+    },
+    {
+      "id": 1,
+      "label": "src",
+      "size": 2
+    }
+  ]
 }

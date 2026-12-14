@@ -15,7 +15,9 @@ pub mod types;
 mod tests;
 
 pub use dot::to_dot;
-pub use export::{SCHEMA_VERSION, TRACERS_VERSION, export_graph};
+pub use export::{SCHEMA_VERSION, TRACERS_VERSION, apply_community_metadata, export_graph};
 pub use import::{ImportError, graph_from_document, load_document, load_graph};
 pub use serialize::{to_json_string, to_json_value, write_json};
-pub use types::{AnalysisMetadata, FrameworkInfo, GraphDocument, LanguageInfo, RepositoryMetadata};
+pub use types::{
+    AnalysisMetadata, CommunityInfo, FrameworkInfo, GraphDocument, LanguageInfo, RepositoryMetadata,
+};

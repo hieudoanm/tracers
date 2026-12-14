@@ -219,6 +219,36 @@ fn run() -> Result<()> {
         Commands::Cycles { path, graph } => {
             crate::cli::validate::cmd_cycles(&path, graph.as_deref())
         }
+        Commands::Communities {
+            path,
+            graph,
+            limit,
+            min_size,
+        } => crate::cli::insights::cmd_communities(&path, graph.as_deref(), limit, min_size),
+        Commands::Hubs { path, graph, limit } => {
+            crate::cli::insights::cmd_hubs(&path, graph.as_deref(), limit)
+        }
+        Commands::Hotspots { path, graph, limit } => {
+            crate::cli::insights::cmd_hotspots(&path, graph.as_deref(), limit)
+        }
+        Commands::Explain {
+            symbol,
+            path,
+            graph,
+        } => crate::cli::insights::cmd_explain(&symbol, &path, graph.as_deref()),
+        Commands::Affected {
+            path,
+            base,
+            graph,
+            max_depth,
+            max_results,
+        } => crate::cli::insights::cmd_affected(
+            &path,
+            &base,
+            graph.as_deref(),
+            max_depth,
+            max_results,
+        ),
         Commands::Stats { path, graph } => crate::cli::validate::cmd_stats(&path, graph.as_deref()),
         Commands::Languages => crate::cli::validate::cmd_languages(),
         Commands::Frameworks {

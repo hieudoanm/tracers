@@ -48,7 +48,10 @@ expression: document
       },
       "language": "java",
       "parent": "module:Complex.java",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "class:Complex.java::Complex",
@@ -257,7 +260,10 @@ expression: document
       },
       "language": "java",
       "parent": "module:Complex.java",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "method:Complex.java::Circle.area",
@@ -301,7 +307,10 @@ expression: document
       },
       "language": "java",
       "parent": "class:Complex.java::Complex",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "method:Complex.java::Shape.area",
@@ -345,7 +354,10 @@ expression: document
       },
       "language": "java",
       "parent": "class:src/Math.java::Math",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "method:src/Math.java::Math.twice",
@@ -367,7 +379,10 @@ expression: document
       },
       "language": "java",
       "parent": "class:src/Math.java::Math",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "method:src/Service.java::Service.InMemoryRepository.find",
@@ -389,7 +404,10 @@ expression: document
       },
       "language": "java",
       "parent": "class:src/Service.java::Service.InMemoryRepository",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "method:src/Service.java::Service.InMemoryRepository.save",
@@ -411,7 +429,10 @@ expression: document
       },
       "language": "java",
       "parent": "class:src/Service.java::Service.InMemoryRepository",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "method:src/Service.java::Service.ShapeService.area",
@@ -433,7 +454,10 @@ expression: document
       },
       "language": "java",
       "parent": "class:src/Service.java::Service.ShapeService",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "method:src/Service.java::Service.createService",
@@ -553,31 +577,46 @@ expression: document
       "id": "unresolved:java:area",
       "kind": "unknown",
       "name": "area",
-      "language": "java"
+      "language": "java",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "unresolved:java:double",
       "kind": "unknown",
       "name": "double",
-      "language": "java"
+      "language": "java",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:java:find",
       "kind": "unknown",
       "name": "find",
-      "language": "java"
+      "language": "java",
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "unresolved:java:get",
       "kind": "unknown",
       "name": "get",
-      "language": "java"
+      "language": "java",
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "unresolved:java:put",
       "kind": "unknown",
       "name": "put",
-      "language": "java"
+      "language": "java",
+      "metadata": {
+        "community": "4"
+      }
     }
   ],
   "edges": [
@@ -1166,5 +1205,37 @@ expression: document
       "unresolved": 5
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "Circle",
+      "size": 3
+    },
+    {
+      "id": 1,
+      "label": "Complex.java",
+      "size": 2
+    },
+    {
+      "id": 2,
+      "label": "src",
+      "size": 2
+    },
+    {
+      "id": 3,
+      "label": "src",
+      "size": 2
+    },
+    {
+      "id": 4,
+      "label": "src",
+      "size": 2
+    },
+    {
+      "id": 5,
+      "label": "src",
+      "size": 2
+    }
+  ]
 }

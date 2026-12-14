@@ -284,6 +284,87 @@ pub enum Commands {
         #[arg(long)]
         graph: Option<PathBuf>,
     },
+    /// Detect communities: clusters of densely connected nodes.
+    Communities {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Maximum number of communities to show.
+        #[arg(long, default_value = "20")]
+        limit: usize,
+
+        /// Only show communities with at least this many nodes.
+        #[arg(long, default_value = "1")]
+        min_size: usize,
+    },
+    /// List the most connected nodes (hubs / god nodes).
+    Hubs {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Maximum number of results.
+        #[arg(long, default_value = "20")]
+        limit: usize,
+    },
+    /// Report coupling hotspots: symbol fan-in/out and file dependencies.
+    Hotspots {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Maximum number of results per section.
+        #[arg(long, default_value = "20")]
+        limit: usize,
+    },
+    /// Explain a symbol: metadata, community, degree breakdown, neighbours.
+    Explain {
+        /// Symbol selector (ID, qualified name, or short name).
+        symbol: String,
+
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+    },
+    /// Report static impact of files changed relative to a git ref.
+    Affected {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Git ref to compare the working tree against.
+        #[arg(long, default_value = "HEAD")]
+        base: String,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Maximum traversal depth for dependents lookup.
+        #[arg(long, default_value = "8")]
+        max_depth: usize,
+
+        /// Maximum dependents shown per changed file.
+        #[arg(long, default_value = "10")]
+        max_results: usize,
+    },
     /// Run an MCP server (stdio by default, or streamable-HTTP with --http)
     Mcp {
         /// Serve MCP over HTTP at this address instead of stdio

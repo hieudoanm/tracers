@@ -64,9 +64,37 @@
     },
     "statistics": {
       "$ref": "#/$defs/stats"
+    },
+    "communities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/communityInfo"
+      },
+      "description": "Detected graph communities. Node membership is carried in each node's metadata.community field."
     }
   },
   "$defs": {
+    "communityInfo": {
+      "type": "object",
+      "required": ["id", "label", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sequential community identifier, ordered by size."
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable community label derived from member locations."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of member nodes."
+        }
+      }
+    },
     "repositoryMetadata": {
       "type": "object",
       "required": ["id", "name", "root", "fileCount", "languageCount"],
@@ -392,7 +420,14 @@
     },
     "visibility": {
       "type": "string",
-      "enum": ["public", "protected", "private", "internal", "package", "unknown"]
+      "enum": [
+        "public",
+        "protected",
+        "private",
+        "internal",
+        "package",
+        "unknown"
+      ]
     },
     "sourceRange": {
       "type": "object",
@@ -432,8 +467,13 @@
     "stats": {
       "type": "object",
       "required": [
-        "files", "packages", "nodes", "edges", "symbols",
-        "unresolvedEdges", "diagnostics"
+        "files",
+        "packages",
+        "nodes",
+        "edges",
+        "symbols",
+        "unresolvedEdges",
+        "diagnostics"
       ],
       "additionalProperties": false,
       "properties": {

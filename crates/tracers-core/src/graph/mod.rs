@@ -1,7 +1,9 @@
 //! In-memory directed attributed graph with lookup indexes.
 
+pub mod communities;
 pub mod filter;
 pub mod lookup;
+pub mod metrics;
 pub mod resolve;
 pub mod stats;
 pub mod storage;

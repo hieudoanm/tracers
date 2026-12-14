@@ -48,7 +48,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/complex.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "class:src/extra.ts::N.Inner",
@@ -92,7 +95,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/math.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "class:src/service.ts::InMemoryRepository",
@@ -114,7 +120,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/service.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "class:src/service.ts::ShapeService",
@@ -136,7 +145,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/service.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "constant:src/math.ts::label",
@@ -290,7 +302,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "class:src/service.ts::ShapeService",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "enum:src/extra.ts::E",
@@ -339,14 +354,20 @@ expression: document
       "kind": "file",
       "name": "src/math.ts",
       "file": "src/math.ts",
-      "language": "typescript"
+      "language": "typescript",
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "file:src/service.ts",
       "kind": "file",
       "name": "src/service.ts",
       "file": "src/service.ts",
-      "language": "typescript"
+      "language": "typescript",
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "function:src/complex.ts::total",
@@ -368,7 +389,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/complex.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "function:src/extra.ts::arrow",
@@ -434,7 +458,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/math.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "function:src/math.ts::twice",
@@ -456,7 +483,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/math.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "function:src/service.ts::createService",
@@ -478,7 +508,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/service.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "interface:src/complex.ts::Shape",
@@ -500,7 +533,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/complex.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "interface:src/math.ts::Shape",
@@ -522,7 +558,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/math.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "interface:src/service.ts::Repository",
@@ -544,7 +583,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "module:src/service.ts",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "method:src/complex.ts::Circle.area",
@@ -764,7 +806,10 @@ expression: document
       },
       "language": "typescript",
       "parent": "class:src/service.ts::ShapeService",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "module:src/complex.ts",
@@ -778,7 +823,10 @@ expression: document
       "kind": "module",
       "name": "extra",
       "file": "src/extra.ts",
-      "language": "typescript"
+      "language": "typescript",
+      "metadata": {
+        "community": "7"
+      }
     },
     {
       "id": "module:src/math.ts",
@@ -891,19 +939,28 @@ expression: document
       "id": "unresolved:typescript:Circle",
       "kind": "unknown",
       "name": "Circle",
-      "language": "typescript"
+      "language": "typescript",
+      "metadata": {
+        "community": "7"
+      }
     },
     {
       "id": "unresolved:typescript:T",
       "kind": "unknown",
       "name": "T",
-      "language": "typescript"
+      "language": "typescript",
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "unresolved:typescript:area",
       "kind": "unknown",
       "name": "area",
-      "language": "typescript"
+      "language": "typescript",
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "variable:src/extra.ts::plain",
@@ -2223,5 +2280,47 @@ expression: document
       "unresolved": 5
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "total",
+      "size": 3
+    },
+    {
+      "id": 1,
+      "label": "Circle",
+      "size": 3
+    },
+    {
+      "id": 2,
+      "label": "InMemoryRepository",
+      "size": 3
+    },
+    {
+      "id": 3,
+      "label": "createService",
+      "size": 2
+    },
+    {
+      "id": 4,
+      "label": "src",
+      "size": 2
+    },
+    {
+      "id": 5,
+      "label": "run",
+      "size": 2
+    },
+    {
+      "id": 6,
+      "label": "area",
+      "size": 2
+    },
+    {
+      "id": 7,
+      "label": "src",
+      "size": 2
+    }
+  ]
 }

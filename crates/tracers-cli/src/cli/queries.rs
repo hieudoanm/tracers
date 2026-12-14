@@ -17,7 +17,7 @@ fn build_graph(path: &Path, graph_file: Option<&Path>) -> Result<Graph> {
 /// Accepts canonical node IDs (`function:src/a.ts::foo`, `file:src/a.ts`),
 /// repository-relative file/module/package paths, and symbol selectors
 /// (qualified name, short name, or ID tail).
-fn resolve_target(graph: &Graph, selector: &str) -> Result<Node> {
+pub(crate) fn resolve_target(graph: &Graph, selector: &str) -> Result<Node> {
     if let Some(node) = graph.node(selector) {
         return Ok(node.clone());
     }

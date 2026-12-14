@@ -7,7 +7,7 @@ use tracers_core::{
 };
 
 use crate::types::{
-    AnalysisMetadata, FrameworkInfo, GraphDocument, LanguageInfo, RepositoryMetadata,
+    AnalysisMetadata, CommunityInfo, FrameworkInfo, GraphDocument, LanguageInfo, RepositoryMetadata,
 };
 
 /// Current schema version for the exported graph document.
@@ -45,6 +45,8 @@ pub fn export_graph(
             .then(a.origin.cmp(&b.origin))
     });
 
+    let communities = apply_community_metadata(&mut nodes, graph);
+
     let file_count = nodes.iter().filter(|n| n.kind == NodeKind::File).count();
     let language_count = languages.len();
 
@@ -70,5 +72,36 @@ pub fn export_graph(
         edges: edges.into_iter().collect(),
         diagnostics: diagnostics.to_vec(),
         statistics,
+        communities,
     }
+}
+
+/// Run community detection on `graph` and annotate `nodes` (which must be the
+/// graph's nodes, in any order) with `metadata.community`. Any stale
+/// `community` key is removed first so filtered or re-imported graphs never
+/// carry membership from a different partition. Returns the community list
+/// for the document's `communities` field.
+pub fn apply_community_metadata(nodes: &mut [Node], graph: &Graph) -> Vec<CommunityInfo> {
+    let communities = tracers_core::graph::communities::detect(graph);
+    let mut community_of: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    for community in &communities {
+        for member in &community.members {
+            community_of.insert(member.as_str(), community.id);
+        }
+    }
+    for node in nodes.iter_mut() {
+        node.metadata.remove("community");
+        if let Some(community) = community_of.get(node.id.as_str()) {
+            node.metadata
+                .insert("community".to_string(), community.to_string());
+        }
+    }
+    communities
+        .iter()
+        .map(|community| CommunityInfo {
+            id: community.id,
+            label: community.label.clone(),
+            size: community.size,
+        })
+        .collect()
 }

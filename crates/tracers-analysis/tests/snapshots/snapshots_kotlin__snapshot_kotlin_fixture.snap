@@ -48,7 +48,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/Complex.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "class:src/Complex.kt::Shape",
@@ -70,7 +73,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/Complex.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "class:src/Service.kt::InMemoryRepository",
@@ -92,7 +98,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/Service.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "class:src/Service.kt::ShapeService",
@@ -114,7 +123,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/Service.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "class:src/shapes.kt::Circle",
@@ -136,7 +148,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/shapes.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "class:src/shapes.kt::Rectangle",
@@ -158,7 +173,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/shapes.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "class:src/shapes.kt::Shape",
@@ -180,7 +198,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/shapes.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "class:src/shapes.kt::Square",
@@ -202,7 +223,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/shapes.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "constant:src/Main.kt::main.shapes",
@@ -412,7 +436,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/Complex.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "function:src/Main.kt::main",
@@ -434,7 +461,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/Main.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "function:src/Service.kt::createService",
@@ -456,7 +486,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/Service.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "function:src/shapes.kt::totalArea",
@@ -478,7 +511,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "module:src/shapes.kt",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "method:src/Complex.kt::Circle.area",
@@ -588,7 +624,10 @@ expression: document
       },
       "language": "kotlin",
       "parent": "class:src/Service.kt::ShapeService",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "method:src/shapes.kt::Circle.area",
@@ -923,49 +962,73 @@ expression: document
       "id": "unresolved:kotlin:Circle",
       "kind": "unknown",
       "name": "Circle",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:kotlin:area",
       "kind": "unknown",
       "name": "area",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "unresolved:kotlin:format",
       "kind": "unknown",
       "name": "format",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "unresolved:kotlin:listOf",
       "kind": "unknown",
       "name": "listOf",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "unresolved:kotlin:mutableMapOf",
       "kind": "unknown",
       "name": "mutableMapOf",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:kotlin:println",
       "kind": "unknown",
       "name": "println",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "unresolved:kotlin:sumOf",
       "kind": "unknown",
       "name": "sumOf",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "unresolved:kotlin:totalArea",
       "kind": "unknown",
       "name": "totalArea",
-      "language": "kotlin"
+      "language": "kotlin",
+      "metadata": {
+        "community": "1"
+      }
     }
   ],
   "edges": [
@@ -2440,5 +2503,42 @@ expression: document
       "unresolved": 11
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "ShapeService",
+      "size": 5
+    },
+    {
+      "id": 1,
+      "label": "main",
+      "size": 5
+    },
+    {
+      "id": 2,
+      "label": "totalArea",
+      "size": 3
+    },
+    {
+      "id": 3,
+      "label": "Circle",
+      "size": 2
+    },
+    {
+      "id": 4,
+      "label": "Shape",
+      "size": 2
+    },
+    {
+      "id": 5,
+      "label": "Rectangle",
+      "size": 2
+    },
+    {
+      "id": 6,
+      "label": "total",
+      "size": 2
+    }
+  ]
 }

@@ -35,6 +35,9 @@ Tracers is a high-performance, multi-language code intelligence and graph analys
 - **Interactive Visual Explorer**: Built-in Obsidian-style graph view powered by D3.js & HTML5 Canvas with real-time physics, ego-network hover, search, and filtering
 - **Syntax-level analysis**: Tree-sitter based parsing across all supported languages
 - **Graph queries**: Find callers, callees, references, dependencies, and impact
+- **Community detection**: Deterministic Louvain clustering surfaces subsystems; `graph.html` can colour nodes by community
+- **Hotspot analysis**: `tracers hubs`, `tracers hotspots`, and `tracers explain` surface god nodes, coupling, and per-symbol detail
+- **Change impact**: `tracers affected` reports the static dependents of files changed relative to a git ref
 - **Cycle detection**: Identify dependency cycles in your codebase
 - **Path analysis**: Find paths between symbols and understand relationships
 - **Incremental caching**: Fast repeated scans with content-addressed caching
@@ -133,6 +136,21 @@ tracers path mainFunction helperFunction
 # Detect dependency cycles
 tracers cycles
 
+# Detect communities (clusters of connected symbols)
+tracers communities
+
+# List the most connected nodes (hubs)
+tracers hubs
+
+# Report coupling hotspots and file dependencies
+tracers hotspots
+
+# Explain a symbol: metadata, community, degree breakdown
+tracers explain myFunction
+
+# Report impact of files changed vs HEAD (git working tree)
+tracers affected --base HEAD
+
 # Check configuration and parser availability
 tracers check
 
@@ -167,6 +185,30 @@ open .tracers/graph.html
 - **Physics Tuning**: Live sliders for _Node Size_, _Link Distance_, _Repulsion Force_, and _Center Gravity_.
 - **Interactive Inspector**: Inspect symbol kind, file path, inbound/outbound degree counts, and click connected neighbors to smoothly pan across the codebase.
 - **Resilient Rendering**: Automatically filters out missing or unresolved edge endpoints, preventing dangling edge crashes.
+
+### Screenshots
+
+The explorer renders the full `fixtures/` corpus (782 nodes, 85 communities) in these views — regenerate with `assets/screenshots.sh`:
+
+**Community colouring** — Louvain clusters tint nodes; the legend isolates a subsystem on click:
+
+![Graph explorer coloured by community](assets/screenshots/viewer-communities.png)
+
+**Isolated community** — clicking a legend entry dims everything outside the subsystem:
+
+![Single community isolated](assets/screenshots/viewer-community-focus.png)
+
+**Search** — instant substring matching across symbol names and file paths:
+
+![Search highlighting in the graph](assets/screenshots/viewer-search.png)
+
+**Node inspector** — click any node for kind, location, degree breakdown, and neighbours:
+
+![Node inspector card](assets/screenshots/viewer-node.png)
+
+**Default view** — nodes coloured by symbol kind with degree-scaled radii:
+
+![Default graph overview](assets/screenshots/viewer-overview.png)
 
 ## CLI Reference
 
@@ -304,6 +346,62 @@ Detect dependency cycles.
 
 - `--graph <PATH>`: Load the graph from an exported JSON file (e.g. `.tracers/graph.json`) instead of rescanning
 
+#### `tracers communities [PATH]`
+
+Detect communities: clusters of densely connected nodes via deterministic
+Louvain-style detection over semantic edges. Exported graphs include the same
+partition (`communities` array + `metadata.community` per node) and the HTML
+explorer can colour by community.
+
+**Options:**
+
+- `--limit <N>`: Maximum communities to show (default: 20)
+- `--min-size <N>`: Only show communities with at least N nodes (default: 1)
+- `--graph <PATH>`: Load the graph from an exported JSON file instead of rescanning
+
+#### `tracers hubs [PATH]`
+
+List the most connected nodes (god nodes / hubs) ranked by total degree.
+
+**Options:**
+
+- `--limit <N>`: Maximum number of results (default: 20)
+- `--graph <PATH>`: Load the graph from an exported JSON file instead of rescanning
+
+#### `tracers hotspots [PATH]`
+
+Report coupling hotspots: symbol fan-in/fan-out with line counts, cross-file
+dependency pairs, and per-file fan-in/fan-out totals.
+
+**Options:**
+
+- `--limit <N>`: Maximum number of results per section (default: 20)
+- `--graph <PATH>`: Load the graph from an exported JSON file instead of rescanning
+
+#### `tracers explain <SYMBOL> [PATH]`
+
+Explain one symbol: canonical ID, kind, qualified name, location, language,
+visibility, signature, community membership, in/out edge counts by kind, and
+sample callers/callees.
+
+**Options:**
+
+- `--graph <PATH>`: Load the graph from an exported JSON file instead of rescanning
+
+#### `tracers affected [PATH]`
+
+Report the static impact of files changed relative to a git ref. Compares the
+working tree (staged, unstaged, untracked, renamed) against `--base` and lists
+reverse dependents for each changed file present in the graph. `.tracers/` is
+always excluded. Static reachability only — not a runtime breakage claim.
+
+**Options:**
+
+- `--base <REF>`: Git ref to compare against (default: `HEAD`)
+- `--max-depth <N>`: Maximum traversal depth (default: 8)
+- `--max-results <N>`: Maximum dependents shown per file (default: 10)
+- `--graph <PATH>`: Load the graph from an exported JSON file instead of rescanning
+
 #### `tracers stats [PATH]`
 
 Report graph statistics, including resolution-status and framework breakdowns.
@@ -354,8 +452,6 @@ Validate graph integrity: every edge must reference an existing node. Fails if a
 - `--graph <PATH>`: Load the graph from an exported JSON file (e.g. `.tracers/graph.json`) instead of rescanning
 
 ## Architecture
-
-![Tracers logo](assets/images/logo.png)
 
 Tracers is organized as a Rust workspace with the following crates:
 

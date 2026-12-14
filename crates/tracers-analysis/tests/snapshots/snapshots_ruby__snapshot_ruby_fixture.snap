@@ -48,7 +48,10 @@ expression: document
       },
       "language": "ruby",
       "parent": "module:lib/complex.rb",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "class:lib/math.rb::Math",
@@ -163,7 +166,10 @@ expression: document
       },
       "language": "ruby",
       "parent": "module:lib/complex.rb",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "function:lib/service.rb::create_service",
@@ -185,7 +191,10 @@ expression: document
       },
       "language": "ruby",
       "parent": "module:lib/service.rb",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "method:lib/complex.rb::Circle.area",
@@ -273,7 +282,10 @@ expression: document
       },
       "language": "ruby",
       "parent": "class:lib/math.rb::Math",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "method:lib/math.rb::Math.twice",
@@ -295,7 +307,10 @@ expression: document
       },
       "language": "ruby",
       "parent": "class:lib/math.rb::Math",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "method:lib/service.rb::InMemoryRepository.find",
@@ -383,7 +398,10 @@ expression: document
       },
       "language": "ruby",
       "parent": "class:lib/service.rb::ShapeService",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "method:lib/service.rb::ShapeService.initialize",
@@ -459,49 +477,73 @@ expression: document
       "id": "unresolved:ruby:attr_reader",
       "kind": "unknown",
       "name": "attr_reader",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "unresolved:ruby:find",
       "kind": "unknown",
       "name": "find",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:ruby:include",
       "kind": "unknown",
       "name": "include",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "unresolved:ruby:map",
       "kind": "unknown",
       "name": "map",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "unresolved:ruby:new",
       "kind": "unknown",
       "name": "new",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "unresolved:ruby:nil?",
       "kind": "unknown",
       "name": "nil?",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:ruby:raise",
       "kind": "unknown",
       "name": "raise",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:ruby:sum",
       "kind": "unknown",
       "name": "sum",
-      "language": "ruby"
+      "language": "ruby",
+      "metadata": {
+        "community": "2"
+      }
     }
   ],
   "edges": [
@@ -1232,5 +1274,32 @@ expression: document
       "unresolved": 8
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "area",
+      "size": 4
+    },
+    {
+      "id": 1,
+      "label": "Circle",
+      "size": 3
+    },
+    {
+      "id": 2,
+      "label": "total",
+      "size": 3
+    },
+    {
+      "id": 3,
+      "label": "lib",
+      "size": 2
+    },
+    {
+      "id": 4,
+      "label": "lib",
+      "size": 2
+    }
+  ]
 }

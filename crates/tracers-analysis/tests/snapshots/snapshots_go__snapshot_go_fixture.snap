@@ -94,7 +94,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:pkg/service/service.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "function:pkg/service/service.go::NewShapeService",
@@ -116,7 +119,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:pkg/service/service.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "function:src/complex/complex.go::Total",
@@ -138,7 +144,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:src/complex/complex.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "function:src/geometry/geometry.go::TotalArea",
@@ -160,7 +169,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:src/geometry/geometry.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "function:src/main.go::main",
@@ -182,7 +194,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:src/main.go",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "interface:pkg/service/service.go::Repository",
@@ -204,7 +219,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:pkg/service/service.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "interface:src/complex/complex.go::Shape",
@@ -226,7 +244,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:src/complex/complex.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "interface:src/geometry/geometry.go::Shape",
@@ -248,7 +269,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:src/geometry/geometry.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "method:pkg/service/service.go::MemoryRepository.Find",
@@ -314,7 +338,10 @@ expression: document
       },
       "language": "go",
       "parent": "interface:pkg/service/service.go::Repository",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "method:pkg/service/service.go::Repository.Save",
@@ -358,7 +385,10 @@ expression: document
       },
       "language": "go",
       "parent": "struct:pkg/service/service.go::ShapeService",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "method:src/complex/complex.go::Circle.Area",
@@ -741,7 +771,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:pkg/service/service.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "struct:pkg/service/service.go::ShapeService",
@@ -763,7 +796,10 @@ expression: document
       },
       "language": "go",
       "parent": "module:pkg/service/service.go",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "struct:src/complex/complex.go::Circle",
@@ -835,31 +871,46 @@ expression: document
       "id": "unresolved:go:Area",
       "kind": "unknown",
       "name": "Area",
-      "language": "go"
+      "language": "go",
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "unresolved:go:TotalArea",
       "kind": "unknown",
       "name": "TotalArea",
-      "language": "go"
+      "language": "go",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:go:geometry.Circle",
       "kind": "unknown",
       "name": "geometry.Circle",
-      "language": "go"
+      "language": "go",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:go:geometry.Rectangle",
       "kind": "unknown",
       "name": "geometry.Rectangle",
-      "language": "go"
+      "language": "go",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:go:geometry.Shape",
       "kind": "unknown",
       "name": "geometry.Shape",
-      "language": "go"
+      "language": "go",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "variable:pkg/service/service.go::MemoryRepository.Find.c",
@@ -2446,5 +2497,37 @@ expression: document
       "unresolved": 7
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "main",
+      "size": 5
+    },
+    {
+      "id": 1,
+      "label": "NewShapeService",
+      "size": 3
+    },
+    {
+      "id": 2,
+      "label": "Area",
+      "size": 3
+    },
+    {
+      "id": 3,
+      "label": "NewMemoryRepository",
+      "size": 2
+    },
+    {
+      "id": 4,
+      "label": "TotalArea",
+      "size": 2
+    },
+    {
+      "id": 5,
+      "label": "Area",
+      "size": 2
+    }
+  ]
 }

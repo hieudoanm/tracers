@@ -91,6 +91,9 @@ fn graph_from_file(
         document.edges = graph.edges().to_vec();
         document.repository.file_count = document.file_count();
         document.statistics = Some(graph.stats(&document.diagnostics));
+        // Recompute communities for the (possibly filtered) view so node
+        // metadata and the community list never describe a stale partition.
+        document.communities = tracers_export::apply_community_metadata(&mut document.nodes, graph);
         tracers_export::to_json_string(&document)
     };
     write_or_print(output, &content)

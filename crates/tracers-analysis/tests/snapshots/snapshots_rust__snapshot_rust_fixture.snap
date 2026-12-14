@@ -47,21 +47,30 @@ expression: document
       "kind": "file",
       "name": "src/main.rs",
       "file": "src/main.rs",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "file:src/service.rs",
       "kind": "file",
       "name": "src/service.rs",
       "file": "src/service.rs",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "file:src/shapes.rs",
       "kind": "file",
       "name": "src/shapes.rs",
       "file": "src/shapes.rs",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "function:src/complex.rs::total",
@@ -83,7 +92,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/complex.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "function:src/lib.rs::total_area",
@@ -105,7 +117,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/lib.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "function:src/main.rs::main",
@@ -127,7 +142,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/main.rs",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "function:src/shapes.rs::total_area",
@@ -149,7 +167,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/shapes.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "method:src/complex.rs::Circle.area",
@@ -457,7 +478,10 @@ expression: document
       },
       "language": "rust",
       "parent": "struct:src/service.rs::ShapeService",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "method:src/service.rs::ShapeService.area",
@@ -479,7 +503,10 @@ expression: document
       },
       "language": "rust",
       "parent": "struct:src/service.rs::ShapeService",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "method:src/service.rs::ShapeService.new",
@@ -640,14 +667,20 @@ expression: document
       "kind": "module",
       "name": "crate::complex",
       "file": "src/complex.rs",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "module:src/lib.rs",
       "kind": "module",
       "name": "crate",
       "file": "src/lib.rs",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "module:src/main.rs",
@@ -683,14 +716,20 @@ expression: document
       "kind": "module",
       "name": "crate::service",
       "file": "src/service.rs",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "7"
+      }
     },
     {
       "id": "module:src/shapes.rs",
       "kind": "module",
       "name": "crate::shapes",
       "file": "src/shapes.rs",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "8"
+      }
     },
     {
       "id": "property:src/complex.rs::Circle.r",
@@ -915,7 +954,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/complex.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "6"
+      }
     },
     {
       "id": "struct:src/lib.rs::Circle",
@@ -937,7 +979,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/lib.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "struct:src/lib.rs::Rectangle",
@@ -959,7 +1004,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/lib.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "struct:src/service.rs::InMemoryRepository",
@@ -981,7 +1029,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/service.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "9"
+      }
     },
     {
       "id": "struct:src/service.rs::ShapeService",
@@ -1003,7 +1054,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/service.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "7"
+      }
     },
     {
       "id": "struct:src/shapes.rs::Circle",
@@ -1025,7 +1079,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/shapes.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "5"
+      }
     },
     {
       "id": "struct:src/shapes.rs::Rectangle",
@@ -1047,7 +1104,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/shapes.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "8"
+      }
     },
     {
       "id": "trait:src/complex.rs::Shape",
@@ -1069,7 +1129,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/complex.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "4"
+      }
     },
     {
       "id": "trait:src/lib.rs::Shape",
@@ -1091,7 +1154,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/lib.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "trait:src/service.rs::Repository",
@@ -1113,7 +1179,10 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/service.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "9"
+      }
     },
     {
       "id": "trait:src/shapes.rs::Shape",
@@ -1135,13 +1204,19 @@ expression: document
       },
       "language": "rust",
       "parent": "module:src/shapes.rs",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "unresolved:rust:area",
       "kind": "unknown",
       "name": "area",
-      "language": "rust"
+      "language": "rust",
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "variable:src/main.rs::main.shapes",
@@ -2745,5 +2820,57 @@ expression: document
       "unresolved": 4
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "Shape",
+      "size": 4
+    },
+    {
+      "id": 1,
+      "label": "src/shapes.rs",
+      "size": 3
+    },
+    {
+      "id": 2,
+      "label": "area",
+      "size": 3
+    },
+    {
+      "id": 3,
+      "label": "Shape",
+      "size": 3
+    },
+    {
+      "id": 4,
+      "label": "total",
+      "size": 2
+    },
+    {
+      "id": 5,
+      "label": "Circle",
+      "size": 2
+    },
+    {
+      "id": 6,
+      "label": "Circle",
+      "size": 2
+    },
+    {
+      "id": 7,
+      "label": "crate::service",
+      "size": 2
+    },
+    {
+      "id": 8,
+      "label": "crate::shapes",
+      "size": 2
+    },
+    {
+      "id": 9,
+      "label": "InMemoryRepository",
+      "size": 2
+    }
+  ]
 }

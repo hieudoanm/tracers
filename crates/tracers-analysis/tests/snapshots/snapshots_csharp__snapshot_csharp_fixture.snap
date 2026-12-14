@@ -279,7 +279,10 @@ expression: document
       },
       "language": "csharp",
       "parent": "class:Complex.cs::Complex",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "method:Complex.cs::IShape.Area",
@@ -323,7 +326,10 @@ expression: document
       },
       "language": "csharp",
       "parent": "class:src/Math.cs::Math",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "method:src/Math.cs::Math.Twice",
@@ -345,7 +351,10 @@ expression: document
       },
       "language": "csharp",
       "parent": "class:src/Math.cs::Math",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "1"
+      }
     },
     {
       "id": "method:src/Service.cs::InMemoryRepository.Find",
@@ -367,7 +376,10 @@ expression: document
       },
       "language": "csharp",
       "parent": "class:src/Service.cs::InMemoryRepository",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "2"
+      }
     },
     {
       "id": "method:src/Service.cs::InMemoryRepository.Save",
@@ -411,7 +423,10 @@ expression: document
       },
       "language": "csharp",
       "parent": "class:src/Service.cs::ShapeService",
-      "exported": false
+      "exported": false,
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "method:src/Service.cs::ShapeService.CreateService",
@@ -465,19 +480,28 @@ expression: document
       "id": "unresolved:csharp:Area",
       "kind": "unknown",
       "name": "Area",
-      "language": "csharp"
+      "language": "csharp",
+      "metadata": {
+        "community": "0"
+      }
     },
     {
       "id": "unresolved:csharp:Find",
       "kind": "unknown",
       "name": "Find",
-      "language": "csharp"
+      "language": "csharp",
+      "metadata": {
+        "community": "3"
+      }
     },
     {
       "id": "unresolved:csharp:TryGetValue",
       "kind": "unknown",
       "name": "TryGetValue",
-      "language": "csharp"
+      "language": "csharp",
+      "metadata": {
+        "community": "2"
+      }
     }
   ],
   "edges": [
@@ -944,5 +968,27 @@ expression: document
       "unresolved": 3
     },
     "byFramework": {}
-  }
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "Complex.cs",
+      "size": 2
+    },
+    {
+      "id": 1,
+      "label": "src",
+      "size": 2
+    },
+    {
+      "id": 2,
+      "label": "src",
+      "size": 2
+    },
+    {
+      "id": 3,
+      "label": "src",
+      "size": 2
+    }
+  ]
 }

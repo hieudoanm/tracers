@@ -1,1 +1,13 @@
+# lint-staged runs `rustfmt` for *.rs files, but rustup shims are not on PATH
+# in this environment — fall back to the toolchain pinned in rust-toolchain.toml.
+if ! command -v rustfmt >/dev/null 2>&1; then
+  channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml 2>/dev/null | head -1)
+  for d in "$HOME"/.rustup/toolchains/"$channel"-*/bin "$HOME"/.rustup/toolchains/"$channel"/bin; do
+    if [ -x "$d/rustfmt" ]; then
+      export PATH="$d:$PATH"
+      break
+    fi
+  done
+fi
+
 pnpm exec lint-staged

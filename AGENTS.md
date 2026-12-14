@@ -17,7 +17,7 @@ file before working in that area:
 
 ## Structure
 
-- `crates/tracers-cli` — clap CLI (`scan`, `graph`, `callers`, `callees`, `refs`, `deps`, `impact`, `path`, `cycles`, `stats`, `languages`, `check`, `validate`), config loading, embedded `graph_template.html` D3 visualizer
+- `crates/tracers-cli` — clap CLI (`scan`, `graph`, `callers`, `callees`, `refs`, `deps`, `impact`, `dependents`, `reach`, `diagnostics`, `path`, `roots`, `cycles`, `communities`, `hubs`, `hotspots`, `explain`, `affected`, `stats`, `languages`, `frameworks`, `check`, `validate`, `mcp`), config loading, embedded `graph_template.html` D3 visualizer
 - `crates/tracers-core` — node/edge types, canonical IDs, graph storage/indexing, queries
 - `crates/tracers-parser` — file discovery, language detection, Tree-sitter adapters
 - `crates/tracers-analysis` — symbol indexing, module/call/dependency resolution, graph construction

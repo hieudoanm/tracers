@@ -14,6 +14,9 @@ assets/
 │   ├── svg/    # animated terminal demo (SMIL) + static terminal.svg frame
 │   ├── png/    # rendered frames — generated
 │   └── gif/    # demo.gif — generated
+├── screenshots/   # CLI + graph explorer PNGs — generated
+├── screenshot.py   # playwright capture script (viewer states + terminal shots)
+├── screenshots.sh  # builds tracers-cli, then runs screenshot.py
 ├── svg-to-png.sh    # every */svg/*.svg -> sibling */png/*.png (rsvg-convert)
 └── sync-assets.sh   # branding SVGs -> packages/landing/public (+ og.png, favicon.ico)
 ```
@@ -30,7 +33,14 @@ and stroke styling; regenerate PNGs afterwards.
 ```bash
 assets/svg-to-png.sh     # needs librsvg (brew install librsvg)
 assets/sync-assets.sh    # needs rsvg-convert + ImageMagick for favicon.ico
+assets/screenshots.sh    # needs Python playwright + chromium
 ```
+
+`screenshots.sh` scans a throwaway copy of `fixtures/` and captures
+`assets/screenshots/`: `cli-*.png` terminal shots of the main commands and
+`viewer-*.png` states of `graph.html` (overview, community colours, isolated
+community, search, node selection). Set `TRACERS_BIN` to screenshot a
+release/other binary; everything else is regenerated each run.
 
 `sync-assets.sh` copies the branding SVGs into `packages/landing/public/`,
 renders `og.png`, and builds `favicon.ico` (16/32/48/256) with `magick`.
