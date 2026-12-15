@@ -4,7 +4,7 @@
   "repository": {
     "id": "repository:.",
     "name": "swift",
-    "root": "/Users/hieudoan/git/github.com/hieudoanm/tracers/crates/tracers-cli/../../examples/languages/swift",
+    "root": "examples/languages/swift",
     "fileCount": 5,
     "languageCount": 23
   },
