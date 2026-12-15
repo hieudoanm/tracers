@@ -28,6 +28,7 @@ pub(crate) fn build_from_parsed(
     let detection = detector.detect(root, &parsed_files, &manifests);
 
     let mut result = build_from_index(builder, &index, &import_pass, &detection.frameworks)?;
+    crate::deps::add_manifest_dependency_edges(&mut result.graph, &manifests)?;
     result.diagnostics.extend(import_pass.diagnostics);
     result.diagnostics.sort_by_key(|d| d.sort_key());
     result.diagnostics.dedup();

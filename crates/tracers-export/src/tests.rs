@@ -250,3 +250,188 @@ fn load_graph_round_trip_via_file() {
     let loaded = crate::import::load_graph(&file).unwrap();
     assert_eq!(loaded.nodes().len(), graph.nodes().len());
 }
+
+// ── New export formats ──────────────────────────────────────────────────
+
+#[test]
+fn graphml_export_is_deterministic_and_valid() {
+    let graph = test_graph();
+    let xml1 = crate::to_graphml(&graph);
+    let xml2 = crate::to_graphml(&graph);
+    assert_eq!(xml1, xml2);
+    assert!(xml1.starts_with("<?xml version=\"1.0\""));
+    assert!(xml1.contains("<graphml"));
+    assert!(xml1.contains("file:src/a.ts"));
+    assert!(xml1.contains("function:src/a.ts::foo"));
+    // Every node ID appears exactly once as a <node> element.
+    assert_eq!(xml1.matches("<node id=").count(), 3);
+}
+
+#[test]
+fn tree_html_contains_forest_and_is_deterministic() {
+    let graph = test_graph();
+    let html1 = crate::to_tree_html(&graph, "test-repo");
+    let html2 = crate::to_tree_html(&graph, "test-repo");
+    assert_eq!(html1, html2);
+    assert!(html1.contains("const TREE"));
+    assert!(html1.contains("file:src/a.ts"));
+    assert!(html1.contains("test-repo"));
+}
+
+#[test]
+fn callflow_html_renders_without_communities() {
+    let graph = test_graph();
+    let html = crate::to_callflow_html(&graph, "test-repo");
+    assert!(html.contains("tracers callflow"));
+    assert!(html.contains("test-repo"));
+}
+
+#[test]
+fn markdown_report_contains_sections() {
+    let graph = test_graph();
+    let report = crate::to_markdown_report(&graph, "test-repo", "/repo", &[], &[], &[]);
+    assert!(report.contains("# Tracers report — test-repo"));
+    assert!(report.contains("## Edges by kind"));
+    assert!(report.contains("## Entry-point candidates"));
+    assert!(report.contains("Nodes: 3"));
+}
+
+#[test]
+fn wiki_export_writes_index_and_pages() {
+    let graph = test_graph();
+    let dir = tempfile::tempdir().unwrap();
+    let stats = crate::write_wiki(&graph, "test-repo", dir.path()).unwrap();
+    assert_eq!(stats.pages, 2); // file + function; repository gets no page
+    let index = std::fs::read_to_string(dir.path().join("index.md")).unwrap();
+    assert!(index.contains("# test-repo"));
+    let pages: Vec<_> = std::fs::read_dir(dir.path().join("nodes"))
+        .unwrap()
+        .collect();
+    assert_eq!(pages.len(), 2);
+    // Pages link back via wikilinks.
+    let some_page = std::fs::read_to_string(pages[0].as_ref().unwrap().path()).unwrap();
+    assert!(some_page.contains("[[") || some_page.contains("#"));
+}
+
+#[test]
+fn merge_namespaces_files_and_unifies_repository() {
+    let mut docs = Vec::new();
+    for (repo, file_path) in [("repo-a", "src/a.py"), ("repo-b", "src/a.py")] {
+        let mut graph = tracers_core::graph::Graph::new();
+        graph.add_node(repository_node(repo)).unwrap();
+        graph
+            .add_node(
+                tracers_core::Node::new(format!("file:{file_path}"), NodeKind::File, file_path)
+                    .with_file(file_path),
+            )
+            .unwrap();
+        graph.finalize();
+        docs.push(export_graph(
+            &graph,
+            repo,
+            "/x",
+            &[],
+            None,
+            &[],
+            &[],
+            false,
+            "off",
+            &[],
+        ));
+    }
+    let result = crate::merge_documents(&docs, None, &[], false).unwrap();
+    let ids: Vec<&str> = result
+        .document
+        .nodes
+        .iter()
+        .map(|n| n.id.as_str())
+        .collect();
+    // Same relative path in both repos → namespaced, no collision.
+    assert!(ids.contains(&"file:repo-a/src/a.py"));
+    assert!(ids.contains(&"file:repo-b/src/a.py"));
+    // One shared repository node, not two.
+    assert_eq!(
+        ids.iter()
+            .filter(|id| id.starts_with("repository:"))
+            .count(),
+        1
+    );
+    assert_eq!(result.inputs, 2);
+}
+
+#[test]
+fn merge_resolves_unambiguous_unresolved_edges() {
+    // repo-a has an unresolved call to `helper`; repo-b defines `helper`.
+    let mut graph_a = tracers_core::graph::Graph::new();
+    graph_a.add_node(repository_node("repo-a")).unwrap();
+    let caller = tracers_core::Node::new("function:src/x.py::main", NodeKind::Function, "main")
+        .with_file("src/x.py")
+        .with_qualified_name("main");
+    graph_a.add_node(caller).unwrap();
+    let unresolved =
+        tracers_core::Node::new("unresolved:python:helper", NodeKind::Unknown, "helper");
+    graph_a.add_node(unresolved).unwrap();
+    graph_a
+        .add_edge(tracers_core::Edge::new(
+            "function:src/x.py::main",
+            "unresolved:python:helper",
+            EdgeKind::Calls,
+            ResolutionStatus::Unresolved,
+            ResolutionOrigin::Syntax,
+        ))
+        .unwrap();
+    graph_a.finalize();
+
+    let mut graph_b = tracers_core::graph::Graph::new();
+    graph_b.add_node(repository_node("repo-b")).unwrap();
+    let helper = tracers_core::Node::new("function:src/y.py::helper", NodeKind::Function, "helper")
+        .with_file("src/y.py")
+        .with_qualified_name("helper");
+    graph_b.add_node(helper).unwrap();
+    graph_b.finalize();
+
+    let docs = vec![
+        export_graph(
+            &graph_a,
+            "repo-a",
+            "/a",
+            &[],
+            None,
+            &[],
+            &[],
+            false,
+            "off",
+            &[],
+        ),
+        export_graph(
+            &graph_b,
+            "repo-b",
+            "/b",
+            &[],
+            None,
+            &[],
+            &[],
+            false,
+            "off",
+            &[],
+        ),
+    ];
+    let result = crate::merge_documents(&docs, None, &[], false).unwrap();
+    assert_eq!(result.cross_resolved, 1);
+    let edge = result
+        .document
+        .edges
+        .iter()
+        .find(|e| e.kind == EdgeKind::Calls)
+        .expect("call edge survives merge");
+    assert_eq!(edge.target, "function:repo-b/src/y.py::helper");
+    assert_eq!(edge.status, ResolutionStatus::ResolvedInternal);
+    // Orphaned unresolved node is dropped.
+    assert!(
+        !result
+            .document
+            .nodes
+            .iter()
+            .any(|n| n.id == "unresolved:python:helper")
+    );
+}

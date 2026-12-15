@@ -4,7 +4,8 @@ The `tracers` binary: clap CLI over the analysis crates — `scan`, `graph`,
 `callers`, `callees`, `refs`, `deps`, `impact`, `dependents`, `reach`,
 `diagnostics`, `path`, `roots`, `cycles`, `communities`, `hubs`, `hotspots`,
 `explain`, `affected`, `stats`, `languages`, `frameworks`, `check`, `validate`,
-`mcp` — plus config loading and the embedded `graph_template.html` D3
+`report`, `wiki`, `merge`, `diagnose`, `serve`, `bench`, `mcp` — plus config
+loading and the embedded `graph_template.html` D3
 visualizer.
 
 ## Commands

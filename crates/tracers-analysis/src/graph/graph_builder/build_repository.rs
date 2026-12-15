@@ -67,6 +67,7 @@ pub(crate) fn build_repository_with_options(
     let import_pass = crate::resolve::resolve_imports(&mut index);
 
     let mut result = build_from_index(builder, &index, &import_pass, &detection.frameworks)?;
+    crate::deps::add_manifest_dependency_edges(&mut result.graph, &manifests)?;
     // Record the effective language set: an empty filter means every
     // supported language was enabled for this scan.
     result.languages = if options.languages.is_empty() {

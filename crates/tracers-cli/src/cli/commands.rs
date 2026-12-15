@@ -95,6 +95,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// Display callees of a symbol.
     Callees {
@@ -116,6 +120,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// List references to a symbol.
     Refs {
@@ -137,6 +145,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// Display dependencies of a target.
     Deps {
@@ -162,6 +174,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// Display impact analysis for a target.
     Impact {
@@ -183,6 +199,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// Display symbols and files that depend on a target (reverse dependencies).
     Dependents {
@@ -204,6 +224,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// List nodes reachable from a symbol through calls, references and dependencies.
     Reach {
@@ -225,6 +249,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// List analysis diagnostics (parse errors, unresolved imports, skipped files).
     Diagnostics {
@@ -273,6 +301,10 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
     },
     /// Detect dependency cycles.
     Cycles {
@@ -431,5 +463,107 @@ pub enum Commands {
         /// Load the graph from an exported JSON file instead of rescanning.
         #[arg(long)]
         graph: Option<PathBuf>,
+    },
+    /// Generate a Markdown architecture report (GRAPH_REPORT style).
+    Report {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Write the report to PATH instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+    },
+    /// Export an Obsidian-style wiki: one Markdown page per node.
+    Wiki {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Output directory for the wiki (created if needed).
+        #[arg(short = 'o', long, default_value = "wiki")]
+        output: PathBuf,
+    },
+    /// Merge exported graph JSON files into one graph document.
+    Merge {
+        /// Graph JSON files to merge (at least two).
+        inputs: Vec<PathBuf>,
+
+        /// Write the merged document to PATH instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+    },
+    /// Evaluate architecture rules and report findings (CI gate via --fail-on).
+    Diagnose {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Only show findings at or above this severity.
+        #[arg(long, default_value = "info")]
+        min_severity: String,
+
+        /// Exit with code 2 when any finding meets this severity.
+        #[arg(long)]
+        fail_on: Option<String>,
+
+        /// Output format: text or json.
+        #[arg(long, default_value = "text")]
+        format: String,
+
+        /// Maximum number of findings to show.
+        #[arg(long, default_value = "200")]
+        limit: usize,
+    },
+    /// Serve the graph over a read-only HTTP query API.
+    Serve {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Address to listen on.
+        #[arg(long, default_value = "127.0.0.1:8080")]
+        addr: String,
+
+        /// Require `Authorization: Bearer <token>` on every request.
+        #[arg(long)]
+        token: Option<String>,
+    },
+    /// Benchmark context savings: query output vs reading result files.
+    Bench {
+        /// Symbol to benchmark (defaults to top hubs).
+        symbol: Option<String>,
+
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Traversal depth for benchmark queries.
+        #[arg(long, default_value = "3")]
+        depth: usize,
+
+        /// Maximum results per query.
+        #[arg(long, default_value = "200")]
+        limit: usize,
     },
 }

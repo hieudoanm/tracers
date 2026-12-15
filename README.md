@@ -38,6 +38,14 @@ Tracers is a high-performance, multi-language code intelligence and graph analys
 - **Community detection**: Deterministic Louvain clustering surfaces subsystems; `graph.html` can colour nodes by community
 - **Hotspot analysis**: `tracers hubs`, `tracers hotspots`, and `tracers explain` surface god nodes, coupling, and per-symbol detail
 - **Change impact**: `tracers affected` reports the static dependents of files changed relative to a git ref
+- **Architecture findings**: `tracers diagnose` runs deterministic rules (cycles, hubs, concentration, internal leaks, complexity, unresolved edges, duplicates) with `--fail-on` for CI gating
+- **Markdown report**: `tracers report` generates a composed GRAPH_REPORT-style document — communities, hubs, hotspots, cycles, entry points
+- **Obsidian wiki export**: `tracers wiki` writes a browsable Markdown site with one page per node and `[[wikilinks]]`
+- **Cross-repo merge**: `tracers merge` namespaces and stitches exported graphs, resolving cross-repo calls where unambiguous
+- **HTTP query API**: `tracers serve` exposes callers/callees/impact/path/communities over JSON HTTP for agents and dashboards
+- **More export formats**: GraphML, collapsible tree HTML, community callflow HTML, and terse `file:line` query output
+- **Manifest dependencies**: package manifests (Cargo.toml, go.mod, package.json, requirements.txt, …) become `depends_on` edges to external packages
+- **Context benchmark**: `tracers bench` quantifies token savings of graph queries vs reading files
 - **Cycle detection**: Identify dependency cycles in your codebase
 - **Path analysis**: Find paths between symbols and understand relationships
 - **Incremental caching**: Fast repeated scans with content-addressed caching
@@ -151,6 +159,24 @@ tracers explain myFunction
 # Report impact of files changed vs HEAD (git working tree)
 tracers affected --base HEAD
 
+# Generate a Markdown architecture report
+tracers report -o REPORT.md
+
+# Run architecture rules (CI gate: exit 2 on error findings)
+tracers diagnose --fail-on warning
+
+# Export an Obsidian-style wiki
+tracers wiki -o wiki
+
+# Merge graphs from multiple repositories
+tracers merge a.json b.json -o merged.json
+
+# Serve a read-only HTTP query API on :8080
+tracers serve --addr 127.0.0.1:8080
+
+# Measure context-token savings of graph queries
+tracers bench
+
 # Check configuration and parser availability
 tracers check
 
@@ -188,7 +214,7 @@ open .tracers/graph.html
 
 ### Screenshots
 
-The explorer renders the full `fixtures/` corpus (782 nodes, 85 communities) in these views — regenerate with `assets/screenshots.sh`:
+The explorer renders the full `examples/` corpus (782 nodes, 85 communities) in these views — regenerate with `assets/screenshots.sh`:
 
 **Community colouring** — Louvain clusters tint nodes; the legend isolates a subsystem on click:
 

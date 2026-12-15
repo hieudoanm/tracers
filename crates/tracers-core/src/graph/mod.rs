@@ -2,6 +2,7 @@
 
 pub mod communities;
 pub mod filter;
+pub mod findings;
 pub mod lookup;
 pub mod metrics;
 pub mod resolve;
@@ -13,6 +14,7 @@ pub mod validation;
 mod tests;
 
 pub use filter::NodeFilter;
+pub use findings::{Finding, FindingSeverity, evaluate as evaluate_findings};
 pub use lookup::{
     find_by_kind, find_by_name, find_by_qualified_name, in_edges, node, out_edges, require_node,
 };

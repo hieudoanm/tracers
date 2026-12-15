@@ -57,12 +57,43 @@ fn fetch_limit(max_results: usize) -> usize {
     max_results.saturating_add(1)
 }
 
+/// `file:line` location for terse output, falling back to the node ID.
+fn terse_location(node: &Node) -> String {
+    match (&node.file, &node.range) {
+        (Some(file), Some(range)) => format!("{file}:{}", range.start.line),
+        (Some(file), None) => file.clone(),
+        _ => node.id.clone(),
+    }
+}
+
+/// One result per line: `file:line<TAB>name<TAB>kind<TAB>edge_kind`.
+fn print_terse_neighbors(neighbors: &[tracers_core::Neighbor], max_results: usize) {
+    for neighbor in neighbors.iter().take(max_results) {
+        let node = &neighbor.node;
+        println!(
+            "{}\t{}\t{}\t{}",
+            terse_location(node),
+            node.name,
+            node.kind.as_str(),
+            neighbor.edge.kind.as_str(),
+        );
+    }
+}
+
 fn print_neighbors(
     heading: &str,
     selector: &str,
     neighbors: &[tracers_core::Neighbor],
     max_results: usize,
+    terse: bool,
 ) {
+    if terse {
+        print_terse_neighbors(neighbors, max_results);
+        if neighbors.len() > max_results {
+            eprintln!("… result limit reached; refine with --max-results or --max-depth");
+        }
+        return;
+    }
     println!("{heading} of `{selector}`:");
     if neighbors.is_empty() {
         println!("  (none)");
@@ -97,13 +128,14 @@ pub(crate) fn cmd_callers(
     max_depth: usize,
     max_results: usize,
     graph_file: Option<&Path>,
+    terse: bool,
 ) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let node = resolve_target(&graph, symbol)?;
     let query = Query::new(&graph);
     let options = node_options(max_depth, fetch_limit(max_results));
     let callers = query.callers(&node.id, &options);
-    print_neighbors("Callers", symbol, &callers, max_results);
+    print_neighbors("Callers", symbol, &callers, max_results, terse);
     Ok(())
 }
 
@@ -113,13 +145,14 @@ pub(crate) fn cmd_callees(
     max_depth: usize,
     max_results: usize,
     graph_file: Option<&Path>,
+    terse: bool,
 ) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let node = resolve_target(&graph, symbol)?;
     let query = Query::new(&graph);
     let options = node_options(max_depth, fetch_limit(max_results));
     let callees = query.callees(&node.id, &options);
-    print_neighbors("Callees", symbol, &callees, max_results);
+    print_neighbors("Callees", symbol, &callees, max_results, terse);
     Ok(())
 }
 
@@ -129,6 +162,7 @@ pub(crate) fn cmd_refs(
     max_depth: usize,
     max_results: usize,
     graph_file: Option<&Path>,
+    terse: bool,
 ) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let node = resolve_target(&graph, symbol)?;
@@ -141,7 +175,7 @@ pub(crate) fn cmd_refs(
         EdgeKind::UsesType,
     ]);
     let references = query.reverse_traverse(&node.id, &options, &[]);
-    print_neighbors("References", symbol, &references, max_results);
+    print_neighbors("References", symbol, &references, max_results, terse);
     Ok(())
 }
 
@@ -152,6 +186,7 @@ pub(crate) fn cmd_deps(
     max_depth: usize,
     max_results: usize,
     graph_file: Option<&Path>,
+    terse: bool,
 ) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let node = resolve_target(&graph, target)?;
@@ -164,6 +199,10 @@ pub(crate) fn cmd_deps(
         let options = node_options(1, fetch_limit(max_results));
         query.direct_dependencies(&node.id, &options)
     };
+    if terse {
+        print_terse_neighbors(&deps, max_results);
+        return Ok(());
+    }
     println!(
         "Dependencies of `{target}`{}:",
         if transitive {
@@ -201,6 +240,7 @@ pub(crate) fn cmd_impact(
     max_depth: usize,
     max_results: usize,
     graph_file: Option<&Path>,
+    terse: bool,
 ) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let node = resolve_target(&graph, target)?;
@@ -208,6 +248,17 @@ pub(crate) fn cmd_impact(
     let options = node_options(max_depth, fetch_limit(max_results));
     let impacts = query.impact(&node.id, &options);
 
+    if terse {
+        for impact in impacts.iter().take(max_results) {
+            println!(
+                "{}\t{}\t{}",
+                terse_location(&impact.node),
+                impact.node.name,
+                impact.node.kind.as_str(),
+            );
+        }
+        return Ok(());
+    }
     println!("Impact of `{target}` (static reachability, not runtime breakage):");
     if impacts.is_empty() {
         println!("  (none)");
@@ -291,13 +342,14 @@ pub(crate) fn cmd_dependents(
     max_depth: usize,
     max_results: usize,
     graph_file: Option<&Path>,
+    terse: bool,
 ) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let node = resolve_target(&graph, target)?;
     let query = Query::new(&graph);
     let options = node_options(max_depth, fetch_limit(max_results));
     let dependents = query.reverse_dependencies_refs(&node.id, &options);
-    print_neighbors("Dependents", target, &dependents, max_results);
+    print_neighbors("Dependents", target, &dependents, max_results, terse);
     Ok(())
 }
 
@@ -307,21 +359,38 @@ pub(crate) fn cmd_reach(
     max_depth: usize,
     max_results: usize,
     graph_file: Option<&Path>,
+    terse: bool,
 ) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let node = resolve_target(&graph, symbol)?;
     let query = Query::new(&graph);
     let options = node_options(max_depth, fetch_limit(max_results));
     let reachable = query.reachable(&node.id, &options);
-    print_neighbors("Reachable nodes", symbol, &reachable, max_results);
+    print_neighbors("Reachable nodes", symbol, &reachable, max_results, terse);
     Ok(())
 }
 
-pub(crate) fn cmd_roots(path: &Path, max_results: usize, graph_file: Option<&Path>) -> Result<()> {
+pub(crate) fn cmd_roots(
+    path: &Path,
+    max_results: usize,
+    graph_file: Option<&Path>,
+    terse: bool,
+) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
     let query = Query::new(&graph);
     let roots = query.no_incoming_calls();
 
+    if terse {
+        for node in roots.iter().take(max_results) {
+            println!(
+                "{}\t{}\t{}",
+                terse_location(node),
+                node.name,
+                node.kind.as_str(),
+            );
+        }
+        return Ok(());
+    }
     println!("Callable symbols with no incoming `calls` edges (entry-point candidates):");
     if roots.is_empty() {
         println!("  (none)");

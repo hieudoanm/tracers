@@ -120,12 +120,14 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph,
+            terse,
         } => crate::cli::queries::cmd_callers(
             &symbol,
             &path,
             max_depth,
             max_results,
             graph.as_deref(),
+            terse,
         ),
         Commands::Callees {
             symbol,
@@ -133,12 +135,14 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph,
+            terse,
         } => crate::cli::queries::cmd_callees(
             &symbol,
             &path,
             max_depth,
             max_results,
             graph.as_deref(),
+            terse,
         ),
         Commands::Refs {
             symbol,
@@ -146,9 +150,15 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph,
-        } => {
-            crate::cli::queries::cmd_refs(&symbol, &path, max_depth, max_results, graph.as_deref())
-        }
+            terse,
+        } => crate::cli::queries::cmd_refs(
+            &symbol,
+            &path,
+            max_depth,
+            max_results,
+            graph.as_deref(),
+            terse,
+        ),
         Commands::Deps {
             target,
             path,
@@ -156,6 +166,7 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph,
+            terse,
         } => crate::cli::queries::cmd_deps(
             &target,
             &path,
@@ -163,6 +174,7 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph.as_deref(),
+            terse,
         ),
         Commands::Impact {
             target,
@@ -170,12 +182,14 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph,
+            terse,
         } => crate::cli::queries::cmd_impact(
             &target,
             &path,
             max_depth,
             max_results,
             graph.as_deref(),
+            terse,
         ),
         Commands::Dependents {
             target,
@@ -183,12 +197,14 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph,
+            terse,
         } => crate::cli::queries::cmd_dependents(
             &target,
             &path,
             max_depth,
             max_results,
             graph.as_deref(),
+            terse,
         ),
         Commands::Reach {
             symbol,
@@ -196,9 +212,15 @@ fn run() -> Result<()> {
             max_depth,
             max_results,
             graph,
-        } => {
-            crate::cli::queries::cmd_reach(&symbol, &path, max_depth, max_results, graph.as_deref())
-        }
+            terse,
+        } => crate::cli::queries::cmd_reach(
+            &symbol,
+            &path,
+            max_depth,
+            max_results,
+            graph.as_deref(),
+            terse,
+        ),
         Commands::Diagnostics {
             path,
             max_results,
@@ -215,7 +237,8 @@ fn run() -> Result<()> {
             path,
             max_results,
             graph,
-        } => crate::cli::queries::cmd_roots(&path, max_results, graph.as_deref()),
+            terse,
+        } => crate::cli::queries::cmd_roots(&path, max_results, graph.as_deref(), terse),
         Commands::Cycles { path, graph } => {
             crate::cli::validate::cmd_cycles(&path, graph.as_deref())
         }
@@ -266,5 +289,56 @@ fn run() -> Result<()> {
         Commands::Validate { path, graph } => {
             crate::cli::validate::cmd_validate(&path, graph.as_deref())
         }
+        Commands::Report {
+            path,
+            graph,
+            output,
+        } => crate::cli::report::cmd_report(&path, graph.as_deref(), output.as_deref()),
+        Commands::Wiki {
+            path,
+            graph,
+            output,
+        } => crate::cli::report::cmd_wiki(&path, graph.as_deref(), &output),
+        Commands::Merge { inputs, output } => {
+            crate::cli::merge::cmd_merge(&inputs, output.as_deref())
+        }
+        Commands::Diagnose {
+            path,
+            graph,
+            min_severity,
+            fail_on,
+            format,
+            limit,
+        } => {
+            let min =
+                tracers_core::graph::FindingSeverity::parse(&min_severity).ok_or_else(|| {
+                    anyhow::anyhow!("unknown severity `{min_severity}` (info|warning|error)")
+                })?;
+            let fail = match &fail_on {
+                Some(name) => Some(
+                    tracers_core::graph::FindingSeverity::parse(name).ok_or_else(|| {
+                        anyhow::anyhow!("unknown severity `{name}` (info|warning|error)")
+                    })?,
+                ),
+                None => None,
+            };
+            if format != "text" && format != "json" {
+                anyhow::bail!("unsupported diagnose format `{format}` (expected text or json)");
+            }
+            crate::cli::findings::cmd_diagnose(&path, graph.as_deref(), min, fail, &format, limit)
+        }
+        Commands::Serve {
+            path,
+            graph,
+            addr,
+            token,
+        } => crate::cli::serve::cmd_serve(&path, graph.as_deref(), &addr, token),
+        Commands::Bench {
+            symbol,
+            path,
+            graph,
+            depth,
+            limit,
+        } => crate::cli::bench::cmd_bench(symbol.as_deref(), &path, graph.as_deref(), depth, limit),
     }
 }

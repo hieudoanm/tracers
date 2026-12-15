@@ -2,10 +2,15 @@
 
 use std::path::Path;
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result, anyhow, bail};
 use tracers_core::{Graph, Language, NodeFilter, NodeKind};
+use tracers_export::GraphDocument;
 
-use super::scan::{build_document, build_graph_for_path, cache_enabled};
+use super::scan::{
+    build_document, build_graph_for_path, cache_enabled, enabled_language_names, graph_html,
+};
+
+const GRAPH_TEMPLATE: &str = include_str!("../graph_template.html");
 
 /// Build a node filter from `--kind` and `--language` selectors.
 fn node_filter(kind: Option<&str>, language: Option<&str>) -> Result<NodeFilter> {
@@ -72,6 +77,38 @@ fn write_or_print(output: Option<&std::path::Path>, content: &str) -> Result<()>
     Ok(())
 }
 
+/// Render `document` (already filtered to `graph`) in the requested format.
+fn render_document(document: &mut GraphDocument, graph: &Graph, format: &str) -> String {
+    // Keep the document's node/edge lists and derived fields in sync with the
+    // (possibly filtered) graph before serializing document-based formats.
+    document.nodes = graph.nodes().to_vec();
+    document.edges = graph.edges().to_vec();
+    document.repository.file_count = document.file_count();
+    document.statistics = Some(graph.stats(&document.diagnostics));
+    document.communities = tracers_export::apply_community_metadata(&mut document.nodes, graph);
+
+    let title = document.repository.name.clone();
+    match format {
+        "dot" => tracers_export::to_dot(graph),
+        "graphml" => tracers_export::to_graphml(graph),
+        "tree" => tracers_export::to_tree_html(graph, &title),
+        "callflow" => tracers_export::to_callflow_html(graph, &title),
+        "html" => {
+            let json = tracers_export::to_json_string(document);
+            graph_html(GRAPH_TEMPLATE, &json)
+        }
+        "report" => tracers_export::to_markdown_report(
+            graph,
+            &document.repository.name,
+            &document.repository.root,
+            &document.diagnostics,
+            &document.languages,
+            &document.frameworks,
+        ),
+        _ => tracers_export::to_json_string(document),
+    }
+}
+
 /// Emit `graph` from an already-exported document, applying node filters.
 fn graph_from_file(
     file: &Path,
@@ -84,17 +121,17 @@ fn graph_from_file(
     let view = apply_filter(&graph, filter)?;
     let graph = view.as_ref().unwrap_or(&graph);
 
-    let content = if format == "dot" {
-        tracers_export::to_dot(graph)
+    // dot-family formats render straight from the graph; document formats go
+    // through render_document so filters stay consistent.
+    let content = if matches!(format, "dot" | "graphml" | "tree" | "callflow") {
+        match format {
+            "dot" => tracers_export::to_dot(graph),
+            "graphml" => tracers_export::to_graphml(graph),
+            "tree" => tracers_export::to_tree_html(graph, &document.repository.name),
+            _ => tracers_export::to_callflow_html(graph, &document.repository.name),
+        }
     } else {
-        document.nodes = graph.nodes().to_vec();
-        document.edges = graph.edges().to_vec();
-        document.repository.file_count = document.file_count();
-        document.statistics = Some(graph.stats(&document.diagnostics));
-        // Recompute communities for the (possibly filtered) view so node
-        // metadata and the community list never describe a stale partition.
-        document.communities = tracers_export::apply_community_metadata(&mut document.nodes, graph);
-        tracers_export::to_json_string(&document)
+        render_document(&mut document, graph, format)
     };
     write_or_print(output, &content)
 }
@@ -116,8 +153,13 @@ pub(crate) fn cmd_graph(
     let format = output_format
         .map(str::to_string)
         .unwrap_or_else(|| config.output.format.clone());
-    if format != "json" && format != "dot" {
-        anyhow::bail!("unsupported graph format `{format}` (expected `json` or `dot`)");
+    if !matches!(
+        format.as_str(),
+        "json" | "dot" | "graphml" | "tree" | "callflow" | "html" | "report"
+    ) {
+        bail!(
+            "unsupported graph format `{format}` (expected json, dot, graphml, tree, callflow, html or report)"
+        );
     }
 
     if let Some(file) = graph_file {
@@ -128,19 +170,16 @@ pub(crate) fn cmd_graph(
     let filtered = apply_filter(&result.graph, &filter)?;
     let graph = filtered.as_ref().unwrap_or(&result.graph);
 
-    let content = if format == "dot" {
-        tracers_export::to_dot(graph)
-    } else {
-        tracers_export::to_json_string(&build_document(
-            graph,
-            &result.diagnostics,
-            &result.frameworks,
-            &config,
-            path,
-            cache_enabled(&config, false),
-            &super::scan::enabled_language_names(&result.languages, &config),
-        ))
-    };
+    let mut document = build_document(
+        graph,
+        &result.diagnostics,
+        &result.frameworks,
+        &config,
+        path,
+        cache_enabled(&config, false),
+        &enabled_language_names(&result.languages, &config),
+    );
+    let content = render_document(&mut document, graph, &format);
 
     write_or_print(output, &content)
 }

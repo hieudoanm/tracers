@@ -28,6 +28,12 @@ Implement the following command structure:
     tracers languages
     tracers check [PATH]
     tracers validate [PATH]
+    tracers report [PATH]
+    tracers wiki [PATH]
+    tracers merge <GRAPH.json>...
+    tracers diagnose [PATH]
+    tracers serve [PATH]
+    tracers bench [SYMBOL]
 
 Exact syntax can be adjusted to avoid ambiguity, but equivalent functionality must exist.
 
@@ -139,6 +145,87 @@ Validate configuration, source discovery, parser availability, and optional sema
 ### `tracers validate`
 
 Validate graph integrity: every edge must reference an existing node. Fails if any dangling edge targets are found.
+
+### `tracers report`
+
+Generate a Markdown architecture report (GRAPH_REPORT style): repository stats,
+languages, frameworks, edge-kind breakdown, communities with labels and top
+members, god nodes, symbol hotspots, file coupling, dependency cycles,
+entry-point candidates, and diagnostics. Supports `--graph`, `-o/--output`.
+
+### `tracers wiki`
+
+Export an Obsidian-style wiki: `index.md` plus one Markdown page per node
+under `nodes/`, with `[[wikilinks]]` for every graph relationship and a
+"Referenced by" backlink section. Page names derive deterministically from
+node names plus a stable hash of the canonical ID. Writes to `--output`
+(default `wiki/`).
+
+### `tracers merge`
+
+Merge two or more exported `graph.json` documents into a single graph.
+Each input is namespaced by repository name so identical relative paths in
+different repositories do not collide (`file:repo-a/src/x.py`). Edges that
+were `unresolved` in a single-repo scan get a second-chance resolution pass:
+an unambiguous name match in the merged symbol table retargets the edge and
+marks it `resolved_internal`/`heuristic`. Prints merge counters on stderr;
+`-o/--output` writes the merged document.
+
+### `tracers diagnose`
+
+Evaluate architecture rules over the graph and report findings. Rules:
+`dependency_cycle` (SCCs over dependency edges), `import_cycle` (SCCs over
+import/dependency edges only), `hub` (connectivity ≥ 30), `concentration`
+(≥ 50% of semantic edges through top hubs), `internal_leak` (community with
+cross-community edges but no internal ones), `complexity` (symbol > 200
+lines), `unresolved`/`unresolved_call`, `duplicate` (identical signatures in
+multiple files). Supports `--min-severity`, `--fail-on <severity>` (exit 2 —
+the CI gate), `--format text|json`, `--limit`, `--graph`.
+
+### `tracers serve`
+
+Serve the graph over a read-only HTTP/1.1 JSON API (hand-rolled transport,
+no runtime deps). Loads the graph once at startup. Endpoints: `GET /health`,
+`/stats`, `/node?selector=`, `/neighbors?kind=callers|callees|refs|dependents|reach&symbol=`,
+`/deps?target=&transitive=1`, `/impact?target=`, `/path?source=&target=`,
+`/communities`, `/hubs`, `/findings?min=`, `/graph`. Options: `--addr`
+(default `127.0.0.1:8080`), `--token` (Bearer auth).
+
+### `tracers bench`
+
+Estimate context savings: for a workload of `callers`/`callees`/`deps`/`impact`
+queries (a given symbol, or the top hubs by default), compare the bytes of
+distinct result source files an agent would have to read versus the bytes of
+compact JSON query results. Prints per-query and total ratios. Files missing
+on disk are reported, never silently counted.
+
+### Query output modes
+
+`callers`, `callees`, `refs`, `deps`, `impact`, `dependents`, `reach`, `roots`
+and `affected` accept `--graph` to run against an exported document. The
+neighbor-listing commands (`callers`, `callees`, `refs`, `deps`, `impact`,
+`dependents`, `reach`, `roots`) also accept `--terse`: one `file:line`-style
+result per line (`location⇥name⇥kind⇥edge_kind`) for agent/pipeline use.
+
+### `tracers graph --format`
+
+Beyond `json` and `dot`, `tracers graph` supports:
+
+- `graphml` — GraphML 1.0 for Gephi/yEd/Cytoscape
+- `tree` — standalone collapsible containment-tree HTML (D3)
+- `callflow` — community-aggregated call-flow HTML map
+- `html` — the embedded D3 force-graph explorer (same as `scan` output)
+- `report` — the Markdown report from `tracers report`
+
+### Manifest dependency edges
+
+`scan`/`graph` parse package manifests (Cargo.toml, go.mod, package.json,
+composer.json, requirements*.txt, pyproject.toml, Gemfile, pom.xml,
+build.gradle(.kts), Package.swift, build.sbt, Podfile, Cartfile, *.csproj,
+pubspec.yaml) and emit `package:<dir> --depends_on--> external:<lang>:<dep>`
+edges with `resolved_external` status for every declared third-party
+dependency. Package nodes are shared with the existing package model; deps
+are recorded under their declared coordinates (no alias expansion).
 
 Implement useful `--help` output, meaningful exit codes, and actionable error messages for every command.
 

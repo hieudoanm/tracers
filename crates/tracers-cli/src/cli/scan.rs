@@ -120,7 +120,7 @@ pub(crate) fn load_or_build_graph(path: &Path, graph_file: Option<&Path>) -> Res
 /// standalone (e.g. opened directly from disk). `<` is escaped as `<`
 /// inside the JSON string, which is valid JSON and cannot terminate the
 /// surrounding `<script>` element.
-fn graph_html(template: &str, json: &str) -> String {
+pub(crate) fn graph_html(template: &str, json: &str) -> String {
     let data = json.replace('<', "\\u003c");
     let injection = format!("<script>window.__TRACERS_DATA__ = {data};</script>\n");
     match template.find("</head>") {

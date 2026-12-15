@@ -49,7 +49,7 @@ pub fn top_hubs(graph: &Graph) -> Vec<HubEntry> {
     let mut hubs: Vec<HubEntry> = graph
         .nodes()
         .iter()
-        .filter(|node| hub_candidate(node.kind))
+        .filter(|node| hub_candidate(node.kind) && !node.id.starts_with("unresolved:"))
         .map(|node| {
             let in_degree = graph
                 .in_edges(&node.id)
