@@ -43,7 +43,7 @@ if (typeof d3 === 'undefined') {{
   .tbtn:hover {{ background: #334155; }}
   #search {{ margin-left: auto; background: #0f172a; border: 1px solid #334155;
     border-radius: 6px; color: #e2e8f0; padding: 4px 10px; font-size: 12px; width: 220px; }}
-  #canvas {{ position: fixed; inset: 0; }}
+  #canvas {{ position: fixed; inset: 0; width: 100%; height: 100%; }}
   .node circle {{ stroke-width: 1.5; }}
   .node text {{ fill: #cbd5e1; font-size: 11px; }}
   .node.dim text, .node.dim circle {{ opacity: .25; }}
@@ -70,6 +70,16 @@ svg.call(zoom);
 
 const root = d3.hierarchy({{name: 'tracers', children: TREE}}, d => d.children);
 
+// Start collapsed below the file level: files hold the bulk of symbol
+// children, and rendering every symbol at once is unreadable on large repos.
+// Never collapse the synthetic root itself (it has one child per bucket).
+root.each(d => {{
+  if (d !== root && d.children && (d.data.kind === 'file' || d.children.length > 40)) {{
+    d._children = d.children;
+    d.children = null;
+  }}
+}});
+
 const NODE_W = 190, NODE_H = 26, ROW = 34;
 const treeLayout = d3.tree().nodeSize([NODE_W, ROW]);
 
@@ -87,17 +97,53 @@ function matches(d) {{
 }}
 
 function render() {{
-  treeLayout(root);
-  // Reveal ancestors of matches during search.
   if (searchTerm) {{
-    root.each(d => {{ d._match = matches(d); }});
+    // Undo any pruning from the previous keystroke so new matches anywhere
+    // in the tree are reachable again.
+    root.each(d => {{
+      if (d._searchChildren) {{ d.children = d._searchChildren; d._searchChildren = null; }}
+      if (d._pruned && d._children) {{
+        d.children = d._children; d._children = null; d._pruned = false;
+      }}
+    }});
+    // Expand collapsed nodes so matches inside them are reachable, mark
+    // matches + ancestors, then prune the layout to match paths only.
+    root.each(d => {{
+      if (!d.children && d._children) {{
+        d.children = d._children; d._children = null; d._autoOpen = true;
+      }}
+      d._match = matches(d);
+    }});
     root.each(d => {{
       if (d._match) {{
         let p = d.parent;
         while (p) {{ p._match = true; p = p.parent; }}
       }}
     }});
+    const all = root.descendants().sort((a, b) => b.depth - a.depth);
+    for (const d of all) {{
+      if (!d.children || !d.children.length) continue;
+      if (d._match) {{
+        d._searchChildren = d.children;
+        d.children = d.children.filter(c => c._match);
+      }} else {{
+        d._children = d.children; d.children = null; d._pruned = true;
+      }}
+    }}
+  }} else {{
+    // Restore the pre-search collapse state (reverse of the pruning above).
+    root.each(d => {{
+      if (d._searchChildren) {{ d.children = d._searchChildren; d._searchChildren = null; }}
+      if (d._pruned && d._children) {{
+        d.children = d._children; d._children = null; d._pruned = false;
+      }}
+      if (d._autoOpen && d.children) {{
+        d._children = d.children; d.children = null; d._autoOpen = false;
+      }}
+      d._match = undefined;
+    }});
   }}
+  treeLayout(root);
 
   const nodes = root.descendants().filter(d => d._match !== false || !searchTerm);
   const links = root.links().filter(l =>
@@ -132,8 +178,11 @@ function render() {{
   node.merge(enter).attr('transform', d => `translate(${{d.x}},${{d.y}})`)
       .classed('dim', d => searchTerm && d._match === false);
 
-  // Fit content into view on first render.
-  if (!render._fitted) {{
+  // Fit content into view on first render and whenever the search filter
+  // changes (the visible subtree changes shape completely).
+  const searchChanged = render._lastSearch !== searchTerm;
+  render._lastSearch = searchTerm;
+  if (!render._fitted || searchChanged) {{
     render._fitted = true;
     const bounds = g.node().getBBox();
     const w = svg.node().clientWidth, h = svg.node().clientHeight;
@@ -217,19 +266,56 @@ fn build_forest(graph: &Graph) -> Vec<serde_json::Value> {
         nodes.insert(node.id.clone(), node);
     }
 
-    // Roots: nodes that are never a `contains` target, excluding synthetic
-    // buckets. Sort for determinism.
-    let mut roots: Vec<String> = nodes
-        .keys()
-        .filter(|id| !has_parent.contains(*id))
-        .cloned()
-        .collect();
+    // Roots: nodes that are never a `contains` target. Structural kinds
+    // (repository/package/module/file) stay top-level; childless leaves of
+    // any other kind (external symbols, frameworks, unresolved pseudo-nodes)
+    // are grouped into per-kind buckets so the forest isn't thousands of
+    // flat rows. Sort for determinism.
+    const STRUCTURAL: &[&str] = &["repository", "package", "module", "file"];
+    let mut roots: Vec<String> = Vec::new();
+    let mut buckets: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut bucketed: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for id in nodes.keys() {
+        if has_parent.contains(id) {
+            continue;
+        }
+        let kind = nodes
+            .get(id)
+            .map(|n| n.kind.as_str().to_string())
+            .unwrap_or_else(|| "unknown".to_string());
+        if STRUCTURAL.contains(&kind.as_str()) || children_of.contains_key(id) {
+            roots.push(id.clone());
+        } else {
+            bucketed.insert(id.clone());
+            buckets.entry(kind).or_default().push(id.clone());
+        }
+    }
     roots.sort();
 
     let mut forest: Vec<serde_json::Value> = roots
         .iter()
         .map(|id| emit_node(id, &nodes, &children_of))
         .collect();
+
+    for (kind, members) in buckets {
+        let mut members = members;
+        members.sort();
+        let label = format!("{} ({} nodes)", kind.replace('_', " "), members.len());
+        let mut bucket = serde_json::Map::new();
+        bucket.insert("id".into(), format!("__bucket:{kind}").into());
+        bucket.insert("name".into(), label.into());
+        bucket.insert("kind".into(), "unknown".into());
+        bucket.insert("color".into(), "#64748b".into());
+        bucket.insert(
+            "children".into(),
+            members
+                .iter()
+                .map(|id| emit_node(id, &nodes, &children_of))
+                .collect::<Vec<_>>()
+                .into(),
+        );
+        forest.push(serde_json::Value::Object(bucket));
+    }
 
     // Orphans: nodes unreachable from any root (cycles in contains or nodes
     // only referenced by edges we don't traverse). Attach under "Other".
@@ -251,7 +337,10 @@ fn build_forest(graph: &Graph) -> Vec<serde_json::Value> {
     for id in &roots {
         mark(id, &children_of, &mut reachable);
     }
-    let orphans: Vec<&String> = nodes.keys().filter(|id| !reachable.contains(*id)).collect();
+    let orphans: Vec<&String> = nodes
+        .keys()
+        .filter(|id| !reachable.contains(*id) && !bucketed.contains(*id))
+        .collect();
     if !orphans.is_empty() {
         let children: Vec<serde_json::Value> = orphans
             .iter()
