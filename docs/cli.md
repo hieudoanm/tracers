@@ -37,6 +37,13 @@ Implement the following command structure:
 
 Exact syntax can be adjusted to avoid ambiguity, but equivalent functionality must exist.
 
+**Graph cache:** query commands (`callers`, `diagram`, `impact`, `stats`,
+…) reuse a cached graph document under `.tracers/cache/graph/` when the
+discovered file set, contents, and graph-affecting config are unchanged —
+repeat queries skip the full rescan. `tracers scan` seeds the same cache.
+Any source or config change misses cleanly; `--no-cache` on `scan` also
+skips seeding it.
+
 ### `tracers scan`
 
 Analyse a repository and generate a graph.
@@ -300,12 +307,16 @@ Render a typed Mermaid diagram over the code graph. KIND is one of:
   states, semantic edges as transitions (accepts an optional SYMBOL scope).
 - `workflow` — `flowchart LR` pipeline: communities as numbered stages in
   dependency order with inter-stage flow edges.
+- `sequence` — `sequenceDiagram` of the longest call path from a source
+  (the SYMBOL selector, or the highest-out-degree symbol unscoped).
+- `architecture` — `flowchart LR` bands: top-level directory groups as
+  swimlanes with member symbols gridded inside.
 
 `-o/--output` writes to a file; `--max-nodes` caps rendered nodes.
 `--format` selects the renderer:
 
 - `mermaid` (default) — text output; `dataflow`/`radial` are rejected.
-- `html` — self-contained interactive page: all nine diagram kinds are
+- `html` — self-contained interactive page: all eleven diagram kinds are
   available as tabs over the same embedded graph, with zoom/pan, symbol
   filtering, hover inspection, and one-click SVG/PNG export. KIND selects
   the initial tab (default `flowchart`).
