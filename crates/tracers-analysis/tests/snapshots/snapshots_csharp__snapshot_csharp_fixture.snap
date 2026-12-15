@@ -8,7 +8,7 @@ expression: document
   "repository": {
     "id": "repository:.",
     "name": "csharp",
-    "root": "../../fixtures/languages/csharp",
+    "root": "../../examples/languages/csharp",
     "fileCount": 3,
     "languageCount": 1
   },

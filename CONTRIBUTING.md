@@ -110,7 +110,7 @@ tracers/
 │   ├── tracers-parser/       # Repository discovery and parsing
 │   ├── tracers-analysis/     # Symbol resolution and graph construction
 │   └── tracers-export/       # Graph export formats
-├── fixtures/               # Test fixtures for each language
+├── examples/               # Test fixtures for each language
 │   ├── typescript/
 │   ├── python/
 │   ├── go/
@@ -236,7 +236,7 @@ When adding support for a new language:
 1. Add the language to `tracers-core/src/language.rs`
 2. Add the tree-sitter grammar to `Cargo.toml`
 3. Create an adapter in `tracers-parser/src/adapters/`
-4. Add tests in `fixtures/` for the new language
+4. Add tests in `examples/` for the new language
 5. Update the language support matrix in `README.md`
 6. Document any language-specific limitations
 

@@ -9,6 +9,6 @@ Product vision and scope for `tracers`.
 - **Why it exists:** understand codebase organization, follow call chains,
   inspect dependencies, and gauge change impact without an IDE.
 - **Surfaces:** `crates/tracers-{core,parser,analysis,export,cli}`,
-  `packages/landing`, `fixtures/`, `schemas/`.
+  `packages/landing`, `examples/`, `schemas/`.
 - **Scope boundary:** static analysis only — no runtime instrumentation;
   Markdown support is opt-in (`--language markdown`).

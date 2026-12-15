@@ -171,15 +171,15 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="tracers-shots-") as tmp:
         tmp = Path(tmp)
-        fixtures = tmp / "fixtures"
+        examples = tmp / "examples"
         shutil.copytree(
-            REPO / "fixtures",
-            fixtures,
-            ignore=shutil.ignore_patterns(".tracers", "__pycache__", "*.pyc"),
+            REPO / "examples",
+            examples,
+            ignore=shutil.ignore_patterns(".tracers", ".tracers-cache", "__pycache__", "*.pyc"),
         )
 
         proc = run_tracers(
-            ["scan", str(fixtures), "-o", str(tmp / "graph"), "--no-tracers-dir", "--no-cache"],
+            ["scan", str(examples), "-o", str(tmp / "graph"), "--no-tracers-dir", "--no-cache"],
             cwd=tmp,
         )
         if proc.returncode != 0:
@@ -193,7 +193,7 @@ def main():
 
             print("CLI screenshots:")
             cli_jobs = [
-                ("cli-scan", ["scan", str(fixtures), "--no-tracers-dir", "--no-cache"], tmp),
+                ("cli-scan", ["scan", str(examples), "--no-tracers-dir", "--no-cache"], tmp),
                 ("cli-stats", ["stats", "--graph", str(graph_json)], REPO),
                 ("cli-communities", ["communities", "--graph", str(graph_json), "--limit", "12"], REPO),
                 ("cli-hubs", ["hubs", "--graph", str(graph_json), "--limit", "10"], REPO),

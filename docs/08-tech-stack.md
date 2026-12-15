@@ -7,7 +7,7 @@
 | Explorer  | D3.js + HTML5 Canvas                            |
 | CLI       | `tracers-cli` — clap                            |
 | Schema    | `schemas/` graph schema                         |
-| Fixtures  | `fixtures/` per-language sources                |
+| Fixtures  | `examples/` per-language sources                |
 | Landing   | Next.js static export → GitHub Pages            |
 | Toolchain | `rust-toolchain.toml`, `rustfmt.toml`, Makefile |
 | CI        | GitHub Actions → releases + Pages               |

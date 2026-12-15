@@ -8,7 +8,7 @@ expression: document
   "repository": {
     "id": "repository:.",
     "name": "go",
-    "root": "../../fixtures/languages/go",
+    "root": "../../examples/languages/go",
     "fileCount": 4,
     "languageCount": 1
   },

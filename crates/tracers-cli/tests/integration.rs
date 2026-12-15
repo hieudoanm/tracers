@@ -16,15 +16,15 @@ fn run_tracers(args: &[&str]) -> String {
     String::from_utf8_lossy(&output.stdout).to_string()
 }
 
-fn fixtures_dir() -> PathBuf {
+fn examples_dir() -> PathBuf {
     let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.push("../../fixtures/languages");
+    path.push("../../examples/languages");
     path
 }
 
 #[test]
 fn scan_typescript_fixture() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["scan", path.to_str().unwrap()]);
 
     // Verify summary output
@@ -38,7 +38,7 @@ fn scan_typescript_fixture() {
 
 #[test]
 fn scan_python_fixture() {
-    let path = fixtures_dir().join("python");
+    let path = examples_dir().join("python");
     let output = run_tracers(&["scan", path.to_str().unwrap()]);
 
     assert!(output.contains("=== Tracers scan summary ==="));
@@ -48,7 +48,7 @@ fn scan_python_fixture() {
 
 #[test]
 fn scan_go_fixture() {
-    let path = fixtures_dir().join("go");
+    let path = examples_dir().join("go");
     let output = run_tracers(&["scan", path.to_str().unwrap()]);
 
     assert!(output.contains("=== Tracers scan summary ==="));
@@ -58,7 +58,7 @@ fn scan_go_fixture() {
 
 #[test]
 fn scan_rust_fixture() {
-    let path = fixtures_dir().join("rust");
+    let path = examples_dir().join("rust");
     let output = run_tracers(&["scan", path.to_str().unwrap()]);
 
     assert!(output.contains("=== Tracers scan summary ==="));
@@ -68,7 +68,7 @@ fn scan_rust_fixture() {
 
 #[test]
 fn scan_kotlin_fixture() {
-    let path = fixtures_dir().join("kotlin");
+    let path = examples_dir().join("kotlin");
     let output = run_tracers(&["scan", path.to_str().unwrap()]);
 
     assert!(output.contains("=== Tracers scan summary ==="));
@@ -78,7 +78,7 @@ fn scan_kotlin_fixture() {
 
 #[test]
 fn scan_swift_fixture() {
-    let path = fixtures_dir().join("swift");
+    let path = examples_dir().join("swift");
     let output = run_tracers(&["scan", path.to_str().unwrap()]);
 
     assert!(output.contains("=== Tracers scan summary ==="));
@@ -88,7 +88,7 @@ fn scan_swift_fixture() {
 
 #[test]
 fn stats_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["stats", path.to_str().unwrap()]);
 
     assert!(output.contains("Graph statistics:"));
@@ -116,7 +116,7 @@ fn languages_command() {
 
 #[test]
 fn check_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["check", path.to_str().unwrap()]);
 
     assert!(output.contains("Configuration: valid"));
@@ -127,7 +127,7 @@ fn check_command() {
 
 #[test]
 fn scan_with_language_filter() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["scan", path.to_str().unwrap(), "--language", "typescript"]);
 
     assert!(output.contains("=== Tracers scan summary ==="));
@@ -146,7 +146,7 @@ fn scan_with_language_filter() {
 
 #[test]
 fn scan_no_cache() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["scan", path.to_str().unwrap(), "--no-cache"]);
 
     assert!(output.contains("=== Tracers scan summary ==="));
@@ -155,7 +155,7 @@ fn scan_no_cache() {
 
 #[test]
 fn cycles_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["cycles", path.to_str().unwrap()]);
 
     // Should either show cycles or report none
@@ -164,7 +164,7 @@ fn cycles_command() {
 
 #[test]
 fn scan_output_to_file() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let temp_dir = tempfile::tempdir().unwrap();
     let output_file = temp_dir.path().join("output.json");
 
@@ -226,7 +226,7 @@ fn scan_outputs_all_files_to_tracers_dir() {
 
 #[test]
 fn callers_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["callers", "twice", path.to_str().unwrap()]);
 
     assert!(output.contains("Callers of `twice`:"));
@@ -236,7 +236,7 @@ fn callers_command() {
 
 #[test]
 fn callees_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["callees", "run", path.to_str().unwrap()]);
 
     assert!(output.contains("Callees of `run`:"));
@@ -245,7 +245,7 @@ fn callees_command() {
 
 #[test]
 fn refs_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["refs", "twice", path.to_str().unwrap()]);
 
     assert!(output.contains("References of `twice`:"));
@@ -254,7 +254,7 @@ fn refs_command() {
 
 #[test]
 fn deps_command_accepts_file_target() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["deps", "src/math.ts", path.to_str().unwrap()]);
 
     assert!(output.contains("Dependencies of `src/math.ts`"));
@@ -262,7 +262,7 @@ fn deps_command_accepts_file_target() {
 
 #[test]
 fn impact_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["impact", "twice", path.to_str().unwrap()]);
 
     assert!(output.contains("Impact of `twice`"));
@@ -271,7 +271,7 @@ fn impact_command() {
 
 #[test]
 fn path_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["path", "run", "twice", path.to_str().unwrap()]);
 
     assert!(output.contains("Path from `run` to `twice`:"));
@@ -280,7 +280,7 @@ fn path_command() {
 
 #[test]
 fn roots_command() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["roots", path.to_str().unwrap()]);
 
     assert!(output.contains("entry-point candidates"));
@@ -290,7 +290,7 @@ fn roots_command() {
 
 #[test]
 fn query_unknown_symbol_errors() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = Command::new(tracers_bin())
         .args(["callers", "definitely_not_a_symbol", path.to_str().unwrap()])
         .output()
@@ -303,7 +303,7 @@ fn query_unknown_symbol_errors() {
 
 #[test]
 fn graph_kind_filter() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["graph", path.to_str().unwrap(), "--kind", "function"]);
     let json: serde_json::Value = serde_json::from_str(&output).expect("Invalid JSON");
     let nodes = json["nodes"].as_array().expect("nodes array");
@@ -313,7 +313,7 @@ fn graph_kind_filter() {
 
 #[test]
 fn graph_rejects_unknown_format() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = Command::new(tracers_bin())
         .args(["graph", path.to_str().unwrap(), "-f", "xml"])
         .output()
@@ -340,7 +340,7 @@ fn scan_reports_tracers_dir_write() {
 
 #[test]
 fn query_commands_accept_exported_graph_file() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let temp_dir = tempfile::tempdir().unwrap();
     let graph_file = temp_dir.path().join("graph.json");
 
@@ -377,7 +377,7 @@ fn query_graph_file_rejects_bad_schema() {
     let dir = tempfile::tempdir().unwrap();
     let bad = dir.path().join("bad.json");
     std::fs::write(&bad, "{}").unwrap();
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
 
     let output = Command::new(tracers_bin())
         .args([
@@ -395,7 +395,7 @@ fn query_graph_file_rejects_bad_schema() {
 
 #[test]
 fn deps_max_results_bounds_output() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&[
         "deps",
         "src/service.ts",
@@ -411,7 +411,7 @@ fn deps_max_results_bounds_output() {
 
 #[test]
 fn dependents_command_shows_reverse_dependencies() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["dependents", "src/math.ts", path.to_str().unwrap()]);
 
     assert!(output.contains("Dependents of `src/math.ts`:"));
@@ -421,7 +421,7 @@ fn dependents_command_shows_reverse_dependencies() {
 
 #[test]
 fn reach_command_lists_reachable_nodes() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["reach", "run", path.to_str().unwrap(), "--max-results", "5"]);
 
     assert!(output.contains("Reachable nodes of `run`:"));
@@ -430,7 +430,7 @@ fn reach_command_lists_reachable_nodes() {
 
 #[test]
 fn diagnostics_command_lists_findings() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["diagnostics", path.to_str().unwrap()]);
 
     assert!(output.contains("Analysis diagnostics"));
@@ -439,7 +439,7 @@ fn diagnostics_command_lists_findings() {
 
 #[test]
 fn graph_from_exported_file_applies_filters() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let temp_dir = tempfile::tempdir().unwrap();
     let graph_file = temp_dir.path().join("graph.json");
 
@@ -466,7 +466,7 @@ fn graph_from_exported_file_applies_filters() {
 
 #[test]
 fn selector_accepts_dot_slash_prefix() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = run_tracers(&["deps", "./src/math.ts", path.to_str().unwrap()]);
 
     assert!(output.contains("Dependencies of `./src/math.ts`"));
@@ -490,7 +490,7 @@ fn scan_reports_cache_activity() {
 
 #[test]
 fn export_records_effective_languages() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let temp_dir = tempfile::tempdir().unwrap();
     let output_file = temp_dir.path().join("out.json");
 
@@ -514,7 +514,7 @@ fn export_records_effective_languages() {
 
 #[test]
 fn scan_rejects_zero_jobs() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let output = Command::new(tracers_bin())
         .args(["scan", path.to_str().unwrap(), "--jobs", "0"])
         .output()

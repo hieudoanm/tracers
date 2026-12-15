@@ -36,7 +36,7 @@ assets/sync-assets.sh    # needs rsvg-convert + ImageMagick for favicon.ico
 assets/screenshots.sh    # needs Python playwright + chromium
 ```
 
-`screenshots.sh` scans a throwaway copy of `fixtures/` and captures
+`screenshots.sh` scans a throwaway copy of `examples/` and captures
 `assets/screenshots/`: `cli-*.png` terminal shots of the main commands and
 `viewer-*.png` states of `graph.html` (overview, community colours, isolated
 community, search, node selection). Set `TRACERS_BIN` to screenshot a

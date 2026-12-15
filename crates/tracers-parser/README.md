@@ -27,6 +27,6 @@ cargo fmt -p tracers-parser -- --check
 
 ## Validation
 
-`cargo test -p tracers-parser`; fixtures under `fixtures/` per language.
+`cargo test -p tracers-parser`; fixtures under `examples/` per language.
 
 See [`AGENTS.md`](AGENTS.md) for the full implementation contract.

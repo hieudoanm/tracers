@@ -87,7 +87,7 @@ Tracers is framework aware: it detects which application frameworks are used in 
 | PHP                   | Symfony      | `symfony` import, `@Route`, `extends AbstractController`                  |
 | Ruby                  | Rails        | `rails` import, `ApplicationController`, `ActiveRecord::Base`             |
 
-Framework fixtures exist for all frameworks above in `fixtures/frameworks/`, grouped by language (`fixtures/frameworks/<language>/<framework>/`), and are verified detectable by `tracers scan`.
+Framework fixtures exist for all frameworks above in `examples/frameworks/`, grouped by language (`examples/frameworks/<language>/<framework>/`), and are verified detectable by `tracers scan`.
 
 ### 18.3 Graph model additions
 
@@ -133,7 +133,7 @@ Framework fixtures exist for all frameworks above in `fixtures/frameworks/`, gro
 
 #### Milestone D: Tests and fixtures — COMPLETE
 
-- Added framework fixtures for all 24 frameworks across 10 languages in `fixtures/frameworks/`.
+- Added framework fixtures for all 24 frameworks across 10 languages in `examples/frameworks/`.
 - Added integration tests in `crates/tracers-analysis/tests/framework_tests.rs` (5 tests, all passing).
 - All framework fixtures verified detectable via `tracers scan`.
 - Integration test verifying framework nodes appear in exported JSON (pending).

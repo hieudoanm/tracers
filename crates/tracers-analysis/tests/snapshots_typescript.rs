@@ -3,8 +3,8 @@ use std::path::PathBuf;
 use tracers_analysis::graph::GraphBuilder;
 use tracers_export::{LanguageInfo, export_graph};
 
-fn fixtures_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/languages")
+fn examples_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/languages")
 }
 
 fn portable_root(path: &std::path::Path) -> String {
@@ -46,7 +46,7 @@ fn export_for(
 
 #[test]
 fn snapshot_typescript_fixture() {
-    let path = fixtures_dir().join("typescript");
+    let path = examples_dir().join("typescript");
     let document = export_for("typescript", "tree-sitter-typescript 0.23.2", &path);
     insta::assert_json_snapshot!(document);
 }

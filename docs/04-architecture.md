@@ -11,7 +11,7 @@ See `docs/spec.md` for the authoritative design.
 - **Visual explorer** — D3.js + HTML5 Canvas frontend (ego-network
   hover, search, filtering) served/emitted by the tool.
 - **`packages/landing`** — Next.js marketing/docs site → GitHub Pages.
-- **`fixtures/`** — parser/analysis test fixtures; **`schemas/`** — graph
+- **`examples/`** — parser/analysis test fixtures; **`schemas/`** — graph
   schema.
 
 ---
@@ -33,7 +33,7 @@ search, filtering. Static assets; no server.
 
 ## Supporting dirs
 
-- `fixtures/` — per-language test sources.
+- `examples/` — per-language test sources.
 - `schemas/` — graph schema (export contract).
 - `docs/` — flat detailed docs (`spec.md`, `cli.md`, `quality.md`,
   `delivery.md`, `requirements.md`, `agents.md`) + this spec set.

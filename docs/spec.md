@@ -161,7 +161,7 @@ Suggested structure:
     │   └── tracers-export/
     ├── schemas/
     │   └── graph.schema.json
-    ├── fixtures/
+    ├── examples/
     │   ├── typescript/
     │   ├── python/
     │   ├── go/

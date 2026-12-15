@@ -21,4 +21,4 @@ cargo clippy -p tracers-parser --all-targets -- -D warnings
 
 ## Validation
 
-`cargo test -p tracers-parser`; fixtures under `fixtures/` per language.
+`cargo test -p tracers-parser`; fixtures under `examples/` per language.

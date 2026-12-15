@@ -8,7 +8,7 @@ expression: document
   "repository": {
     "id": "repository:.",
     "name": "python",
-    "root": "../../fixtures/languages/python",
+    "root": "../../examples/languages/python",
     "fileCount": 5,
     "languageCount": 1
   },

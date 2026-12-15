@@ -8,7 +8,7 @@ expression: document
   "repository": {
     "id": "repository:.",
     "name": "java",
-    "root": "../../fixtures/languages/java",
+    "root": "../../examples/languages/java",
     "fileCount": 3,
     "languageCount": 1
   },

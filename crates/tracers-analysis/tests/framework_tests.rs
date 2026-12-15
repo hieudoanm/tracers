@@ -5,13 +5,13 @@ use std::path::PathBuf;
 use tracers_analysis::framework::{FrameworkDetector, ManifestContents};
 use tracers_analysis::graph::GraphBuilder;
 
-fn fixtures_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/frameworks")
+fn examples_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/frameworks")
 }
 
 #[test]
 fn detects_react_on_fixture() {
-    let path = fixtures_dir().join("typescript/react");
+    let path = examples_dir().join("typescript/react");
     let builder = GraphBuilder::new();
     let result = builder.build_repository(&path).unwrap();
     let names: Vec<&str> = result.frameworks.iter().map(|f| f.name.as_str()).collect();
@@ -27,7 +27,7 @@ fn detects_react_on_fixture() {
 
 #[test]
 fn detects_django_on_fixture() {
-    let path = fixtures_dir().join("python/django");
+    let path = examples_dir().join("python/django");
     let builder = GraphBuilder::new();
     let result = builder.build_repository(&path).unwrap();
     let names: Vec<&str> = result.frameworks.iter().map(|f| f.name.as_str()).collect();
@@ -50,7 +50,7 @@ fn detects_django_on_fixture() {
 
 #[test]
 fn detects_express_on_fixture() {
-    let path = fixtures_dir().join("javascript/express");
+    let path = examples_dir().join("javascript/express");
     let builder = GraphBuilder::new();
     let result = builder.build_repository(&path).unwrap();
     let names: Vec<&str> = result.frameworks.iter().map(|f| f.name.as_str()).collect();
@@ -68,7 +68,7 @@ fn detects_express_on_fixture() {
 
 #[test]
 fn detects_actix_web_on_fixture() {
-    let path = fixtures_dir().join("rust/actix-web");
+    let path = examples_dir().join("rust/actix-web");
     let builder = GraphBuilder::new();
     let result = builder.build_repository(&path).unwrap();
     let names: Vec<&str> = result.frameworks.iter().map(|f| f.name.as_str()).collect();

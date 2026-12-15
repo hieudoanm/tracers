@@ -8,7 +8,7 @@ expression: document
   "repository": {
     "id": "repository:.",
     "name": "ruby",
-    "root": "../../fixtures/languages/ruby",
+    "root": "../../examples/languages/ruby",
     "fileCount": 3,
     "languageCount": 1
   },

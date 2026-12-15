@@ -1,6 +1,6 @@
 # 09 — Testing Strategy
 
-- **Rust tests** — `cargo test --workspace`; `fixtures/` per-language
+- **Rust tests** — `cargo test --workspace`; `examples/` per-language
   sources drive parser/analysis tests.
 - **Schema** — exported graphs validated against `schemas/`.
 - **Explorer** — build check + manual graph interaction.

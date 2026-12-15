@@ -8,7 +8,7 @@ expression: document
   "repository": {
     "id": "repository:.",
     "name": "typescript",
-    "root": "../../fixtures/languages/typescript",
+    "root": "../../examples/languages/typescript",
     "fileCount": 4,
     "languageCount": 1
   },

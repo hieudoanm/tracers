@@ -77,7 +77,7 @@ const DEMO_TERMINALS: {
     caption: 'Scan a repository',
     wide: true,
     lines: [
-      '$ tracers scan fixtures/languages/typescript',
+      '$ tracers scan examples/languages/typescript',
       '=== Tracers scan summary ===',
       'Files scanned: 4',
       'Nodes: 59',

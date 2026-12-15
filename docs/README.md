@@ -70,7 +70,7 @@ See [`01-requirements.md`](01-requirements.md).
 | ------------------ | ----------------------------------- |
 | `crates/tracers-*` | core, parser, analysis, export, cli |
 | `packages/landing` | Next.js site → GitHub Pages         |
-| `fixtures/`        | Test fixtures                       |
+| `examples/`        | Test fixtures                       |
 | `schemas/`         | Graph schema                        |
 | `docs/`            | Flat detailed docs + this spec set  |
 

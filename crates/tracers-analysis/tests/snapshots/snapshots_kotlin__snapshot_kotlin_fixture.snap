@@ -8,7 +8,7 @@ expression: document
   "repository": {
     "id": "repository:.",
     "name": "kotlin",
-    "root": "../../fixtures/languages/kotlin",
+    "root": "../../examples/languages/kotlin",
     "fileCount": 4,
     "languageCount": 1
   },

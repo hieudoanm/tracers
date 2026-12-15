@@ -28,7 +28,7 @@ make            # Makefile targets where defined
 
 ## Fixtures & schema
 
-- `fixtures/` — per-language sources for parser/analysis tests.
+- `examples/` — per-language sources for parser/analysis tests.
 - `schemas/` — graph schema; bump/version when the model changes.
 
 ## Releases & deploys
