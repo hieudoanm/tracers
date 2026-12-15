@@ -24,15 +24,19 @@ const RUST_BUILTINS: &[&str] = &[
     "and_then",
     "any",
     "append",
+    "as_bytes",
     "as_deref",
     "as_mut",
+    "as_mut_ptr",
+    "as_ptr",
     "as_ref",
+    "as_slice",
     "as_str",
     "assert",
     "assert_eq",
     "assert_ne",
-    "bytes",
     "by_ref",
+    "bytes",
     "capacity",
     "cfg",
     "chain",
@@ -55,6 +59,7 @@ const RUST_BUILTINS: &[&str] = &[
     "debug_assert_eq",
     "debug_assert_ne",
     "dedup",
+    "discard",
     "discriminant",
     "drain",
     "drop",
@@ -71,6 +76,7 @@ const RUST_BUILTINS: &[&str] = &[
     "extend",
     "file",
     "filter",
+    "filter_map",
     "find",
     "first",
     "flat_map",
@@ -82,6 +88,8 @@ const RUST_BUILTINS: &[&str] = &[
     "fuse",
     "get",
     "get_mut",
+    "get_or_insert",
+    "get_or_insert_with",
     "include_bytes",
     "include_str",
     "insert",
@@ -91,8 +99,10 @@ const RUST_BUILTINS: &[&str] = &[
     "is_empty",
     "is_err",
     "is_none",
+    "is_none_or",
     "is_ok",
     "is_some",
+    "is_some_and",
     "iter",
     "join",
     "keys",
@@ -102,6 +112,9 @@ const RUST_BUILTINS: &[&str] = &[
     "lines",
     "map",
     "map_err",
+    "map_or",
+    "map_or_else",
+    "map_while",
     "matches",
     "max",
     "max_by",
@@ -113,12 +126,18 @@ const RUST_BUILTINS: &[&str] = &[
     "next",
     "nth",
     "ok",
+    "ok_or",
+    "ok_or_else",
     "option_env",
     "or",
+    "or_default",
     "or_else",
+    "or_insert",
+    "or_insert_with",
     "panic",
     "parse",
     "partition",
+    "path",
     "peekable",
     "pop",
     "position",
@@ -126,22 +145,27 @@ const RUST_BUILTINS: &[&str] = &[
     "println",
     "product",
     "push",
+    "push_str",
     "reduce",
     "remove",
     "repeat",
     "replace",
+    "replace_range",
     "reserve",
     "resize",
     "retain",
     "rev",
     "reverse",
     "rposition",
+    "rsplit",
+    "rsplit_once",
     "scan",
     "set",
     "shrink_to_fit",
     "size_of",
     "size_of_val",
     "skip",
+    "skip_while",
     "sort",
     "sort_by",
     "sort_by_key",
@@ -159,18 +183,24 @@ const RUST_BUILTINS: &[&str] = &[
     "swap",
     "swap_remove",
     "take",
+    "take_while",
+    "then",
+    "then_some",
     "to_ascii_lowercase",
     "to_ascii_uppercase",
     "to_lowercase",
     "to_owned",
+    "to_str",
     "to_string",
     "to_uppercase",
     "to_vec",
     "todo",
     "trim",
     "trim_end",
+    "trim_end_matches",
     "trim_matches",
     "trim_start",
+    "trim_start_matches",
     "truncate",
     "try_fold",
     "try_reduce",
@@ -183,6 +213,7 @@ const RUST_BUILTINS: &[&str] = &[
     "unwrap_or_else",
     "values",
     "vec",
+    "with_context",
     "write",
     "writeln",
     "xor",
@@ -1385,6 +1416,30 @@ const KOTLIN_BUILTINS: &[&str] = &[
     "zipWithNext",
 ];
 
+/// tree-sitter `Node`/`Tree`/`TreeCursor` method names distinctive enough
+/// to label unresolved Rust calls as `tree_sitter::*` externals. Generic
+/// names (`kind`, `walk`, `node`, `child`) are deliberately excluded —
+/// they collide with project methods and stay honestly unresolved.
+const TREE_SITTER_METHODS: &[&str] = &[
+    "changed_ranges",
+    "descendant_for_byte_range",
+    "descendant_for_point_range",
+    "field_id_for_name",
+    "field_name_for_id",
+    "goto_first_child",
+    "goto_next_sibling",
+    "goto_parent",
+    "grammar_id",
+    "included_ranges",
+    "kind_id",
+    "lookahead_bytes",
+    "named_child",
+    "named_children",
+    "next_parse_state",
+    "parse_state",
+    "root_node",
+];
+
 /// Canonical qualified name for a builtin call, e.g. `std::unwrap`.
 ///
 /// Returns `None` for languages without a table or names not in the table.
@@ -1401,6 +1456,9 @@ pub(crate) fn builtin_qualified(language: Language, name: &str) -> Option<String
     };
     if table.binary_search(&name).is_ok() {
         return Some(format!("{prefix}::{name}"));
+    }
+    if language == Language::Rust && TREE_SITTER_METHODS.binary_search(&name).is_ok() {
+        return Some(format!("tree_sitter::{name}"));
     }
     // Test-framework globals (`describe`, `it`, `expect`, jest-dom matchers,
     // Testing Library queries) used as bare calls in test files.
@@ -2344,5 +2402,26 @@ mod tests {
         // Project-defined names must stay unresolved, not claimed as stdlib.
         assert_eq!(builtin_qualified(Language::Kotlin, "area"), None);
         assert_eq!(builtin_qualified(Language::Kotlin, "parse"), None);
+    }
+
+    #[test]
+    fn rust_builtins_sorted_and_lookup() {
+        assert!(RUST_BUILTINS.windows(2).all(|w| w[0] < w[1]));
+        assert_eq!(
+            builtin_qualified(Language::Rust, "filter_map"),
+            Some("std::filter_map".to_string())
+        );
+        assert_eq!(
+            builtin_qualified(Language::Rust, "with_context"),
+            Some("std::with_context".to_string())
+        );
+        // Distinctive tree-sitter methods label as tree_sitter externals.
+        assert_eq!(
+            builtin_qualified(Language::Rust, "root_node"),
+            Some("tree_sitter::root_node".to_string())
+        );
+        // Generic names stay unresolved — they collide with project methods.
+        assert_eq!(builtin_qualified(Language::Rust, "kind"), None);
+        assert_eq!(builtin_qualified(Language::Rust, "walk"), None);
     }
 }
