@@ -48,6 +48,8 @@ Tracers is a high-performance, multi-language code intelligence and graph analys
 - **Graph diff**: `tracers diff` compares two exported graphs — added/removed nodes and edges, degree changes, cycle delta
 - **SCIP ingest**: `tracers ingest` converts rust-analyzer/scip-typescript-style indexes into graph documents for cross-repo merging
 - **LSP-style queries**: `tracers definition` / `tracers references` answer go-to-definition and find-usages; `tracers sequence` renders call paths as Mermaid diagrams
+- **Typed Mermaid diagrams**: `tracers diagram` renders flowchart/class/pie/mindmap/layered views over the graph
+- **Document ingest**: `tracers docs` turns Markdown/text files into `document` nodes with link and symbol-mention edges for `tracers merge`
 - **SARIF findings**: `tracers diagnose --format sarif` emits SARIF 2.1.0 for GitHub code scanning and IDE ingestion
 - **More export formats**: GraphML, collapsible tree HTML, community callflow HTML, and terse `file:line` query output
 - **Manifest dependencies**: package manifests (Cargo.toml, go.mod, package.json, requirements.txt, …) become `depends_on` edges to external packages
@@ -196,6 +198,15 @@ tracers ingest index.scip -o scip-graph.json
 tracers definition myFunction
 tracers references myFunction
 tracers sequence main helper --max-depth 10
+
+# Typed Mermaid diagrams (flowchart, class, pie, mindmap, layered)
+tracers diagram flowchart Graph.stats -o flow.mmd
+tracers diagram class Graph
+tracers diagram layered -o layers.mmd
+
+# Ingest docs (Markdown links + `Symbol` mentions) and merge with code graph
+tracers docs docs/ --symbols .tracers/graph.json -o docs-graph.json
+tracers merge .tracers/graph.json docs-graph.json -o merged.json
 
 # Check configuration and parser availability
 tracers check

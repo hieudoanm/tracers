@@ -249,6 +249,35 @@ become symbol nodes with source ranges; other occurrences become
 `external_symbol` nodes. Pipe the output into `tracers merge` to join it
 with a repository scan. LSIF is not supported — re-index with SCIP.
 
+### `tracers diagram <KIND> [SYMBOL]`
+
+Render a typed Mermaid diagram over the code graph. KIND is one of:
+
+- `flowchart` — community-grouped overview of the highest-degree symbols;
+  pass a SYMBOL to scope to its 2-hop neighborhood instead.
+- `class` — `classDiagram` of a type's direct members and heritage
+  relations; the selector may be the type itself or any member
+  (`diagram class Graph.stats` renders `Graph`).
+- `pie` — node counts by kind.
+- `mindmap` — repository → top communities → contributing files.
+- `layered` — communities as ranked subgraphs ordered by their
+  inter-community dependency direction (topological).
+
+`-o/--output` writes to a file; `--max-nodes` caps rendered nodes.
+
+### `tracers docs <DIR> [--symbols graph.json]`
+
+Ingest non-code documents into a graph JSON document. Every
+`.md`/`.markdown`/`.txt`/`.rst` file under DIR becomes a `document` node
+(named after its first `#` heading). Markdown links (`[text](other.md)`,
+`[[wiki]]`) that resolve inside the scanned tree become `references`
+edges. With `--symbols` pointing at an exported code `graph.json`,
+backtick-quoted mentions (`` `Graph.stats` ``, `` `add_node` ``) become
+`references` edges to matching code symbols — resolved by qualified name,
+then unique name; unmatched or ambiguous mentions get explicit
+`unresolved:markdown:<name>` placeholders. Merge the output with a code
+scan via `tracers merge`.
+
 ### `tracers bench`
 
 Estimate context savings: for a workload of `callers`/`callees`/`deps`/`impact`
