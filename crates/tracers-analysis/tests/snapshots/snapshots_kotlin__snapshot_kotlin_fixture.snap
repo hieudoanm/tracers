@@ -50,7 +50,7 @@ expression: document
       "parent": "module:src/Complex.kt",
       "exported": true,
       "metadata": {
-        "community": "3"
+        "community": "1"
       }
     },
     {
@@ -75,7 +75,7 @@ expression: document
       "parent": "module:src/Complex.kt",
       "exported": true,
       "metadata": {
-        "community": "3"
+        "community": "1"
       }
     },
     {
@@ -150,7 +150,7 @@ expression: document
       "parent": "module:src/shapes.kt",
       "exported": true,
       "metadata": {
-        "community": "4"
+        "community": "3"
       }
     },
     {
@@ -175,7 +175,7 @@ expression: document
       "parent": "module:src/shapes.kt",
       "exported": true,
       "metadata": {
-        "community": "5"
+        "community": "4"
       }
     },
     {
@@ -200,7 +200,7 @@ expression: document
       "parent": "module:src/shapes.kt",
       "exported": true,
       "metadata": {
-        "community": "4"
+        "community": "3"
       }
     },
     {
@@ -225,7 +225,7 @@ expression: document
       "parent": "module:src/shapes.kt",
       "exported": true,
       "metadata": {
-        "community": "5"
+        "community": "4"
       }
     },
     {
@@ -438,7 +438,7 @@ expression: document
       "parent": "module:src/Complex.kt",
       "exported": true,
       "metadata": {
-        "community": "6"
+        "community": "1"
       }
     },
     {
@@ -463,7 +463,7 @@ expression: document
       "parent": "module:src/Main.kt",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "5"
       }
     },
     {
@@ -977,57 +977,12 @@ expression: document
       }
     },
     {
-      "id": "unresolved:kotlin:format",
-      "kind": "unknown",
-      "name": "format",
-      "language": "kotlin",
-      "metadata": {
-        "community": "1"
-      }
-    },
-    {
-      "id": "unresolved:kotlin:listOf",
-      "kind": "unknown",
-      "name": "listOf",
-      "language": "kotlin",
-      "metadata": {
-        "community": "1"
-      }
-    },
-    {
-      "id": "unresolved:kotlin:mutableMapOf",
-      "kind": "unknown",
-      "name": "mutableMapOf",
-      "language": "kotlin",
-      "metadata": {
-        "community": "0"
-      }
-    },
-    {
-      "id": "unresolved:kotlin:println",
-      "kind": "unknown",
-      "name": "println",
-      "language": "kotlin",
-      "metadata": {
-        "community": "1"
-      }
-    },
-    {
-      "id": "unresolved:kotlin:sumOf",
-      "kind": "unknown",
-      "name": "sumOf",
-      "language": "kotlin",
-      "metadata": {
-        "community": "6"
-      }
-    },
-    {
       "id": "unresolved:kotlin:totalArea",
       "kind": "unknown",
       "name": "totalArea",
       "language": "kotlin",
       "metadata": {
-        "community": "1"
+        "community": "5"
       }
     }
   ],
@@ -1070,27 +1025,6 @@ expression: document
             "line": 2,
             "column": 36,
             "byte": 74
-          }
-        }
-      ]
-    },
-    {
-      "source": "class:src/Service.kt::InMemoryRepository",
-      "target": "unresolved:kotlin:mutableMapOf",
-      "kind": "calls",
-      "status": "unresolved",
-      "origin": "syntax",
-      "sites": [
-        {
-          "start": {
-            "line": 4,
-            "column": 25,
-            "byte": 75
-          },
-          "end": {
-            "line": 4,
-            "column": 50,
-            "byte": 100
           }
         }
       ]
@@ -1853,27 +1787,6 @@ expression: document
     },
     {
       "source": "function:src/Complex.kt::total",
-      "target": "unresolved:kotlin:sumOf",
-      "kind": "calls",
-      "status": "unresolved",
-      "origin": "syntax",
-      "sites": [
-        {
-          "start": {
-            "line": 3,
-            "column": 34,
-            "byte": 150
-          },
-          "end": {
-            "line": 3,
-            "column": 60,
-            "byte": 176
-          }
-        }
-      ]
-    },
-    {
-      "source": "function:src/Complex.kt::total",
       "target": "class:src/Complex.kt::Shape",
       "kind": "uses_type",
       "status": "resolved_internal",
@@ -1910,69 +1823,6 @@ expression: document
             "line": 5,
             "column": 20,
             "byte": 87
-          }
-        }
-      ]
-    },
-    {
-      "source": "function:src/Main.kt::main",
-      "target": "unresolved:kotlin:format",
-      "kind": "calls",
-      "status": "unresolved",
-      "origin": "syntax",
-      "sites": [
-        {
-          "start": {
-            "line": 9,
-            "column": 28,
-            "byte": 171
-          },
-          "end": {
-            "line": 9,
-            "column": 60,
-            "byte": 203
-          }
-        }
-      ]
-    },
-    {
-      "source": "function:src/Main.kt::main",
-      "target": "unresolved:kotlin:listOf",
-      "kind": "calls",
-      "status": "unresolved",
-      "origin": "syntax",
-      "sites": [
-        {
-          "start": {
-            "line": 4,
-            "column": 31,
-            "byte": 60
-          },
-          "end": {
-            "line": 8,
-            "column": 6,
-            "byte": 143
-          }
-        }
-      ]
-    },
-    {
-      "source": "function:src/Main.kt::main",
-      "target": "unresolved:kotlin:println",
-      "kind": "calls",
-      "status": "unresolved",
-      "origin": "syntax",
-      "sites": [
-        {
-          "start": {
-            "line": 9,
-            "column": 5,
-            "byte": 148
-          },
-          "end": {
-            "line": 9,
-            "column": 63,
-            "byte": 206
           }
         }
       ]
@@ -2078,27 +1928,6 @@ expression: document
             "line": 36,
             "column": 36,
             "byte": 897
-          }
-        }
-      ]
-    },
-    {
-      "source": "function:src/shapes.kt::totalArea",
-      "target": "unresolved:kotlin:sumOf",
-      "kind": "calls",
-      "status": "unresolved",
-      "origin": "syntax",
-      "sites": [
-        {
-          "start": {
-            "line": 36,
-            "column": 12,
-            "byte": 873
-          },
-          "end": {
-            "line": 36,
-            "column": 38,
-            "byte": 899
           }
         }
       ]
@@ -2465,10 +2294,10 @@ expression: document
   "statistics": {
     "files": 4,
     "packages": 2,
-    "nodes": 57,
-    "edges": 150,
+    "nodes": 52,
+    "edges": 144,
     "symbols": 37,
-    "unresolvedEdges": 11,
+    "unresolvedEdges": 5,
     "diagnostics": 0,
     "byNodeKind": {
       "class": 8,
@@ -2482,10 +2311,10 @@ expression: document
       "package": 2,
       "property": 7,
       "repository": 1,
-      "unknown": 8
+      "unknown": 3
     },
     "byEdgeKind": {
-      "calls": 13,
+      "calls": 7,
       "contains": 49,
       "defines": 37,
       "exports": 37,
@@ -2495,12 +2324,12 @@ expression: document
       "uses_type": 9
     },
     "byLanguage": {
-      "kotlin": 54
+      "kotlin": 49
     },
     "byStatus": {
       "resolved_external": 1,
       "resolved_internal": 138,
-      "unresolved": 11
+      "unresolved": 5
     },
     "byFramework": {}
   },
@@ -2508,36 +2337,31 @@ expression: document
     {
       "id": 0,
       "label": "ShapeService",
-      "size": 5
+      "size": 4
     },
     {
       "id": 1,
-      "label": "main",
-      "size": 5
+      "label": "Circle",
+      "size": 3
     },
     {
       "id": 2,
-      "label": "totalArea",
+      "label": "area",
       "size": 3
     },
     {
       "id": 3,
-      "label": "Circle",
-      "size": 2
-    },
-    {
-      "id": 4,
       "label": "Shape",
       "size": 2
     },
     {
-      "id": 5,
+      "id": 4,
       "label": "Rectangle",
       "size": 2
     },
     {
-      "id": 6,
-      "label": "total",
+      "id": 5,
+      "label": "main",
       "size": 2
     }
   ]
