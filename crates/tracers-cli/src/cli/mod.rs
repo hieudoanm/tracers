@@ -7,6 +7,7 @@ pub mod diff;
 pub mod docs;
 pub mod findings;
 pub mod graph;
+pub mod graph_cache;
 pub mod ingest;
 pub mod insights;
 pub mod merge;

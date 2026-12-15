@@ -107,6 +107,46 @@ pub(crate) fn load_or_build_graph(path: &Path, graph_file: Option<&Path>) -> Res
             discovery: None,
         });
     }
+    // Whole-graph cache: when the discovered inputs are unchanged, reuse
+    // the previously exported document instead of rescanning. Query
+    // commands hit this path on every invocation.
+    if let Ok((config, _)) = TracersConfig::load(path, None) {
+        if let Ok(options) = discovery_options(&config, &[], &[], None) {
+            if let Some((cache_path, discovery_stats)) =
+                crate::cli::graph_cache::lookup(path, &options, &config)
+            {
+                if cache_path.exists() {
+                    if let Ok(document) = tracers_export::load_document(&cache_path) {
+                        if let Ok(graph) = tracers_export::graph_from_document(&document) {
+                            return Ok(LoadedGraph {
+                                graph,
+                                diagnostics: document.diagnostics,
+                                discovery: Some(discovery_stats),
+                            });
+                        }
+                    }
+                }
+                let (result, config) =
+                    build_graph_for_path(path, &[], &[], None, false, None, None)?;
+                let document = build_document(
+                    &result.graph,
+                    &result.diagnostics,
+                    &result.frameworks,
+                    &config,
+                    path,
+                    cache_enabled(&config, false),
+                    &enabled_language_names(&result.languages, &config),
+                );
+                let json = tracers_export::to_json_string(&document);
+                let _ = crate::cli::graph_cache::store(&cache_path, &json);
+                return Ok(LoadedGraph {
+                    graph: result.graph,
+                    diagnostics: result.diagnostics,
+                    discovery: result.discovery,
+                });
+            }
+        }
+    }
     let (result, _config) = build_graph_for_path(path, &[], &[], None, false, None, None)?;
     let discovery = result.discovery;
     Ok(LoadedGraph {
@@ -334,6 +374,16 @@ pub(crate) fn cmd_scan(
     let json_content = tracers_export::to_json_string(&document);
     let dot_content = tracers_export::to_dot(&result.graph);
     let html_content = graph_html(include_str!("../graph_template.html"), &json_content);
+
+    // Seed the whole-graph cache so follow-up queries skip the rescan.
+    if !no_cache {
+        if let Ok(options) = discovery_options(&config, include, exclude, language) {
+            if let Some((cache_path, _)) = crate::cli::graph_cache::lookup(path, &options, &config)
+            {
+                let _ = crate::cli::graph_cache::store(&cache_path, &json_content);
+            }
+        }
+    }
 
     // Output summary to stdout if output path is not provided
     if output.is_none() {
