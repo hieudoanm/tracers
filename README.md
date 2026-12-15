@@ -40,9 +40,15 @@ Tracers is a high-performance, multi-language code intelligence and graph analys
 - **Change impact**: `tracers affected` reports the static dependents of files changed relative to a git ref
 - **Architecture findings**: `tracers diagnose` runs deterministic rules (cycles, hubs, concentration, internal leaks, complexity, unresolved edges, duplicates) with `--fail-on` for CI gating
 - **Markdown report**: `tracers report` generates a composed GRAPH_REPORT-style document — communities, hubs, hotspots, cycles, entry points
-- **Obsidian wiki export**: `tracers wiki` writes a browsable Markdown site with one page per node and `[[wikilinks]]`
+- **Wiki & docsify export**: `tracers wiki` writes a browsable Markdown site with one page per node; `--docsify` emits a publishable GitHub Pages site
 - **Cross-repo merge**: `tracers merge` namespaces and stitches exported graphs, resolving cross-repo calls where unambiguous
 - **HTTP query API**: `tracers serve` exposes callers/callees/impact/path/communities over JSON HTTP for agents and dashboards
+- **MCP server parity**: `tracers mcp` exposes every analysis command (communities, hubs, diagnose, report, …) as MCP tools, with opt-in JSONL query telemetry
+- **Live watch mode**: `tracers watch` rebuilds the graph on file changes and reports node/edge diffs
+- **Graph diff**: `tracers diff` compares two exported graphs — added/removed nodes and edges, degree changes, cycle delta
+- **SCIP ingest**: `tracers ingest` converts rust-analyzer/scip-typescript-style indexes into graph documents for cross-repo merging
+- **LSP-style queries**: `tracers definition` / `tracers references` answer go-to-definition and find-usages; `tracers sequence` renders call paths as Mermaid diagrams
+- **SARIF findings**: `tracers diagnose --format sarif` emits SARIF 2.1.0 for GitHub code scanning and IDE ingestion
 - **More export formats**: GraphML, collapsible tree HTML, community callflow HTML, and terse `file:line` query output
 - **Manifest dependencies**: package manifests (Cargo.toml, go.mod, package.json, requirements.txt, …) become `depends_on` edges to external packages
 - **Context benchmark**: `tracers bench` quantifies token savings of graph queries vs reading files
@@ -165,8 +171,8 @@ tracers report -o REPORT.md
 # Run architecture rules (CI gate: exit 2 on error findings)
 tracers diagnose --fail-on warning
 
-# Export an Obsidian-style wiki
-tracers wiki -o wiki
+# Export a per-node Markdown wiki (or a docsify site with --docsify)
+tracers wiki -o wiki --docsify
 
 # Merge graphs from multiple repositories
 tracers merge a.json b.json -o merged.json
@@ -176,6 +182,20 @@ tracers serve --addr 127.0.0.1:8080
 
 # Measure context-token savings of graph queries
 tracers bench
+
+# Watch a repo and report graph diffs as files change
+tracers watch . --interval 2
+
+# Diff two exported graphs (e.g. base vs head of a PR)
+tracers diff base.json head.json
+
+# Ingest a SCIP index (rust-analyzer scip, scip-typescript, …)
+tracers ingest index.scip -o scip-graph.json
+
+# Go-to-definition / find-references / sequence diagram
+tracers definition myFunction
+tracers references myFunction
+tracers sequence main helper --max-depth 10
 
 # Check configuration and parser availability
 tracers check

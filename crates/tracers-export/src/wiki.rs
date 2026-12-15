@@ -1,5 +1,5 @@
 //! Obsidian-style wiki export: one Markdown page per node plus an index,
-//! with `[[wikilinks]]` between connected symbols.
+//! with standard Markdown links between connected symbols (render in Obsidian and docsify).
 //!
 //! Pages are deterministic: filenames derive from node names plus a stable
 //! hash of the canonical ID, so identical graphs produce identical trees.
@@ -23,6 +23,7 @@ pub fn write_wiki(
     graph: &Graph,
     repository_name: &str,
     out_dir: &Path,
+    docsify: bool,
 ) -> std::io::Result<WikiStats> {
     let nodes_dir = out_dir.join("nodes");
     std::fs::create_dir_all(&nodes_dir)?;
@@ -124,6 +125,17 @@ pub fn write_wiki(
     let index = render_index(graph, repository_name, &detected, &community_of, &slug_of);
     std::fs::write(out_dir.join("index.md"), index)?;
 
+    if docsify {
+        write_docsify(
+            out_dir,
+            repository_name,
+            graph,
+            &detected,
+            &community_of,
+            &slug_of,
+        )?;
+    }
+
     Ok(WikiStats { pages })
 }
 
@@ -154,7 +166,7 @@ fn write_edge_section(
             continue;
         };
         let target = match link(other_id) {
-            Some(path) => format!("[[{}|{}]]", path.trim_end_matches(".md"), other.name),
+            Some(path) => format!("[{}]({})", other.name, path),
             None => format!("`{}`", other.name),
         };
         let status = if edge.status == tracers_core::edge::ResolutionStatus::ResolvedInternal {
@@ -213,7 +225,7 @@ fn render_index(
         for hub in hubs.iter().take(20) {
             let link = slug_of
                 .get(&hub.id)
-                .map(|s| format!("[[nodes/{s}|{}]]", hub.name))
+                .map(|s| format!("[{}](nodes/{s}.md)", hub.name))
                 .unwrap_or_else(|| format!("`{}`", hub.name));
             let _ = writeln!(
                 out,
@@ -240,7 +252,7 @@ fn render_index(
         for file in files.iter().take(200) {
             let link = slug_of
                 .get(&file.id)
-                .map(|s| format!("[[nodes/{s}|{}]]", file.name))
+                .map(|s| format!("[{}](nodes/{s}.md)", file.name))
                 .unwrap_or_else(|| format!("`{}`", file.name));
             let _ = writeln!(out, "- {link}");
         }
@@ -253,6 +265,70 @@ fn render_index(
     let _ = community_of;
     out
 }
+
+/// docsify bootstrap: `index.html` loads `index.md` as the homepage and
+/// `_sidebar.md` provides navigation (top communities + their member pages).
+fn write_docsify(
+    out_dir: &Path,
+    repository_name: &str,
+    graph: &Graph,
+    communities: &[communities::Community],
+    community_of: &BTreeMap<String, usize>,
+    slug_of: &BTreeMap<String, String>,
+) -> std::io::Result<()> {
+    let title = repository_name.replace('"', "'");
+    let html = DOCSIFY_TEMPLATE.replace("__TITLE__", &title);
+    std::fs::write(out_dir.join("index.html"), html)?;
+
+    let mut sidebar = String::from("- [Home](index.md)\n");
+    for community in communities.iter().take(30) {
+        let _ = writeln!(
+            sidebar,
+            "- **{}** ({})",
+            md_escape(&community.label),
+            community.size
+        );
+        let mut members: Vec<&Node> = community
+            .members
+            .iter()
+            .filter_map(|id| graph.node(id))
+            .collect();
+        members.sort_by(|a, b| a.id.cmp(&b.id));
+        for member in members.iter().take(10) {
+            if let Some(slug) = slug_of.get(&member.id) {
+                let _ = writeln!(
+                    sidebar,
+                    "  - [{}](nodes/{slug}.md)",
+                    md_escape(&member.name)
+                );
+            }
+        }
+        if members.len() > 10 {
+            let _ = writeln!(sidebar, "  - … {} more", members.len() - 10);
+        }
+    }
+    let _ = community_of;
+    std::fs::write(out_dir.join("_sidebar.md"), sidebar)?;
+    Ok(())
+}
+
+const DOCSIFY_TEMPLATE: &str = r#"<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TITLE__ — tracers wiki</title>
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.$docsify = { name: "__TITLE__", loadSidebar: true, relativePath: true, subMaxLevel: 2 };
+</script>
+<script src="//cdn.jsdelivr.net/npm/docsify@4"></script>
+</body>
+</html>
+"#;
 
 fn slugify(name: &str) -> String {
     let mut slug = String::new();

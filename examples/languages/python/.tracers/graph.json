@@ -3,8 +3,8 @@
   "tracersVersion": "0.0.1",
   "repository": {
     "id": "repository:.",
-    "name": "repository",
-    "root": ".",
+    "name": "python",
+    "root": "/Users/hieudoan/git/github.com/hieudoanm/tracers/crates/tracers-cli/../../examples/languages/python",
     "fileCount": 5,
     "languageCount": 23
   },
@@ -591,7 +591,8 @@
       "parent": "module:src/complex.py",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {
@@ -641,7 +642,8 @@
       "parent": "module:src/main.py",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {
@@ -848,7 +850,8 @@
       "parent": "class:src/service.py::ShapeService",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {

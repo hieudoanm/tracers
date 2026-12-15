@@ -288,6 +288,64 @@ pub enum Commands {
         #[arg(long)]
         graph: Option<PathBuf>,
     },
+    /// Show the definition location and metadata of a symbol.
+    Definition {
+        /// Symbol selector (ID, qualified name, or short name).
+        symbol: String,
+
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+    },
+    /// List all incoming references (usages) of a symbol.
+    References {
+        /// Symbol selector (ID, qualified name, or short name).
+        symbol: String,
+
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Maximum number of results.
+        #[arg(long, default_value = "1000")]
+        max_results: usize,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Emit one `file:line` result per line (agent-friendly).
+        #[arg(long)]
+        terse: bool,
+    },
+    /// Render a call path between two symbols as a Mermaid sequence diagram.
+    Sequence {
+        /// Source symbol.
+        source: String,
+
+        /// Target symbol.
+        target: String,
+
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Maximum traversal depth.
+        #[arg(long, default_value = "32")]
+        max_depth: usize,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Write the diagram to PATH instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+    },
     /// List callable symbols with no incoming call edges.
     Roots {
         /// Repository path to scan (defaults to current directory).
@@ -405,6 +463,9 @@ pub enum Commands {
         /// Bearer token required on HTTP requests (or MCP_AUTH_TOKEN)
         #[arg(long)]
         token: Option<String>,
+        /// Append JSONL query telemetry to PATH (or TRACERS_QUERY_LOG).
+        #[arg(long)]
+        query_log: Option<PathBuf>,
     },
     /// Report graph statistics.
     Stats {
@@ -491,6 +552,11 @@ pub enum Commands {
         /// Output directory for the wiki (created if needed).
         #[arg(short = 'o', long, default_value = "wiki")]
         output: PathBuf,
+
+        /// Also emit a docsify site (index.html + _sidebar.md) alongside the
+        /// Markdown pages, ready to publish on GitHub Pages.
+        #[arg(long)]
+        docsify: bool,
     },
     /// Merge exported graph JSON files into one graph document.
     Merge {
@@ -519,13 +585,19 @@ pub enum Commands {
         #[arg(long)]
         fail_on: Option<String>,
 
-        /// Output format: text or json.
+        /// Output format: text, json, or sarif (SARIF 2.1.0 for code scanning).
         #[arg(long, default_value = "text")]
         format: String,
 
         /// Maximum number of findings to show.
         #[arg(long, default_value = "200")]
         limit: usize,
+
+        /// Ordered layer rules for the layer_violation check, as
+        /// comma-separated `name=path-prefix` pairs from most-core to most-
+        /// outer (e.g. `--layers 'core=src/core,service=src/service,ui=src/ui'`).
+        #[arg(long)]
+        layers: Option<String>,
     },
     /// Serve the graph over a read-only HTTP query API.
     Serve {
@@ -544,6 +616,10 @@ pub enum Commands {
         /// Require `Authorization: Bearer <token>` on every request.
         #[arg(long)]
         token: Option<String>,
+
+        /// Append JSONL query telemetry to PATH (or TRACERS_QUERY_LOG).
+        #[arg(long)]
+        query_log: Option<PathBuf>,
     },
     /// Benchmark context savings: query output vs reading result files.
     Bench {
@@ -565,5 +641,60 @@ pub enum Commands {
         /// Maximum results per query.
         #[arg(long, default_value = "200")]
         limit: usize,
+    },
+    /// Watch a repository and report graph diffs as files change.
+    Watch {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Include only files matching this glob pattern (repeatable).
+        #[arg(long)]
+        include: Vec<String>,
+
+        /// Exclude files matching this glob pattern (repeatable).
+        #[arg(long)]
+        exclude: Vec<String>,
+
+        /// Only analyse the given language(s).
+        #[arg(long)]
+        language: Option<String>,
+
+        /// Disable the syntax cache.
+        #[arg(long)]
+        no_cache: bool,
+
+        /// Number of parallel jobs.
+        #[arg(long)]
+        jobs: Option<usize>,
+
+        /// Path to a tracers.toml configuration file.
+        #[arg(long)]
+        config: Option<PathBuf>,
+
+        /// Seconds between filesystem polls.
+        #[arg(long, default_value = "2")]
+        interval: u64,
+    },
+    /// Ingest a SCIP index into a graph JSON document.
+    Ingest {
+        /// Path to the .scip index file.
+        input: PathBuf,
+
+        /// Write the graph document to PATH instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+    },
+    /// Diff two exported graph JSON files.
+    Diff {
+        /// Graph JSON before the change.
+        before: PathBuf,
+
+        /// Graph JSON after the change.
+        after: PathBuf,
+
+        /// Emit machine-readable JSON instead of a text summary.
+        #[arg(long)]
+        json: bool,
     },
 }

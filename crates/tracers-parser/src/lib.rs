@@ -5,6 +5,7 @@
 //! the syntax tree actually contains.
 
 pub mod adapters;
+pub mod complexity;
 pub mod discovery;
 pub mod language;
 pub mod parser;

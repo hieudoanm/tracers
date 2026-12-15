@@ -59,11 +59,55 @@ fn target_query(command: &str, params: &Value) -> Vec<String> {
     args
 }
 
+fn insight_args(command: &str, params: &Value) -> Vec<String> {
+    let mut args = vec![command.to_string()];
+    positional_path(&mut args, params);
+    flag(&mut args, params, "limit", "limit");
+    flag(&mut args, params, "min_size", "min-size");
+    flag(&mut args, params, "graph", "graph");
+    args
+}
+
 fn build_args(name: &str, params: &Value) -> Option<Vec<String>> {
     match name {
         "stats" | "cycles" | "validate" | "frameworks" => {
             let mut args = vec![name.to_string()];
             positional_path(&mut args, params);
+            flag(&mut args, params, "graph", "graph");
+            Some(args)
+        }
+        "communities" | "hubs" | "hotspots" => Some(insight_args(name, params)),
+        "report" => {
+            let mut args = vec!["report".to_string()];
+            positional_path(&mut args, params);
+            flag(&mut args, params, "graph", "graph");
+            Some(args)
+        }
+        "explain" => {
+            let mut args = vec!["explain".to_string()];
+            if let Some(symbol) = arg(params, "symbol") {
+                args.push(symbol);
+            }
+            positional_path(&mut args, params);
+            flag(&mut args, params, "graph", "graph");
+            Some(args)
+        }
+        "diagnose" => {
+            let mut args = vec!["diagnose".to_string()];
+            positional_path(&mut args, params);
+            flag(&mut args, params, "min_severity", "min-severity");
+            flag(&mut args, params, "format", "format");
+            flag(&mut args, params, "limit", "limit");
+            flag(&mut args, params, "layers", "layers");
+            flag(&mut args, params, "graph", "graph");
+            Some(args)
+        }
+        "affected" => {
+            let mut args = vec!["affected".to_string()];
+            positional_path(&mut args, params);
+            flag(&mut args, params, "base", "base");
+            flag(&mut args, params, "max_depth", "max-depth");
+            flag(&mut args, params, "max_results", "max-results");
             flag(&mut args, params, "graph", "graph");
             Some(args)
         }
@@ -206,7 +250,47 @@ fn tools_list() -> Value {
             "path": str_prop("Repository path to scan (defaults to current directory)"),
             "max_depth": json!({"type": "integer", "description": "Maximum traversal depth"}),
             "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
-        }), &["source", "target"])}
+        }), &["source", "target"])},
+        {"name": "communities", "description": "Detect communities (clusters of connected symbols)", "inputSchema": schema(json!({
+            "path": str_prop("Repository path to scan (defaults to current directory)"),
+            "limit": json!({"type": "integer", "description": "Maximum communities to show"}),
+            "min_size": json!({"type": "integer", "description": "Minimum community size"}),
+            "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
+        }), &[])},
+        {"name": "hubs", "description": "List the most connected nodes (god nodes / hubs)", "inputSchema": schema(json!({
+            "path": str_prop("Repository path to scan (defaults to current directory)"),
+            "limit": json!({"type": "integer", "description": "Maximum number of results"}),
+            "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
+        }), &[])},
+        {"name": "hotspots", "description": "Report coupling hotspots: symbol fan-in/out and file dependencies", "inputSchema": schema(json!({
+            "path": str_prop("Repository path to scan (defaults to current directory)"),
+            "limit": json!({"type": "integer", "description": "Maximum results per section"}),
+            "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
+        }), &[])},
+        {"name": "explain", "description": "Explain a symbol: metadata, community, degree breakdown, neighbours", "inputSchema": schema(json!({
+            "symbol": str_prop("Symbol selector (ID, qualified name, or short name)"),
+            "path": str_prop("Repository path to scan (defaults to current directory)"),
+            "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
+        }), &["symbol"])},
+        {"name": "diagnose", "description": "Evaluate architecture rules and report findings (CI gate via --fail-on on the CLI)", "inputSchema": schema(json!({
+            "path": str_prop("Repository path to scan (defaults to current directory)"),
+            "min_severity": str_prop("Only show findings at or above this severity (info|warning|error)"),
+            "format": str_prop("Output format: text, json, or sarif"),
+            "limit": json!({"type": "integer", "description": "Maximum number of findings"}),
+            "layers": str_prop("Ordered layer rules, comma-separated name=path-prefix pairs"),
+            "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
+        }), &[])},
+        {"name": "report", "description": "Generate a Markdown architecture report", "inputSchema": schema(json!({
+            "path": str_prop("Repository path to scan (defaults to current directory)"),
+            "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
+        }), &[])},
+        {"name": "affected", "description": "Report static impact of files changed relative to a git ref", "inputSchema": schema(json!({
+            "path": str_prop("Repository path to scan (defaults to current directory)"),
+            "base": str_prop("Git ref to compare the working tree against (default HEAD)"),
+            "max_depth": json!({"type": "integer", "description": "Maximum traversal depth"}),
+            "max_results": json!({"type": "integer", "description": "Maximum dependents shown per file"}),
+            "graph": str_prop("Load the graph from an exported JSON file instead of rescanning")
+        }), &[])}
     ]);
     // Every tool is a pure read of the local repository graph: it never
     // writes files, mutates state, or reaches the network.
@@ -263,6 +347,7 @@ fn handle_request(request: &Value) -> Option<Value> {
             let params = request.get("params").cloned().unwrap_or(Value::Null);
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
             let arguments = params.get("arguments").cloned().unwrap_or(json!({}));
+            crate::cli::querylog::record("mcp", name, arguments.clone());
             match build_args(name, &arguments) {
                 Some(args) => run_cli(&args),
                 None => json!({
@@ -357,17 +442,24 @@ mod tests {
         assert_eq!(
             names,
             [
+                "affected",
                 "callees",
                 "callers",
+                "communities",
                 "cycles",
                 "dependents",
                 "deps",
+                "diagnose",
+                "explain",
                 "frameworks",
                 "graph_export",
+                "hotspots",
+                "hubs",
                 "impact",
                 "languages",
                 "path",
                 "refs",
+                "report",
                 "roots",
                 "stats",
                 "validate",

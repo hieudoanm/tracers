@@ -16,10 +16,26 @@ use crate::graph::{Graph, communities, metrics};
 use crate::node::{Node, NodeKind};
 use crate::query::{DEPENDENCY_EDGES, IMPACT_EDGES, Query};
 
+/// Edge kinds that express a real dependency for layer-rule purposes:
+/// everything semantic, excluding containment/definition/export structure.
+const LAYER_EDGES: &[EdgeKind] = &[
+    EdgeKind::Calls,
+    EdgeKind::References,
+    EdgeKind::UsesType,
+    EdgeKind::Imports,
+    EdgeKind::DependsOn,
+    EdgeKind::Inherits,
+    EdgeKind::Implements,
+    EdgeKind::Overrides,
+];
+
 /// Maximum findings emitted per rule, keeping reports bounded on large graphs.
 const PER_RULE_LIMIT: usize = 25;
-/// Symbols longer than this many lines are flagged as complexity hotspots.
+/// Symbols longer than this many lines are flagged as complexity hotspots
+/// when no parser-computed complexity is available.
 const LONG_SYMBOL_LINES: u32 = 200;
+/// Approximate cyclomatic complexity at or above this is flagged.
+const HIGH_COMPLEXITY: u32 = 15;
 /// Fan-in+fan-out at or above this marks a hub finding.
 const HUB_DEGREE: usize = 30;
 /// Fraction of semantic edges touching the top hubs that counts as
@@ -93,6 +109,17 @@ impl Finding {
 /// Evaluate every rule over `graph`. Output is sorted by severity (worst
 /// first), then code, then message — deterministic for identical graphs.
 pub fn evaluate(graph: &Graph) -> Vec<Finding> {
+    evaluate_with_layers(graph, &[])
+}
+
+/// Evaluate every rule over `graph`, additionally checking `layer_rules`.
+///
+/// `layer_rules` is an ordered list of `(name, path_prefix)` pairs from the
+/// most-depended-on layer (index 0, e.g. `core`) to the most dependent
+/// (last, e.g. `ui`). A semantic edge whose source lives in an earlier
+/// layer than its target is a `layer_violation`: core code reaching up
+/// into outer layers.
+pub fn evaluate_with_layers(graph: &Graph, layer_rules: &[(String, String)]) -> Vec<Finding> {
     let mut findings = Vec::new();
     dependency_cycles(graph, &mut findings);
     import_cycles(graph, &mut findings);
@@ -102,6 +129,9 @@ pub fn evaluate(graph: &Graph) -> Vec<Finding> {
     long_symbols(graph, &mut findings);
     unresolved_calls(graph, &mut findings);
     duplicate_signatures(graph, &mut findings);
+    if !layer_rules.is_empty() {
+        layer_violations(graph, layer_rules, &mut findings);
+    }
     findings.sort_by(|a, b| {
         b.severity
             .cmp(&a.severity)
@@ -320,9 +350,27 @@ fn internal_leaks(graph: &Graph, findings: &mut Vec<Finding>) {
     }
 }
 
-/// The `complexity` rule: callable symbols spanning too many lines.
+/// The `complexity` rule: callable symbols with high approximate cyclomatic
+/// complexity (parser-computed) or, failing that, an extreme line span.
 fn long_symbols(graph: &Graph, findings: &mut Vec<Finding>) {
     for hotspot in metrics::symbol_hotspots(graph) {
+        if let Some(complexity) = hotspot.complexity {
+            if complexity >= HIGH_COMPLEXITY {
+                if let Some(node) = graph.node(&hotspot.id) {
+                    findings.push(
+                        Finding::new(
+                            "complexity",
+                            FindingSeverity::Warning,
+                            format!(
+                                "approximate cyclomatic complexity {complexity} (threshold {HIGH_COMPLEXITY})"
+                            ),
+                        )
+                        .at_node(node),
+                    );
+                }
+            }
+            continue;
+        }
         if hotspot.lines <= LONG_SYMBOL_LINES {
             continue;
         }
@@ -336,6 +384,84 @@ fn long_symbols(graph: &Graph, findings: &mut Vec<Finding>) {
                 .at_node(node),
             );
         }
+    }
+}
+
+/// The `layer_violation` rule: semantic edges that point from a more-core
+/// layer into a more-outer one, given an ordered layer map. Only edges
+/// between nodes with files in *different* declared layers count; edges
+/// within a layer or involving undeclared paths are ignored.
+fn layer_violations(graph: &Graph, layers: &[(String, String)], findings: &mut Vec<Finding>) {
+    fn layer_of(file: &str, layers: &[(String, String)]) -> Option<usize> {
+        layers.iter().position(|(_, prefix)| {
+            file == prefix
+                || file.starts_with(&format!("{prefix}/"))
+                || file.contains(&format!("/{prefix}/"))
+        })
+    }
+
+    // Aggregate violations per (source file, target file) pair.
+    let mut pairs: BTreeMap<(String, String, usize, usize), usize> = BTreeMap::new();
+    for edge in graph.edges() {
+        if !LAYER_EDGES.contains(&edge.kind) {
+            continue;
+        }
+        let (Some(source), Some(target)) = (graph.node(&edge.source), graph.node(&edge.target))
+        else {
+            continue;
+        };
+        let (Some(source_file), Some(target_file)) = (&source.file, &target.file) else {
+            continue;
+        };
+        if source_file == target_file {
+            continue;
+        }
+        let (Some(src_layer), Some(dst_layer)) =
+            (layer_of(source_file, layers), layer_of(target_file, layers))
+        else {
+            continue;
+        };
+        // Lower index = more core. Core depending on outer is a violation.
+        if src_layer < dst_layer {
+            *pairs
+                .entry((
+                    source_file.clone(),
+                    target_file.clone(),
+                    src_layer,
+                    dst_layer,
+                ))
+                .or_insert(0) += 1;
+        }
+    }
+
+    let layer_name = |index: usize| {
+        layers
+            .get(index)
+            .map(|(name, _)| name.as_str())
+            .unwrap_or("?")
+    };
+    for (emitted, ((source_file, target_file, src, dst), count)) in pairs.into_iter().enumerate() {
+        if emitted >= PER_RULE_LIMIT {
+            break;
+        }
+        let mut finding = Finding::new(
+            "layer_violation",
+            FindingSeverity::Warning,
+            format!(
+                "{count} edge(s) from `{source_file}` ({}) into `{target_file}` ({}) cross the layer boundary upward",
+                layer_name(src),
+                layer_name(dst),
+            ),
+        );
+        // Anchor on the first node located in the source file.
+        if let Some(node) = graph
+            .nodes()
+            .iter()
+            .find(|n| n.file.as_deref() == Some(source_file.as_str()))
+        {
+            finding = finding.at_node(node);
+        }
+        findings.push(finding);
     }
 }
 
@@ -545,6 +671,64 @@ mod tests {
         let findings = evaluate(&graph);
         assert!(findings.iter().any(|f| f.code == "unresolved"));
         assert!(findings.iter().any(|f| f.code == "unresolved_call"));
+    }
+
+    #[test]
+    fn layer_violation_flags_upward_edges() {
+        let mut graph = Graph::new();
+        graph.add_node(repository_node("t")).unwrap();
+        graph
+            .add_node(node("file:core/a.py", NodeKind::File, "a.py", "core/a.py"))
+            .unwrap();
+        graph
+            .add_node(node("file:ui/b.py", NodeKind::File, "b.py", "ui/b.py"))
+            .unwrap();
+        // core -> ui is an upward violation; ui -> core would be fine.
+        graph
+            .add_edge(crate::edge::Edge::new(
+                "file:core/a.py",
+                "file:ui/b.py",
+                EdgeKind::Imports,
+                ResolutionStatus::ResolvedInternal,
+                ResolutionOrigin::Import,
+            ))
+            .unwrap();
+        graph.finalize();
+        let layers = vec![
+            ("core".to_string(), "core".to_string()),
+            ("ui".to_string(), "ui".to_string()),
+        ];
+        let findings = evaluate_with_layers(&graph, &layers);
+        assert!(findings.iter().any(|f| f.code == "layer_violation"));
+        // Without layers configured the rule stays silent.
+        assert!(!evaluate(&graph).iter().any(|f| f.code == "layer_violation"));
+    }
+
+    #[test]
+    fn complexity_metadata_drives_rule() {
+        let mut graph = Graph::new();
+        graph.add_node(repository_node("t")).unwrap();
+        let mut complex = node("function:a.py::f", NodeKind::Function, "f", "a.py");
+        complex
+            .metadata
+            .insert("complexity".to_string(), "42".to_string());
+        graph.add_node(complex).unwrap();
+        graph
+            .add_node(node("file:b.py", NodeKind::File, "b.py", "b.py"))
+            .unwrap();
+        graph
+            .add_edge(crate::edge::Edge::new(
+                "function:a.py::f",
+                "file:b.py",
+                EdgeKind::Calls,
+                ResolutionStatus::ResolvedInternal,
+                ResolutionOrigin::Syntax,
+            ))
+            .unwrap();
+        graph.finalize();
+        let findings = evaluate(&graph);
+        let finding = findings.iter().find(|f| f.code == "complexity").unwrap();
+        assert!(finding.message.contains("42"));
     }
 
     #[test]

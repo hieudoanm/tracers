@@ -300,7 +300,7 @@ fn markdown_report_contains_sections() {
 fn wiki_export_writes_index_and_pages() {
     let graph = test_graph();
     let dir = tempfile::tempdir().unwrap();
-    let stats = crate::write_wiki(&graph, "test-repo", dir.path()).unwrap();
+    let stats = crate::write_wiki(&graph, "test-repo", dir.path(), false).unwrap();
     assert_eq!(stats.pages, 2); // file + function; repository gets no page
     let index = std::fs::read_to_string(dir.path().join("index.md")).unwrap();
     assert!(index.contains("# test-repo"));
@@ -308,9 +308,21 @@ fn wiki_export_writes_index_and_pages() {
         .unwrap()
         .collect();
     assert_eq!(pages.len(), 2);
-    // Pages link back via wikilinks.
+    // Pages link via standard Markdown links (Obsidian + docsify compatible).
     let some_page = std::fs::read_to_string(pages[0].as_ref().unwrap().path()).unwrap();
-    assert!(some_page.contains("[[") || some_page.contains("#"));
+    assert!(some_page.contains("](") || some_page.contains("#"));
+}
+
+#[test]
+fn wiki_docsify_writes_site_files() {
+    let graph = test_graph();
+    let dir = tempfile::tempdir().unwrap();
+    crate::write_wiki(&graph, "test-repo", dir.path(), true).unwrap();
+    let html = std::fs::read_to_string(dir.path().join("index.html")).unwrap();
+    assert!(html.contains("docsify"));
+    assert!(html.contains("test-repo"));
+    let sidebar = std::fs::read_to_string(dir.path().join("_sidebar.md")).unwrap();
+    assert!(sidebar.contains("- [Home](index.md)"));
 }
 
 #[test]

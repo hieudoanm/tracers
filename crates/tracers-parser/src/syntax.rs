@@ -24,6 +24,11 @@ pub struct SymbolData {
     /// True when the declaration explicitly overrides a supertype member.
     #[serde(default)]
     pub overrides: bool,
+    /// Approximate cyclomatic complexity (1 + decision points) for callable
+    /// symbols, computed from the syntax tree. `None` for non-callables and
+    /// for cached entries written before this field existed.
+    #[serde(default)]
+    pub complexity: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

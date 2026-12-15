@@ -642,7 +642,8 @@ expression: document
       "parent": "class:src/Service.swift::ShapeService",
       "exported": false,
       "metadata": {
-        "community": "5"
+        "community": "5",
+        "complexity": "2"
       }
     },
     {

@@ -146,7 +146,8 @@ expression: document
       "parent": "module:src/complex/complex.go",
       "exported": true,
       "metadata": {
-        "community": "2"
+        "community": "2",
+        "complexity": "2"
       }
     },
     {
@@ -171,7 +172,8 @@ expression: document
       "parent": "module:src/geometry/geometry.go",
       "exported": true,
       "metadata": {
-        "community": "4"
+        "community": "4",
+        "complexity": "2"
       }
     },
     {
@@ -387,7 +389,8 @@ expression: document
       "parent": "struct:pkg/service/service.go::ShapeService",
       "exported": true,
       "metadata": {
-        "community": "5"
+        "community": "5",
+        "complexity": "2"
       }
     },
     {

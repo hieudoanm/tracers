@@ -309,7 +309,8 @@ expression: document
       "parent": "class:Complex.java::Complex",
       "exported": false,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {
@@ -456,7 +457,8 @@ expression: document
       "parent": "class:src/Service.java::Service.ShapeService",
       "exported": false,
       "metadata": {
-        "community": "5"
+        "community": "5",
+        "complexity": "2"
       }
     },
     {

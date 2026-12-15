@@ -38,6 +38,7 @@ impl<'a> SyntaxBuilder<'a> {
             exported,
             decorators: Vec::new(),
             overrides: false,
+            complexity: None,
         });
         local_id
     }

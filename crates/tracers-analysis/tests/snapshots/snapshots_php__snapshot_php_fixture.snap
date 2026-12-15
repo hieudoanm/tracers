@@ -157,7 +157,10 @@ expression: document
       },
       "language": "php",
       "parent": "module:Complex.php",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "complexity": "3"
+      }
     },
     {
       "id": "function:src/Service.php::createService",
@@ -338,7 +341,8 @@ expression: document
       "parent": "class:src/Service.php::InMemoryRepository",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {
@@ -405,7 +409,10 @@ expression: document
       },
       "language": "php",
       "parent": "class:src/Service.php::ShapeService",
-      "exported": true
+      "exported": true,
+      "metadata": {
+        "complexity": "2"
+      }
     },
     {
       "id": "module:Complex.php",

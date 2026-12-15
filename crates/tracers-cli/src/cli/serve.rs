@@ -388,6 +388,8 @@ fn handle_connection(
         return respond(stream, 401, r#"{"error":"unauthorized"}"#);
     }
 
+    let endpoint = target.split('?').next().unwrap_or(target);
+    crate::cli::querylog::record("serve", endpoint, json!({"params": target}));
     let (status, value) = handle(server, method, target);
     let body = serde_json::to_string(&value).unwrap_or_else(|_| "{}".to_string());
     respond(stream, status, &body)

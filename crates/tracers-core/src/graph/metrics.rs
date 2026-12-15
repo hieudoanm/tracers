@@ -119,6 +119,8 @@ pub struct Hotspot {
     pub file: Option<String>,
     /// Source line span (1-based inclusive estimate from the node range).
     pub lines: u32,
+    /// Approximate cyclomatic complexity when the parser computed one.
+    pub complexity: Option<u32>,
     pub fan_in: usize,
     pub fan_out: usize,
 }
@@ -145,12 +147,17 @@ pub fn symbol_hotspots(graph: &Graph) -> Vec<Hotspot> {
                 .range
                 .map(|range| range.end.line.saturating_sub(range.start.line).max(1))
                 .unwrap_or(0);
+            let complexity = node
+                .metadata
+                .get("complexity")
+                .and_then(|value| value.parse().ok());
             Hotspot {
                 id: node.id.clone(),
                 name: node.name.clone(),
                 kind: node.kind,
                 file: node.file.clone(),
                 lines,
+                complexity,
                 fan_in,
                 fan_out,
             }

@@ -155,11 +155,14 @@ entry-point candidates, and diagnostics. Supports `--graph`, `-o/--output`.
 
 ### `tracers wiki`
 
-Export an Obsidian-style wiki: `index.md` plus one Markdown page per node
-under `nodes/`, with `[[wikilinks]]` for every graph relationship and a
-"Referenced by" backlink section. Page names derive deterministically from
-node names plus a stable hash of the canonical ID. Writes to `--output`
-(default `wiki/`).
+Export a per-node Markdown wiki: `index.md` plus one page per node under
+`nodes/`, with standard Markdown links for every graph relationship and a
+"Referenced by" backlink section (links render in both Obsidian and
+docsify). Page names derive deterministically from node names plus a stable
+hash of the canonical ID. Writes to `--output` (default `wiki/`).
+`--docsify` additionally emits `index.html` (docsify bootstrap) and
+`_sidebar.md` (community-grouped navigation), producing a publishable
+GitHub Pages site.
 
 ### `tracers merge`
 
@@ -177,10 +180,14 @@ Evaluate architecture rules over the graph and report findings. Rules:
 `dependency_cycle` (SCCs over dependency edges), `import_cycle` (SCCs over
 import/dependency edges only), `hub` (connectivity ≥ 30), `concentration`
 (≥ 50% of semantic edges through top hubs), `internal_leak` (community with
-cross-community edges but no internal ones), `complexity` (symbol > 200
-lines), `unresolved`/`unresolved_call`, `duplicate` (identical signatures in
+cross-community edges but no internal ones), `complexity` (cyclomatic
+complexity from AST branch/loop/boolean-operator counts, > 10),
+`layer_violation` (semantic edge from a more-core to a more-outer declared
+layer, via `--layers name=prefix,...` ordered core→outer),
+`unresolved`/`unresolved_call`, `duplicate` (identical signatures in
 multiple files). Supports `--min-severity`, `--fail-on <severity>` (exit 2 —
-the CI gate), `--format text|json`, `--limit`, `--graph`.
+the CI gate), `--format text|json|sarif` (SARIF 2.1.0 for code scanning),
+`--limit`, `--graph`, `--layers`.
 
 ### `tracers serve`
 
@@ -189,7 +196,58 @@ no runtime deps). Loads the graph once at startup. Endpoints: `GET /health`,
 `/stats`, `/node?selector=`, `/neighbors?kind=callers|callees|refs|dependents|reach&symbol=`,
 `/deps?target=&transitive=1`, `/impact?target=`, `/path?source=&target=`,
 `/communities`, `/hubs`, `/findings?min=`, `/graph`. Options: `--addr`
-(default `127.0.0.1:8080`), `--token` (Bearer auth).
+(default `127.0.0.1:8080`), `--token` (Bearer auth), `--query-log PATH`
+(append JSONL query telemetry; also `TRACERS_QUERY_LOG`).
+
+### `tracers mcp`
+
+Run an MCP server over stdio (default) or streamable-HTTP (`--http ADDR`).
+Tools mirror the CLI: `stats`, `cycles`, `validate`, `frameworks`,
+`communities`, `hubs`, `hotspots`, `explain`, `diagnose`, `report`,
+`affected`, `callers`, `callees`, `refs`, `deps`, `impact`, `dependents`,
+`reach`, `path`, `roots`, `languages`, `graph_export`. `--token` requires
+Bearer auth on HTTP; `--query-log PATH` (or `TRACERS_QUERY_LOG`) appends a
+JSONL record per tool call.
+
+### `tracers definition <SYMBOL>` / `tracers references <SYMBOL>`
+
+LSP-style queries: `definition` prints the resolved node's kind, location
+(`file:line:col`), signature, parent and metadata; `references` lists every
+incoming edge (grouped by edge kind with resolution status), `--terse` for
+`file:line` output.
+
+### `tracers sequence <SOURCE> <TARGET>`
+
+Render the call path between two symbols as a Mermaid `sequenceDiagram`
+(participants = path nodes, arrows labelled by edge kind). `-o/--output`
+writes to a file.
+
+### `tracers watch`
+
+Poll the repository (`--interval` seconds, default 2) and rebuild the graph
+when discovered files change (content-addressed syntax cache keeps rebuilds
+fast). Each change prints the file delta plus node/edge counts added and
+removed. Accepts the usual `--include/--exclude/--language/--no-cache/
+--jobs/--config` scan flags.
+
+### `tracers diff <BEFORE.json> <AFTER.json>`
+
+Diff two exported graph documents: node/edge counts and kind breakdowns,
+added/removed nodes and edges, per-node degree changes, and dependency-cycle
+delta ("did this PR add a cycle?"). `--json` for machine-readable output.
+Typical PR flow: `tracers scan . -o base.json` on the base ref, rescan, then
+`tracers diff base.json head.json`.
+
+### `tracers ingest <INDEX.scip>`
+
+Convert a SCIP index (emitted by `rust-analyzer scip`, `scip-typescript`,
+`scip-java`, etc.) into a tracers graph JSON document. A minimal protobuf
+decoder is built in — no external indexer dependency. Definition occurrences
+become symbol nodes with source ranges; other occurrences become
+`references`/`imports` edges attributed to the nearest enclosing definition
+(`ResolutionOrigin::Compiler`); symbols not defined in the index become
+`external_symbol` nodes. Pipe the output into `tracers merge` to join it
+with a repository scan. LSIF is not supported — re-index with SCIP.
 
 ### `tracers bench`
 

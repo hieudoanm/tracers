@@ -281,7 +281,8 @@ expression: document
       "parent": "class:Complex.cs::Complex",
       "exported": false,
       "metadata": {
-        "community": "0"
+        "community": "0",
+        "complexity": "3"
       }
     },
     {
@@ -425,7 +426,8 @@ expression: document
       "parent": "class:src/Service.cs::ShapeService",
       "exported": false,
       "metadata": {
-        "community": "3"
+        "community": "3",
+        "complexity": "2"
       }
     },
     {

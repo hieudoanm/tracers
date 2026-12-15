@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use anyhow::{Result, anyhow};
+use anyhow::{Context, Result, anyhow};
 use tracers_core::query::resolve_unique;
 use tracers_core::{EdgeKind, Graph, Node, Query, QueryOptions, file_id, module_id, package_id};
 
@@ -417,4 +417,171 @@ pub(crate) fn cmd_roots(
          no statically visible caller."
     );
     Ok(())
+}
+
+/// `definition <symbol>` — LSP-style "go to definition" summary.
+pub(crate) fn cmd_definition(symbol: &str, path: &Path, graph_file: Option<&Path>) -> Result<()> {
+    let graph = build_graph(path, graph_file)?;
+    let node = resolve_target(&graph, symbol)?;
+    println!("Definition of `{symbol}`:");
+    println!("  name:          {}", node.name);
+    println!("  kind:          {}", node.kind.as_str());
+    if let Some(q) = &node.qualified_name {
+        println!("  qualified:     {q}");
+    }
+    if let Some(sig) = &node.signature {
+        println!("  signature:     {sig}");
+    }
+    match (&node.file, &node.range) {
+        (Some(file), Some(range)) => {
+            println!(
+                "  location:      {file}:{}:{}-{}:{}",
+                range.start.line, range.start.column, range.end.line, range.end.column
+            );
+        }
+        (Some(file), None) => println!("  location:      {file}"),
+        _ => {}
+    }
+    if let Some(lang) = node.language {
+        println!("  language:      {}", lang.as_str());
+    }
+    if let Some(parent) = &node.parent {
+        println!("  parent:        {parent}");
+    }
+    if let Some(vis) = &node.visibility {
+        println!("  visibility:    {vis:?}");
+    }
+    if let Some(exp) = node.exported {
+        println!("  exported:      {exp}");
+    }
+    for (key, value) in &node.metadata {
+        println!("  {key}: {value}");
+    }
+    println!("  id:            {}", node.id);
+    Ok(())
+}
+
+/// `references <symbol>` — all incoming edges (usages) of a symbol.
+pub(crate) fn cmd_references(
+    symbol: &str,
+    path: &Path,
+    max_results: usize,
+    graph_file: Option<&Path>,
+    terse: bool,
+) -> Result<()> {
+    let graph = build_graph(path, graph_file)?;
+    let node = resolve_target(&graph, symbol)?;
+    let mut incoming: Vec<(&tracers_core::Edge, &Node)> = graph
+        .in_edges(&node.id)
+        .into_iter()
+        .filter_map(|edge| graph.node(&edge.source).map(|src| (edge, src)))
+        .collect();
+    incoming.sort_by(|a, b| {
+        a.0.kind
+            .cmp(&b.0.kind)
+            .then(a.1.name.cmp(&b.1.name))
+            .then(a.0.source.cmp(&b.0.source))
+    });
+    incoming.dedup_by(|a, b| a.0.source == b.0.source && a.0.kind == b.0.kind);
+
+    if terse {
+        for (edge, src) in incoming.iter().take(max_results) {
+            println!(
+                "{}\t{}\t{}\t{}",
+                terse_location(src),
+                src.name,
+                src.kind.as_str(),
+                edge.kind.as_str()
+            );
+        }
+        return Ok(());
+    }
+
+    println!("References to `{}` ({} incoming):", node.id, incoming.len());
+    if incoming.is_empty() {
+        println!("  (none)");
+        return Ok(());
+    }
+    let mut last_kind = None;
+    for (edge, src) in incoming.iter().take(max_results) {
+        if last_kind != Some(edge.kind) {
+            println!("  [{}]", edge.kind.as_str());
+            last_kind = Some(edge.kind);
+        }
+        println!(
+            "    {} [{}]{} ({})",
+            src.name,
+            src.kind.as_str(),
+            location_suffix(src),
+            edge.status.as_str()
+        );
+        println!("      {}", src.id);
+    }
+    if incoming.len() > max_results {
+        println!(
+            "  … {} more; increase --max-results",
+            incoming.len() - max_results
+        );
+    }
+    Ok(())
+}
+
+/// `sequence <source> <target>` — Mermaid sequence diagram of a call path.
+pub(crate) fn cmd_sequence(
+    source: &str,
+    target: &str,
+    path: &Path,
+    max_depth: usize,
+    graph_file: Option<&Path>,
+    output: Option<&Path>,
+) -> Result<()> {
+    let graph = build_graph(path, graph_file)?;
+    let source_node = resolve_target(&graph, source)?;
+    let target_node = resolve_target(&graph, target)?;
+    let query = Query::new(&graph);
+    let options = node_options(max_depth, usize::MAX);
+    let result = query.path(&source_node.id, &target_node.id, &options);
+    if !result.found {
+        anyhow::bail!("no path found from `{source}` to `{target}` within depth {max_depth}");
+    }
+
+    // Mermaid participant aliases: N1, N2, … with display names as comments.
+    let mut aliases: Vec<String> = Vec::new();
+    let mut alias_of: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for node in &result.nodes {
+        let alias = format!("N{}", aliases.len() + 1);
+        aliases.push(format!("participant {alias} as {}", mermaid_name(node)));
+        alias_of.insert(node.id.clone(), alias);
+    }
+
+    let mut lines = vec!["sequenceDiagram".to_string()];
+    lines.extend(aliases);
+    for (i, edge) in result.edges.iter().enumerate() {
+        let src = result.nodes[i].id.as_str();
+        let dst = result.nodes[i + 1].id.as_str();
+        let (a, b) = (
+            alias_of.get(src).cloned().unwrap_or_default(),
+            alias_of.get(dst).cloned().unwrap_or_default(),
+        );
+        let label = edge.kind.as_str().replace('_', " ");
+        lines.push(format!("    {a}->>{b}: {label}"));
+    }
+    let mermaid = lines.join("\n") + "\n";
+
+    match output {
+        Some(path) => {
+            std::fs::write(path, &mermaid)
+                .with_context(|| format!("failed to write {}", path.display()))?;
+            eprintln!("Wrote sequence diagram to {}", path.display());
+        }
+        None => print!("{mermaid}"),
+    }
+    Ok(())
+}
+
+fn mermaid_name(node: &Node) -> String {
+    let raw = node.name.replace(['"', '\n'], " ");
+    // Mermaid participant labels can't contain certain chars; keep it short.
+    let short: String = raw.chars().take(40).collect();
+    format!("\"{short}\"")
 }

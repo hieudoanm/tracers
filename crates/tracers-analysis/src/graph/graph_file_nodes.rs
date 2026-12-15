@@ -72,6 +72,16 @@ pub(crate) fn add_file_nodes_and_edges(
         if let Some(range) = symbol_range(state, symbol) {
             node = node.with_range(range);
         }
+        if let Some(complexity) = state
+            .parsed
+            .symbols
+            .iter()
+            .find(|s| s.local_id == symbol.local_id)
+            .and_then(|s| s.complexity)
+        {
+            node.metadata
+                .insert("complexity".to_string(), complexity.to_string());
+        }
         graph.add_node(node)?;
 
         // Module defines symbol.

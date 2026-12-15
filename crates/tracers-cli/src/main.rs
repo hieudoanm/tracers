@@ -66,7 +66,19 @@ fn run() -> Result<()> {
     }
 
     match cli.command {
-        Commands::Mcp { http, token } => {
+        Commands::Mcp {
+            http,
+            token,
+            query_log,
+        } => {
+            if let Some(log_path) = crate::cli::querylog::configured_path(query_log.as_deref()) {
+                if let Err(err) = crate::cli::querylog::init(&log_path) {
+                    eprintln!(
+                        "warning: cannot open query log {}: {err}",
+                        log_path.display()
+                    );
+                }
+            }
             if let Some(addr) = http {
                 mcp::run_http(
                     &addr,
@@ -233,6 +245,39 @@ fn run() -> Result<()> {
             max_depth,
             graph,
         } => crate::cli::queries::cmd_path(&source, &target, &path, max_depth, graph.as_deref()),
+        Commands::Definition {
+            symbol,
+            path,
+            graph,
+        } => crate::cli::queries::cmd_definition(&symbol, &path, graph.as_deref()),
+        Commands::References {
+            symbol,
+            path,
+            max_results,
+            graph,
+            terse,
+        } => crate::cli::queries::cmd_references(
+            &symbol,
+            &path,
+            max_results,
+            graph.as_deref(),
+            terse,
+        ),
+        Commands::Sequence {
+            source,
+            target,
+            path,
+            max_depth,
+            graph,
+            output,
+        } => crate::cli::queries::cmd_sequence(
+            &source,
+            &target,
+            &path,
+            max_depth,
+            graph.as_deref(),
+            output.as_deref(),
+        ),
         Commands::Roots {
             path,
             max_results,
@@ -298,7 +343,8 @@ fn run() -> Result<()> {
             path,
             graph,
             output,
-        } => crate::cli::report::cmd_wiki(&path, graph.as_deref(), &output),
+            docsify,
+        } => crate::cli::report::cmd_wiki(&path, graph.as_deref(), &output, docsify),
         Commands::Merge { inputs, output } => {
             crate::cli::merge::cmd_merge(&inputs, output.as_deref())
         }
@@ -309,6 +355,7 @@ fn run() -> Result<()> {
             fail_on,
             format,
             limit,
+            layers,
         } => {
             let min =
                 tracers_core::graph::FindingSeverity::parse(&min_severity).ok_or_else(|| {
@@ -322,17 +369,38 @@ fn run() -> Result<()> {
                 ),
                 None => None,
             };
-            if format != "text" && format != "json" {
-                anyhow::bail!("unsupported diagnose format `{format}` (expected text or json)");
+            if !matches!(format.as_str(), "text" | "json" | "sarif") {
+                anyhow::bail!(
+                    "unsupported diagnose format `{format}` (expected text, json or sarif)"
+                );
             }
-            crate::cli::findings::cmd_diagnose(&path, graph.as_deref(), min, fail, &format, limit)
+            crate::cli::findings::cmd_diagnose(
+                &path,
+                graph.as_deref(),
+                min,
+                fail,
+                &format,
+                limit,
+                layers.as_deref(),
+            )
         }
         Commands::Serve {
             path,
             graph,
             addr,
             token,
-        } => crate::cli::serve::cmd_serve(&path, graph.as_deref(), &addr, token),
+            query_log,
+        } => {
+            if let Some(log_path) = crate::cli::querylog::configured_path(query_log.as_deref()) {
+                if let Err(err) = crate::cli::querylog::init(&log_path) {
+                    eprintln!(
+                        "warning: cannot open query log {}: {err}",
+                        log_path.display()
+                    );
+                }
+            }
+            crate::cli::serve::cmd_serve(&path, graph.as_deref(), &addr, token)
+        }
         Commands::Bench {
             symbol,
             path,
@@ -340,5 +408,32 @@ fn run() -> Result<()> {
             depth,
             limit,
         } => crate::cli::bench::cmd_bench(symbol.as_deref(), &path, graph.as_deref(), depth, limit),
+        Commands::Watch {
+            path,
+            include,
+            exclude,
+            language,
+            no_cache,
+            jobs,
+            config,
+            interval,
+        } => crate::cli::watch::cmd_watch(
+            &path,
+            &include,
+            &exclude,
+            language.as_deref(),
+            no_cache,
+            jobs,
+            config.as_deref(),
+            interval,
+        ),
+        Commands::Ingest { input, output } => {
+            crate::cli::ingest::cmd_ingest(&input, output.as_deref())
+        }
+        Commands::Diff {
+            before,
+            after,
+            json,
+        } => crate::cli::diff::cmd_diff(&before, &after, json),
     }
 }

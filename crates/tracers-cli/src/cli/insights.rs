@@ -131,17 +131,24 @@ fn location_suffix_file(file: Option<&str>) -> String {
 pub(crate) fn cmd_hotspots(path: &Path, graph_file: Option<&Path>, limit: usize) -> Result<()> {
     let graph = build_graph(path, graph_file)?;
 
-    println!("Symbol hotspots (ranked by fan-in, then fan-out, then size):");
+    println!(
+        "Symbol hotspots (ranked by fan-in, then fan-out, then size; cx = approx. complexity):"
+    );
     let hotspots = metrics::symbol_hotspots(&graph);
     if hotspots.is_empty() {
         println!("  (none)");
     } else {
         for h in hotspots.iter().take(limit) {
+            let complexity = h
+                .complexity
+                .map(|c| format!("cx {c}"))
+                .unwrap_or_else(|| "-".to_string());
             println!(
-                "  in {:>4}  out {:>4}  {:>5} lines  {} [{}]{}",
+                "  in {:>4}  out {:>4}  {:>5} lines  {:>7}  {} [{}]{}",
                 h.fan_in,
                 h.fan_out,
                 h.lines,
+                complexity,
                 h.name,
                 h.kind.as_str(),
                 location_suffix_file(h.file.as_deref()),

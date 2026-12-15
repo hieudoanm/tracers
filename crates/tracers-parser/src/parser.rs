@@ -61,6 +61,7 @@ impl SyntaxParser {
             .map_err(|error| ParseError::Setup(error.to_string()))?;
         let tree = self.parser.parse(source, None).ok_or(ParseError::NoTree)?;
         let mut parsed = adapters::parse(language, path, source, &tree);
+        crate::complexity::annotate(&tree, &mut parsed);
         collect_parse_diagnostics(&mut parsed, &tree, source);
         Ok(parsed)
     }

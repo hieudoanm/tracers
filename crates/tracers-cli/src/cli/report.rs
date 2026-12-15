@@ -66,8 +66,13 @@ pub(crate) fn cmd_report(
     Ok(())
 }
 
-/// `tracers wiki` — Obsidian-style per-node Markdown pages.
-pub(crate) fn cmd_wiki(path: &Path, graph_file: Option<&Path>, out_dir: &Path) -> Result<()> {
+/// `tracers wiki` — per-node Markdown pages (Obsidian vault or docsify site).
+pub(crate) fn cmd_wiki(
+    path: &Path,
+    graph_file: Option<&Path>,
+    out_dir: &Path,
+    docsify: bool,
+) -> Result<()> {
     let loaded = load_or_build_graph(path, graph_file)?;
     let repository_name = if graph_file.is_some() {
         graph_file
@@ -81,11 +86,16 @@ pub(crate) fn cmd_wiki(path: &Path, graph_file: Option<&Path>, out_dir: &Path) -
             .unwrap_or("repository")
             .to_string()
     };
-    let stats = tracers_export::write_wiki(&loaded.graph, &repository_name, out_dir)
+    let stats = tracers_export::write_wiki(&loaded.graph, &repository_name, out_dir, docsify)
         .with_context(|| format!("failed to write wiki to {}", out_dir.display()))?;
     eprintln!(
-        "Wrote {} page(s) + index.md to {}",
+        "Wrote {} page(s) + index.md{} to {}",
         stats.pages,
+        if docsify {
+            " + index.html + _sidebar.md"
+        } else {
+            ""
+        },
         out_dir.display()
     );
     Ok(())

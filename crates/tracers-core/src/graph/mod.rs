@@ -14,7 +14,10 @@ pub mod validation;
 mod tests;
 
 pub use filter::NodeFilter;
-pub use findings::{Finding, FindingSeverity, evaluate as evaluate_findings};
+pub use findings::{
+    Finding, FindingSeverity, evaluate as evaluate_findings,
+    evaluate_with_layers as evaluate_findings_with_layers,
+};
 pub use lookup::{
     find_by_kind, find_by_name, find_by_qualified_name, in_edges, node, out_edges, require_node,
 };

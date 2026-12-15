@@ -12,6 +12,7 @@ pub mod graphml;
 pub mod import;
 pub mod merge;
 pub mod report;
+pub mod sarif;
 pub mod serialize;
 pub mod tree;
 pub mod types;
@@ -27,6 +28,7 @@ pub use graphml::to_graphml;
 pub use import::{ImportError, graph_from_document, load_document, load_graph};
 pub use merge::{MergeResult, merge_documents};
 pub use report::to_markdown_report;
+pub use sarif::findings_to_sarif;
 pub use serialize::{to_json_string, to_json_value, write_json};
 pub use tree::to_tree_html;
 pub use types::{

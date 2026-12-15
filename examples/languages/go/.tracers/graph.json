@@ -3,8 +3,8 @@
   "tracersVersion": "0.0.1",
   "repository": {
     "id": "repository:.",
-    "name": "repository",
-    "root": ".",
+    "name": "go",
+    "root": "/Users/hieudoan/git/github.com/hieudoanm/tracers/crates/tracers-cli/../../examples/languages/go",
     "fileCount": 4,
     "languageCount": 23
   },
@@ -287,7 +287,8 @@
       "parent": "module:src/complex/complex.go",
       "exported": true,
       "metadata": {
-        "community": "2"
+        "community": "2",
+        "complexity": "2"
       }
     },
     {
@@ -312,7 +313,8 @@
       "parent": "module:src/geometry/geometry.go",
       "exported": true,
       "metadata": {
-        "community": "4"
+        "community": "4",
+        "complexity": "2"
       }
     },
     {
@@ -528,7 +530,8 @@
       "parent": "struct:pkg/service/service.go::ShapeService",
       "exported": true,
       "metadata": {
-        "community": "5"
+        "community": "5",
+        "complexity": "2"
       }
     },
     {

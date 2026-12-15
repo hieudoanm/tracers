@@ -426,7 +426,8 @@ expression: document
       "parent": "module:src/complex.py",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {
@@ -476,7 +477,8 @@ expression: document
       "parent": "module:src/main.py",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {
@@ -683,7 +685,8 @@ expression: document
       "parent": "class:src/service.py::ShapeService",
       "exported": true,
       "metadata": {
-        "community": "1"
+        "community": "1",
+        "complexity": "2"
       }
     },
     {

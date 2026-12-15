@@ -36,14 +36,14 @@ expression: document
       "file": "src/complex.ts",
       "range": {
         "start": {
-          "line": 2,
+          "line": 4,
           "column": 8,
-          "byte": 50
+          "byte": 52
         },
         "end": {
-          "line": 5,
+          "line": 9,
           "column": 2,
-          "byte": 177
+          "byte": 181
         }
       },
       "language": "typescript",
@@ -61,14 +61,14 @@ expression: document
       "file": "src/extra.ts",
       "range": {
         "start": {
-          "line": 7,
-          "column": 22,
-          "byte": 212
+          "line": 11,
+          "column": 10,
+          "byte": 218
         },
         "end": {
-          "line": 7,
-          "column": 89,
-          "byte": 279
+          "line": 16,
+          "column": 4,
+          "byte": 305
         }
       },
       "language": "typescript",
@@ -83,14 +83,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 2,
+          "line": 4,
           "column": 8,
-          "byte": 50
+          "byte": 52
         },
         "end": {
-          "line": 5,
+          "line": 9,
           "column": 2,
-          "byte": 189
+          "byte": 197
         }
       },
       "language": "typescript",
@@ -158,14 +158,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 8,
+          "line": 14,
           "column": 14,
-          "byte": 287
+          "byte": 297
         },
         "end": {
-          "line": 8,
+          "line": 14,
           "column": 30,
-          "byte": 303
+          "byte": 313
         }
       },
       "language": "typescript",
@@ -180,14 +180,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 12,
+          "line": 18,
           "column": 9,
-          "byte": 422
+          "byte": 432
         },
         "end": {
-          "line": 12,
+          "line": 18,
           "column": 26,
-          "byte": 439
+          "byte": 449
         }
       },
       "language": "typescript",
@@ -246,13 +246,13 @@ expression: document
       "file": "src/complex.ts",
       "range": {
         "start": {
-          "line": 3,
-          "column": 5,
+          "line": 5,
+          "column": 3,
           "byte": 86
         },
         "end": {
-          "line": 3,
-          "column": 37,
+          "line": 5,
+          "column": 35,
           "byte": 118
         }
       },
@@ -268,14 +268,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 3,
+          "line": 5,
           "column": 3,
-          "byte": 84
+          "byte": 86
         },
         "end": {
-          "line": 3,
+          "line": 5,
           "column": 41,
-          "byte": 122
+          "byte": 124
         }
       },
       "language": "typescript",
@@ -320,9 +320,9 @@ expression: document
           "byte": 169
         },
         "end": {
-          "line": 6,
-          "column": 29,
-          "byte": 190
+          "line": 9,
+          "column": 2,
+          "byte": 194
         }
       },
       "language": "typescript",
@@ -377,14 +377,14 @@ expression: document
       "file": "src/complex.ts",
       "range": {
         "start": {
-          "line": 6,
+          "line": 10,
           "column": 8,
-          "byte": 185
+          "byte": 189
         },
         "end": {
-          "line": 6,
-          "column": 94,
-          "byte": 271
+          "line": 12,
+          "column": 2,
+          "byte": 283
         }
       },
       "language": "typescript",
@@ -402,14 +402,14 @@ expression: document
       "file": "src/extra.ts",
       "range": {
         "start": {
-          "line": 8,
+          "line": 18,
           "column": 7,
-          "byte": 288
+          "byte": 314
         },
         "end": {
-          "line": 8,
+          "line": 18,
           "column": 39,
-          "byte": 320
+          "byte": 346
         }
       },
       "language": "typescript",
@@ -446,14 +446,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 11,
+          "line": 17,
           "column": 8,
-          "byte": 389
+          "byte": 399
         },
         "end": {
-          "line": 14,
+          "line": 20,
           "column": 2,
-          "byte": 468
+          "byte": 478
         }
       },
       "language": "typescript",
@@ -471,14 +471,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 6,
+          "line": 10,
           "column": 8,
-          "byte": 197
+          "byte": 205
         },
         "end": {
-          "line": 6,
-          "column": 59,
-          "byte": 248
+          "line": 12,
+          "column": 2,
+          "byte": 258
         }
       },
       "language": "typescript",
@@ -526,9 +526,9 @@ expression: document
           "byte": 7
         },
         "end": {
-          "line": 1,
-          "column": 43,
-          "byte": 42
+          "line": 3,
+          "column": 2,
+          "byte": 44
         }
       },
       "language": "typescript",
@@ -551,9 +551,9 @@ expression: document
           "byte": 7
         },
         "end": {
-          "line": 1,
-          "column": 43,
-          "byte": 42
+          "line": 3,
+          "column": 2,
+          "byte": 44
         }
       },
       "language": "typescript",
@@ -596,14 +596,14 @@ expression: document
       "file": "src/complex.ts",
       "range": {
         "start": {
-          "line": 4,
-          "column": 5,
-          "byte": 123
+          "line": 6,
+          "column": 3,
+          "byte": 121
         },
         "end": {
-          "line": 4,
-          "column": 57,
-          "byte": 175
+          "line": 8,
+          "column": 4,
+          "byte": 179
         }
       },
       "language": "typescript",
@@ -618,14 +618,14 @@ expression: document
       "file": "src/complex.ts",
       "range": {
         "start": {
-          "line": 1,
-          "column": 26,
-          "byte": 25
+          "line": 2,
+          "column": 3,
+          "byte": 27
         },
         "end": {
-          "line": 1,
-          "column": 40,
-          "byte": 39
+          "line": 2,
+          "column": 17,
+          "byte": 41
         }
       },
       "language": "typescript",
@@ -640,14 +640,14 @@ expression: document
       "file": "src/extra.ts",
       "range": {
         "start": {
-          "line": 7,
-          "column": 59,
-          "byte": 249
+          "line": 13,
+          "column": 5,
+          "byte": 263
         },
         "end": {
-          "line": 7,
-          "column": 87,
-          "byte": 277
+          "line": 15,
+          "column": 6,
+          "byte": 301
         }
       },
       "language": "typescript",
@@ -662,14 +662,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 4,
+          "line": 6,
           "column": 3,
-          "byte": 125
+          "byte": 127
         },
         "end": {
-          "line": 4,
-          "column": 65,
-          "byte": 187
+          "line": 8,
+          "column": 4,
+          "byte": 195
         }
       },
       "language": "typescript",
@@ -684,14 +684,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 1,
-          "column": 26,
-          "byte": 25
+          "line": 2,
+          "column": 3,
+          "byte": 27
         },
         "end": {
-          "line": 1,
-          "column": 40,
-          "byte": 39
+          "line": 2,
+          "column": 17,
+          "byte": 41
         }
       },
       "language": "typescript",
@@ -808,7 +808,8 @@ expression: document
       "parent": "class:src/service.ts::ShapeService",
       "exported": false,
       "metadata": {
-        "community": "6"
+        "community": "6",
+        "complexity": "2"
       }
     },
     {
@@ -850,14 +851,14 @@ expression: document
       "file": "src/extra.ts",
       "range": {
         "start": {
-          "line": 7,
+          "line": 10,
           "column": 1,
-          "byte": 191
+          "byte": 195
         },
         "end": {
-          "line": 7,
-          "column": 91,
-          "byte": 281
+          "line": 17,
+          "column": 2,
+          "byte": 307
         }
       },
       "language": "typescript",
@@ -872,14 +873,14 @@ expression: document
       "file": "src/extra.ts",
       "range": {
         "start": {
-          "line": 7,
-          "column": 36,
-          "byte": 226
+          "line": 12,
+          "column": 5,
+          "byte": 236
         },
         "end": {
-          "line": 7,
-          "column": 57,
-          "byte": 247
+          "line": 12,
+          "column": 26,
+          "byte": 257
         }
       },
       "language": "typescript",
@@ -921,14 +922,14 @@ expression: document
       "file": "src/math.ts",
       "range": {
         "start": {
-          "line": 7,
+          "line": 13,
           "column": 8,
-          "byte": 256
+          "byte": 266
         },
         "end": {
-          "line": 7,
+          "line": 13,
           "column": 25,
-          "byte": 273
+          "byte": 283
         }
       },
       "language": "typescript",
@@ -970,14 +971,14 @@ expression: document
       "file": "src/extra.ts",
       "range": {
         "start": {
-          "line": 9,
+          "line": 19,
           "column": 5,
-          "byte": 326
+          "byte": 352
         },
         "end": {
-          "line": 9,
+          "line": 19,
           "column": 33,
-          "byte": 354
+          "byte": 380
         }
       },
       "language": "typescript",
@@ -995,14 +996,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 2,
+            "line": 4,
             "column": 32,
-            "byte": 74
+            "byte": 76
           },
           "end": {
-            "line": 2,
+            "line": 4,
             "column": 37,
-            "byte": 79
+            "byte": 81
           }
         }
       ]
@@ -1016,14 +1017,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 2,
+            "line": 4,
             "column": 32,
-            "byte": 74
+            "byte": 76
           },
           "end": {
-            "line": 2,
+            "line": 4,
             "column": 37,
-            "byte": 79
+            "byte": 81
           }
         }
       ]
@@ -1387,14 +1388,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 10,
+            "line": 16,
             "column": 1,
-            "byte": 352
+            "byte": 362
           },
           "end": {
-            "line": 10,
+            "line": 16,
             "column": 30,
-            "byte": 381
+            "byte": 391
           }
         }
       ]
@@ -1408,14 +1409,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 9,
+            "line": 15,
             "column": 1,
-            "byte": 305
+            "byte": 315
           },
           "end": {
-            "line": 9,
+            "line": 15,
             "column": 47,
-            "byte": 351
+            "byte": 361
           }
         }
       ]
@@ -1688,14 +1689,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 6,
-            "column": 80,
-            "byte": 257
+            "line": 11,
+            "column": 38,
+            "byte": 268
           },
           "end": {
-            "line": 6,
-            "column": 88,
-            "byte": 265
+            "line": 11,
+            "column": 46,
+            "byte": 276
           }
         }
       ]
@@ -1709,14 +1710,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 6,
+            "line": 10,
             "column": 31,
-            "byte": 208
+            "byte": 212
           },
           "end": {
-            "line": 6,
+            "line": 10,
             "column": 36,
-            "byte": 213
+            "byte": 217
           }
         }
       ]
@@ -1730,14 +1731,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 12,
+            "line": 18,
             "column": 13,
-            "byte": 426
+            "byte": 436
           },
           "end": {
-            "line": 12,
+            "line": 18,
             "column": 26,
-            "byte": 439
+            "byte": 449
           }
         }
       ]
@@ -1751,14 +1752,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 13,
+            "line": 19,
             "column": 10,
-            "byte": 450
+            "byte": 460
           },
           "end": {
-            "line": 13,
+            "line": 19,
             "column": 25,
-            "byte": 465
+            "byte": 475
           }
         }
       ]
@@ -1772,14 +1773,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 13,
+            "line": 19,
             "column": 16,
-            "byte": 456
+            "byte": 466
           },
           "end": {
-            "line": 13,
+            "line": 19,
             "column": 24,
-            "byte": 464
+            "byte": 474
           }
         }
       ]
@@ -1919,14 +1920,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 9,
+            "line": 19,
             "column": 12,
-            "byte": 333
+            "byte": 359
           },
           "end": {
-            "line": 9,
+            "line": 19,
             "column": 18,
-            "byte": 339
+            "byte": 365
           }
         }
       ]

@@ -14,6 +14,7 @@ pub mod error;
 pub mod framework;
 pub mod graph;
 pub mod index;
+pub mod ingest;
 pub mod resolve;
 
 pub use capabilities::{LanguageCapability, all_capabilities, capabilities};
