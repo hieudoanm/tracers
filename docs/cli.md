@@ -148,10 +148,13 @@ Validate graph integrity: every edge must reference an existing node. Fails if a
 
 ### `tracers report`
 
-Generate a Markdown architecture report (GRAPH_REPORT style): repository stats,
-languages, frameworks, edge-kind breakdown, communities with labels and top
-members, god nodes, symbol hotspots, file coupling, dependency cycles,
-entry-point candidates, and diagnostics. Supports `--graph`, `-o/--output`.
+Generate an architecture report. `--format markdown` (default) produces a
+GRAPH_REPORT-style Markdown document: repository stats, languages, frameworks,
+edge-kind breakdown, communities with labels and top members, god nodes,
+symbol hotspots, file coupling, dependency cycles, entry-point candidates,
+and diagnostics. `--format card` produces a self-contained HTML "share card"
+— stats tiles, top communities, hotspots, and a findings severity summary in
+a single screenshot-friendly page. Supports `--graph`, `-o/--output`.
 
 ### `tracers wiki`
 
@@ -194,6 +197,22 @@ multiple files). Supports `--min-severity`, `--fail-on <severity>` (exit 2 —
 the CI gate), `--format text|json|sarif` (SARIF 2.1.0 for code scanning),
 `--limit`, `--graph`, `--layers`.
 
+### `tracers unresolved`
+
+Triage unresolved edges: totals by edge kind, target language prefix
+(`unresolved:<lang>:<name>`), source language, and the top unresolved target
+names — each annotated with `<- external_symbol indexed` when the name
+matches an ingested external-symbol index (SCIP). Use it to quantify how
+much of the unresolved volume is genuine externals versus fixable
+resolution gaps. Supports `--graph`.
+
+### `tracers pr`
+
+PR-review report composing `affected` + `diagnose`: diffs the working tree
+against a base git ref (`--base`, default `HEAD`), reports changed files,
+impacted symbols, and findings scoped to the change set. Supports `--graph`,
+`--max-depth`, `--fail-on <severity>` (exit 2 — the CI gate), and `--json`.
+
 ### `tracers serve`
 
 Serve the graph over a read-only HTTP/1.1 JSON API (hand-rolled transport,
@@ -213,6 +232,12 @@ Tools mirror the CLI: `stats`, `cycles`, `validate`, `frameworks`,
 `reach`, `path`, `roots`, `languages`, `graph_export`. `--token` requires
 Bearer auth on HTTP; `--query-log PATH` (or `TRACERS_QUERY_LOG`) appends a
 JSONL record per tool call.
+
+The server also exposes MCP **resources** — `tracers://report`,
+`tracers://stats`, `tracers://communities`, `tracers://hotspots`,
+`tracers://hubs`, `tracers://cycles`, `tracers://languages` — and **prompts**
+— `review-impact`, `explain-symbol`, `architecture-overview` — for clients
+that consume resources/prompts rather than tools.
 
 ### `tracers definition <SYMBOL>` / `tracers references <SYMBOL>`
 
@@ -266,26 +291,41 @@ Render a typed Mermaid diagram over the code graph. KIND is one of:
 - `pie` — node counts by kind.
 - `mindmap` — repository → top communities → contributing files.
 - `layered` — communities as ranked subgraphs ordered by their
-  inter-community dependency direction (topological).
+  inter-community dependency direction (topological, barycenter-ordered).
+- `dataflow` — HTML-only: force layout with edges drawn as directional
+  flows between symbol communities.
+- `radial` — HTML-only: ego-network radial layout around the highest-degree
+  symbol (or the given SYMBOL selector).
 
 `-o/--output` writes to a file; `--max-nodes` caps rendered nodes.
-`--format html` instead emits a self-contained interactive page: all five
-diagram kinds are available as tabs over the same embedded graph, with
-zoom/pan, symbol filtering, hover inspection, and one-click SVG/PNG
-export. KIND selects the initial tab (default `flowchart`).
+`--format` selects the renderer:
+
+- `mermaid` (default) — text output; `dataflow`/`radial` are rejected.
+- `html` — self-contained interactive page: all seven diagram kinds are
+  available as tabs over the same embedded graph, with zoom/pan, symbol
+  filtering, hover inspection, and one-click SVG/PNG export. KIND selects
+  the initial tab (default `flowchart`).
+- `svg` — server-side SVG render of the layered community layout (KIND is
+  ignored; Mermaid kinds only).
 
 ### `tracers docs <DIR> [--symbols graph.json]`
 
 Ingest non-code documents into a graph JSON document. Every
-`.md`/`.markdown`/`.txt`/`.rst` file under DIR becomes a `document` node
-(named after its first `#` heading). Markdown links (`[text](other.md)`,
-`[[wiki]]`) that resolve inside the scanned tree become `references`
-edges. With `--symbols` pointing at an exported code `graph.json`,
-backtick-quoted mentions (`` `Graph.stats` ``, `` `add_node` ``) become
-`references` edges to matching code symbols — resolved by qualified name,
-then unique name; unmatched or ambiguous mentions get explicit
-`unresolved:markdown:<name>` placeholders. Merge the output with a code
-scan via `tracers merge`.
+`.md`/`.markdown`/`.txt`/`.rst`/`.adoc`/`.asciidoc`/`.org`/`.ipynb`/`.yaml`/`.yml`
+file under DIR becomes a `document` node (named after its first heading —
+`#` for Markdown, `= ` for org, the notebook filename for `.ipynb`, whose
+markdown cells are concatenated and whose code cells contribute `#`
+comments). Markdown/Asciidoc/org links, `[[wiki]]` links, and YAML/config
+file references (`extends:`, `source:`) that resolve inside the scanned
+tree become `references` edges. `.sql` files are also picked up: `CREATE TABLE` statements become
+`struct` nodes, `CREATE TYPE ... AS ENUM` become `enum` nodes, foreign-key
+constraints become `references` edges, and column types referencing other
+tables become `uses_type` edges. With `--symbols` pointing at an exported
+code `graph.json`, backtick-quoted mentions (`` `Graph.stats` ``,
+`` `add_node` ``) become `references` edges to matching code symbols —
+resolved by qualified name, then unique name; unmatched or ambiguous
+mentions get explicit `unresolved:markdown:<name>` placeholders. Merge the
+output with a code scan via `tracers merge`.
 
 ### `tracers bench`
 
