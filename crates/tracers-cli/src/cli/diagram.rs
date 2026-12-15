@@ -47,8 +47,11 @@ pub(crate) fn cmd_diagram(
     if format == "html" {
         return html_diagram(&graph, kind, selector, path, output, max_nodes);
     }
+    if format == "svg" {
+        return svg_diagram(&graph, kind, output);
+    }
     if format != "mermaid" {
-        bail!("unknown format `{format}` (expected mermaid or html)");
+        bail!("unknown format `{format}` (expected mermaid, html, or svg)");
     }
     let mermaid = match kind {
         "flowchart" => flowchart(&graph, selector, path, max_nodes)?,
@@ -62,8 +65,11 @@ pub(crate) fn cmd_diagram(
         "pie" => pie(&graph, selector, path)?,
         "mindmap" => mindmap(&graph, selector, path, max_nodes),
         "layered" => layered(&graph, max_nodes),
+        "dataflow" | "radial" => {
+            bail!("diagram kind `{kind}` is only available with --format html")
+        }
         other => bail!(
-            "unknown diagram kind `{other}` (expected flowchart, class, pie, mindmap, or layered)"
+            "unknown diagram kind `{other}` (expected flowchart, class, pie, mindmap, layered, dataflow, or radial)"
         ),
     };
     match output {
@@ -73,6 +79,144 @@ pub(crate) fn cmd_diagram(
             eprintln!("Wrote {kind} diagram to {}", path.display());
         }
         None => print!("{mermaid}"),
+    }
+    Ok(())
+}
+
+// ── svg (server-side export) ─────────────────────────────────────────────
+
+const COMMUNITY_COLORS: &[&str] = &[
+    "#58a6ff", "#3fb950", "#f2cc60", "#bc8cff", "#f778ba", "#56d4dd", "#ffa657", "#7ee787",
+    "#d2a8ff", "#79c0ff", "#ff9bce", "#a5d6ff", "#ffd8a8", "#c9d1d9",
+];
+
+fn xml_escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// Server-side SVG export of the community-layered architecture view —
+/// the same topology as `diagram layered` but rendered directly, no
+/// Mermaid/JS dependency.
+fn svg_diagram(graph: &Graph, kind: &str, output: Option<&Path>) -> Result<()> {
+    if kind != "layered" {
+        bail!("svg export currently supports only `layered` (got `{kind}`)");
+    }
+    let (detected, order, weights) = layer_order(graph);
+    if detected.is_empty() {
+        bail!("no communities detected");
+    }
+    let cols: Vec<usize> = order.into_iter().take(15).collect();
+    let col_of: HashMap<usize, usize> = cols.iter().enumerate().map(|(i, c)| (*c, i)).collect();
+    let col_w = 300.0f64;
+    let header = 60.0f64;
+    let row_h = 22.0f64;
+    let pad = 30.0f64;
+    let gap = 60.0f64;
+
+    // Box height from member count (cap displayed members).
+    let mut boxes: Vec<(usize, f64, f64)> = Vec::new(); // (comm_id, x, h)
+    let mut max_h = 0.0f64;
+    for (i, &cid) in cols.iter().enumerate() {
+        let community = detected.iter().find(|c| c.id == cid).unwrap();
+        let shown = community
+            .members
+            .iter()
+            .filter(|id| graph.node(id).is_some_and(|n| participates(n.kind)))
+            .count()
+            .min(20);
+        let h = (shown as f64 + 2.0) * row_h + 40.0;
+        boxes.push((cid, i as f64 * (col_w + gap) + pad, h));
+        max_h = max_h.max(h);
+    }
+    let total_w = cols.len() as f64 * (col_w + gap) + pad * 2.0;
+    let total_h = header + max_h + pad * 2.0;
+
+    let mut svg = String::new();
+    svg.push_str(&format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{:.0}\" height=\"{:.0}\" viewBox=\"0 0 {:.0} {:.0}\" font-family=\"monospace\">\n",
+        total_w, total_h, total_w, total_h
+    ));
+    svg.push_str("<rect width=\"100%\" height=\"100%\" fill=\"#0d1117\"/>\n");
+    // Edges first (under boxes).
+    for (&(a, b), count) in &weights {
+        let (Some(&ca), Some(&cb)) = (col_of.get(&a), col_of.get(&b)) else {
+            continue;
+        };
+        let (Some(&(_, xa, ha)), Some(&(_, xb, _))) = (
+            boxes.iter().find(|(id, _, _)| *id == a),
+            boxes.iter().find(|(id, _, _)| *id == b),
+        ) else {
+            continue;
+        };
+        let _ = (ca, cb, ha);
+        let x1 = xa + col_w;
+        let y1 = header + pad + max_h / 2.0;
+        let x2 = xb;
+        let y2 = y1;
+        let mx = (x1 + x2) / 2.0;
+        svg.push_str(&format!(
+            "<path d=\"M{:.0},{:.0} C{:.0},{:.0} {:.0},{:.0} {:.0},{:.0}\" fill=\"none\" stroke=\"#58a6ff\" stroke-width=\"1.2\" stroke-opacity=\"0.5\" marker-end=\"url(#arr)\"/>\n",
+            x1, y1, mx, y1, mx, y2, x2, y2
+        ));
+        if *count > 1 {
+            svg.push_str(&format!(
+                "<text x=\"{:.0}\" y=\"{:.0}\" text-anchor=\"middle\" font-size=\"10\" fill=\"#8b949e\">{}</text>\n",
+                mx, y1 - 6.0, count
+            ));
+        }
+    }
+    svg.push_str("<defs><marker id=\"arr\" viewBox=\"0 -5 10 10\" refX=\"9\" refY=\"0\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0,-5L10,0L0,5\" fill=\"#58a6ff\"/></marker></defs>\n");
+    // Community boxes.
+    for (cid, x, h) in &boxes {
+        let community = detected.iter().find(|c| c.id == *cid).unwrap();
+        let color = COMMUNITY_COLORS[*cid % COMMUNITY_COLORS.len()];
+        svg.push_str(&format!(
+            "<rect x=\"{:.0}\" y=\"{:.0}\" width=\"{:.0}\" height=\"{:.0}\" rx=\"8\" fill=\"#161b22\" stroke=\"{}\" stroke-width=\"1.5\"/>\n",
+            x, header + pad, col_w, h, color
+        ));
+        svg.push_str(&format!(
+            "<text x=\"{:.0}\" y=\"{:.0}\" font-size=\"13\" font-weight=\"bold\" fill=\"#e6edf3\">{}</text>\n",
+            x + 12.0,
+            header + pad + 20.0,
+            xml_escape(&format!("{} · {}", community.label, community.size))
+        ));
+        let mut members: Vec<&Node> = community
+            .members
+            .iter()
+            .filter_map(|id| graph.node(id))
+            .filter(|n| participates(n.kind))
+            .collect();
+        members.sort_by(|a, b| a.id.cmp(&b.id));
+        for (i, node) in members.iter().take(20).enumerate() {
+            let name: String = node.name.chars().take(34).collect();
+            svg.push_str(&format!(
+                "<text x=\"{:.0}\" y=\"{:.0}\" font-size=\"10\" fill=\"#c9d1d9\">{}</text>\n",
+                x + 12.0,
+                header + pad + 40.0 + i as f64 * row_h,
+                xml_escape(&name)
+            ));
+        }
+        if members.len() > 20 {
+            svg.push_str(&format!(
+                "<text x=\"{:.0}\" y=\"{:.0}\" font-size=\"10\" fill=\"#8b949e\">… {} more</text>\n",
+                x + 12.0,
+                header + pad + 40.0 + 20.0 * row_h,
+                members.len() - 20
+            ));
+        }
+    }
+    svg.push_str("</svg>\n");
+
+    match output {
+        Some(path) => {
+            std::fs::write(path, &svg)
+                .with_context(|| format!("failed to write {}", path.display()))?;
+            eprintln!("Wrote layered diagram (svg) to {}", path.display());
+        }
+        None => print!("{svg}"),
     }
     Ok(())
 }
@@ -88,9 +232,12 @@ fn html_diagram(
     output: Option<&Path>,
     max_nodes: usize,
 ) -> Result<()> {
-    if !matches!(kind, "flowchart" | "class" | "pie" | "mindmap" | "layered") {
+    if !matches!(
+        kind,
+        "flowchart" | "class" | "pie" | "mindmap" | "layered" | "dataflow" | "radial"
+    ) {
         bail!(
-            "unknown diagram kind `{kind}` (expected flowchart, class, pie, mindmap, or layered)"
+            "unknown diagram kind `{kind}` (expected flowchart, class, pie, mindmap, layered, dataflow, or radial)"
         );
     }
     let detected = communities::detect(graph);
@@ -510,13 +657,17 @@ fn mindmap(graph: &Graph, selector: Option<&str>, path: &Path, max_nodes: usize)
 
 // ── layered ──────────────────────────────────────────────────────────────
 
-/// Community-level dependency DAG ordered topologically (sources first),
-/// emitted as ranked subgraphs in a `flowchart TD`.
-fn layered(graph: &Graph, max_nodes: usize) -> String {
+/// Community-level dependency DAG: topo-ordered community ids plus
+/// inter-community edge weights. Shared by the mermaid `layered`
+/// renderer and the SVG export.
+type LayerOrder = (
+    Vec<communities::Community>,
+    Vec<usize>,
+    BTreeMap<(usize, usize), usize>,
+);
+
+fn layer_order(graph: &Graph) -> LayerOrder {
     let detected = communities::detect(graph);
-    if detected.is_empty() {
-        return "flowchart TD\n    empty[\"no communities detected\"]\n".to_string();
-    }
     let mut comm_of: HashMap<&str, usize> = HashMap::new();
     for community in &detected {
         for member in &community.members {
@@ -580,6 +731,16 @@ fn layered(graph: &Graph, max_nodes: usize) -> String {
         if !order.contains(&community.id) {
             order.push(community.id);
         }
+    }
+    (detected, order, weights)
+}
+
+/// Community-level dependency DAG ordered topologically (sources first),
+/// emitted as ranked subgraphs in a `flowchart TD`.
+fn layered(graph: &Graph, max_nodes: usize) -> String {
+    let (detected, order, weights) = layer_order(graph);
+    if detected.is_empty() {
+        return "flowchart TD\n    empty[\"no communities detected\"]\n".to_string();
     }
 
     let mut out = String::from("flowchart TD\n");

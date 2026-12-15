@@ -5,6 +5,7 @@ pub mod frameworks;
 pub mod graph_validate;
 pub mod languages;
 pub mod stats;
+pub mod unresolved;
 
 pub(crate) use check::cmd_check;
 pub(crate) use cycles::cmd_cycles;

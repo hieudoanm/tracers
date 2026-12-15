@@ -356,7 +356,8 @@ pub enum Commands {
     /// `mindmap` (repository → communities → files), `layered` (communities
     /// ordered by their dependency direction).
     Diagram {
-        /// Diagram kind: flowchart, class, pie, mindmap, or layered.
+        /// Diagram kind: flowchart, class, pie, mindmap, layered, dataflow,
+        /// or radial (dataflow/radial require --format html).
         kind: String,
 
         /// Optional symbol/type selector scoping flowchart, pie, mindmap,
@@ -534,6 +535,16 @@ pub enum Commands {
         #[arg(long)]
         graph: Option<PathBuf>,
     },
+    /// Triage unresolved edges: breakdown by kind/language and top targets.
+    Unresolved {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+    },
     /// List supported languages.
     Languages,
     /// Report detected frameworks in the repository.
@@ -595,6 +606,11 @@ pub enum Commands {
         /// Write the report to PATH instead of stdout.
         #[arg(short = 'o', long)]
         output: Option<PathBuf>,
+
+        /// Output format: `markdown` (default) or `card` (self-contained
+        /// HTML share card with stats, communities, and hotspots).
+        #[arg(long, default_value = "markdown")]
+        format: String,
     },
     /// Export an Obsidian-style wiki: one Markdown page per node.
     Wiki {
@@ -655,6 +671,34 @@ pub enum Commands {
         /// outer (e.g. `--layers 'core=src/core,service=src/service,ui=src/ui'`).
         #[arg(long)]
         layers: Option<String>,
+    },
+    /// PR-review report: changed files vs a base ref, impact, and findings
+    /// scoped to the change set. Composes `affected` + `diagnose`.
+    Pr {
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Base git ref to diff against (default: HEAD).
+        #[arg(long, default_value = "HEAD")]
+        base: String,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Maximum dependency depth for impact traversal.
+        #[arg(long, default_value = "5")]
+        max_depth: usize,
+
+        /// Exit with code 2 when a finding in changed files meets this
+        /// severity (info|warning|error).
+        #[arg(long)]
+        fail_on: Option<String>,
+
+        /// Emit JSON instead of the text report.
+        #[arg(long)]
+        json: bool,
     },
     /// Serve the graph over a read-only HTTP query API.
     Serve {

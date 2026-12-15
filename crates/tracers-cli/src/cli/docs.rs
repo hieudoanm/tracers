@@ -44,10 +44,12 @@ pub(crate) fn cmd_docs(dir: &Path, symbols: Option<&Path>, output: Option<&Path>
             std::fs::write(path, json)
                 .with_context(|| format!("failed to write {}", path.display()))?;
             eprintln!(
-                "Wrote {} documents ({} links, {} mentions) to {}",
+                "Wrote {} documents ({} links, {} mentions, {} sql tables, {} sql enums) to {}",
                 result.documents,
                 result.links,
                 result.mentions,
+                result.sql_tables,
+                result.sql_enums,
                 path.display()
             );
         }

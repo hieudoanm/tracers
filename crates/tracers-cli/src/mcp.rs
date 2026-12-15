@@ -330,6 +330,190 @@ fn with_titles(mut result: Value) -> Value {
     result
 }
 
+// ── resources ────────────────────────────────────────────────────────────
+//
+// Resources expose read-only graph views as `tracers://<view>` URIs with
+// optional `?path=`/`?graph=` query params, e.g.
+// `tracers://report?path=.&graph=.tracers/graph.json`. Reads shell out to
+// the same CLI commands the tools use, so results stay identical.
+
+const RESOURCE_VIEWS: &[(&str, &str, &str)] = &[
+    ("report", "Architecture report", "report"),
+    ("stats", "Graph statistics", "stats"),
+    ("communities", "Community listing", "communities"),
+    ("hotspots", "Hotspot ranking", "hotspots"),
+    ("hubs", "Hub ranking", "hubs"),
+    ("cycles", "Dependency cycles", "cycles"),
+    ("languages", "Supported languages", "languages"),
+];
+
+fn resources_list() -> Value {
+    let resources: Vec<Value> = RESOURCE_VIEWS
+        .iter()
+        .map(|(view, title, _)| {
+            json!({
+                "uri": format!("tracers://{view}"),
+                "name": *title,
+                "description": format!("tracers {view} output for the scanned repository"),
+                "mimeType": "text/plain"
+            })
+        })
+        .collect();
+    json!({"resources": resources})
+}
+
+fn resources_read(uri: &str) -> Value {
+    let Some(rest) = uri.strip_prefix("tracers://") else {
+        return json!({
+            "contents": [{"uri": uri, "mimeType": "text/plain", "text": "unsupported uri scheme; expected tracers://<view>"}],
+            "isError": true
+        });
+    };
+    let (view, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let Some((_, _, command)) = RESOURCE_VIEWS.iter().find(|(v, _, _)| *v == view) else {
+        return json!({
+            "contents": [{"uri": uri, "mimeType": "text/plain", "text": format!("unknown resource view `{view}`")}],
+            "isError": true
+        });
+    };
+    // Parse `path=`/`graph=` query params (percent-decoded lightly).
+    let mut args: Vec<String> = vec![(*command).to_string()];
+    let mut has_path = false;
+    for pair in query.split('&').filter(|p| !p.is_empty()) {
+        let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
+        let v = v.replace("%20", " ").replace("%2F", "/");
+        match k {
+            "path" => {
+                has_path = true;
+                args.push(v);
+            }
+            "graph" => {
+                args.push("--graph".to_string());
+                args.push(v);
+            }
+            _ => {}
+        }
+    }
+    if !has_path && *command != "languages" {
+        args.push(".".to_string());
+    }
+    let result = run_cli(&args);
+    let text = result["content"]
+        .as_array()
+        .and_then(|c| c.first())
+        .and_then(|c| c["text"].as_str())
+        .unwrap_or("")
+        .to_string();
+    let is_error = result["isError"].as_bool().unwrap_or(false);
+    json!({
+        "contents": [{"uri": uri, "mimeType": "text/plain", "text": text}],
+        "isError": is_error
+    })
+}
+
+// ── prompts ──────────────────────────────────────────────────────────────
+
+fn prompts_list() -> Value {
+    json!({"prompts": [
+        {
+            "name": "review-impact",
+            "description": "Review the blast radius of uncommitted changes: impacted symbols, findings in changed files, and suggested verification steps.",
+            "arguments": [
+                {"name": "base", "description": "Git base ref (default HEAD)", "required": false}
+            ]
+        },
+        {
+            "name": "explain-symbol",
+            "description": "Explain a symbol's role: definition, callers, callees, dependencies, and community.",
+            "arguments": [
+                {"name": "symbol", "description": "Symbol ID, qualified name, or short name", "required": true},
+                {"name": "path", "description": "Repository path (default .)", "required": false}
+            ]
+        },
+        {
+            "name": "architecture-overview",
+            "description": "Orient in a repository: stats, communities, hotspots, and top findings.",
+            "arguments": [
+                {"name": "path", "description": "Repository path (default .)", "required": false}
+            ]
+        }
+    ]})
+}
+
+fn prompts_get(name: &str, arguments: &Value) -> Value {
+    let arg = |key: &str| {
+        arguments
+            .get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string()
+    };
+    let (description, text) = match name {
+        "review-impact" => {
+            let base = arg("base");
+            let base = if base.is_empty() {
+                "HEAD"
+            } else {
+                base.as_str()
+            };
+            (
+                "Review the blast radius of uncommitted changes",
+                format!(
+                    "Run `tracers pr . --base {base}` and `tracers diagnose . --fail-on warning`. \
+                     Summarize: (1) which subsystems the changes touch, (2) any findings inside \
+                     changed files, (3) the highest-impact changed file and why, (4) concrete \
+                     verification steps for the reviewer."
+                ),
+            )
+        }
+        "explain-symbol" => {
+            let symbol = arg("symbol");
+            if symbol.is_empty() {
+                return json!({
+                    "description": "Explain a symbol",
+                    "messages": [{"role": "user", "content": {"type": "text", "text": "error: `symbol` argument is required"}}],
+                    "isError": true
+                });
+            }
+            let path = arg("path");
+            let path = if path.is_empty() { "." } else { path.as_str() };
+            (
+                "Explain a symbol",
+                format!(
+                    "For symbol `{symbol}` in `{path}`, run `tracers explain {symbol} {path}` plus \
+                     `tracers callers {symbol} {path}` and `tracers callees {symbol} {path}`. \
+                     Explain its role, who depends on it, what it depends on, and whether it sits \
+                     in a hub or community boundary."
+                ),
+            )
+        }
+        "architecture-overview" => {
+            let path = arg("path");
+            let path = if path.is_empty() { "." } else { path.as_str() };
+            (
+                "Architecture overview",
+                format!(
+                    "Orient me in `{path}`: run `tracers stats {path}`, `tracers communities {path}`, \
+                     `tracers hotspots {path} --limit 10`, and `tracers diagnose {path}`. Summarize \
+                     the module structure, the most-connected symbols, and the top architectural \
+                     risks."
+                ),
+            )
+        }
+        _ => {
+            return json!({
+                "description": name,
+                "messages": [{"role": "user", "content": {"type": "text", "text": format!("Unknown prompt: {name}")}}],
+                "isError": true
+            });
+        }
+    };
+    json!({
+        "description": description,
+        "messages": [{"role": "user", "content": {"type": "text", "text": text}}]
+    })
+}
+
 fn handle_request(request: &Value) -> Option<Value> {
     let method = request.get("method").and_then(Value::as_str).unwrap_or("");
     let id = request.get("id").cloned().unwrap_or(Value::Null);
@@ -338,11 +522,25 @@ fn handle_request(request: &Value) -> Option<Value> {
     let result = match method {
         "initialize" => json!({
             "protocolVersion": PROTOCOL_VERSION,
-            "capabilities": {"tools": {}},
+            "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
             "serverInfo": {"name": SERVER_INFO, "version": env!("CARGO_PKG_VERSION")}
         }),
         "ping" => Value::Null,
         "tools/list" => with_titles(tools_list()),
+        "resources/list" => resources_list(),
+        "resources/read" => {
+            let params = request.get("params").cloned().unwrap_or(Value::Null);
+            let uri = params.get("uri").and_then(Value::as_str).unwrap_or("");
+            resources_read(uri)
+        }
+        "resources/templates/list" => json!({"resourceTemplates": []}),
+        "prompts/list" => prompts_list(),
+        "prompts/get" => {
+            let params = request.get("params").cloned().unwrap_or(Value::Null);
+            let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+            let arguments = params.get("arguments").cloned().unwrap_or(json!({}));
+            prompts_get(name, &arguments)
+        }
         "tools/call" => {
             let params = request.get("params").cloned().unwrap_or(Value::Null);
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");

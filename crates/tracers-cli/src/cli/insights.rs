@@ -300,11 +300,11 @@ pub(crate) fn cmd_explain(symbol: &str, path: &Path, graph_file: Option<&Path>) 
 
 // ── affected ─────────────────────────────────────────────────────────────
 
-struct ChangedFile {
+pub(crate) struct ChangedFile {
     /// Path relative to the scanned directory, '/'-separated.
-    path: String,
+    pub(crate) path: String,
     /// Git status letter: A, M, D, R, U (untracked).
-    status: char,
+    pub(crate) status: char,
 }
 
 fn git(args: &[&str], cwd: &Path) -> Result<String> {
@@ -327,7 +327,7 @@ fn git(args: &[&str], cwd: &Path) -> Result<String> {
 /// List files changed relative to `base` (default HEAD), including staged,
 /// unstaged, untracked and renamed files. Paths are returned relative to
 /// `scan_path`.
-fn changed_files(scan_path: &Path, base: &str) -> Result<Vec<ChangedFile>> {
+pub(crate) fn changed_files(scan_path: &Path, base: &str) -> Result<Vec<ChangedFile>> {
     let toplevel = PathBuf::from(git(&["rev-parse", "--show-toplevel"], scan_path)?.trim());
     let top_abs = toplevel.canonicalize()?;
     let scan_abs = scan_path.canonicalize()?;

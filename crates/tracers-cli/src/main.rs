@@ -340,6 +340,9 @@ fn run() -> Result<()> {
             max_results,
         ),
         Commands::Stats { path, graph } => crate::cli::validate::cmd_stats(&path, graph.as_deref()),
+        Commands::Unresolved { path, graph } => {
+            crate::cli::validate::unresolved::cmd_unresolved(&path, graph.as_deref())
+        }
         Commands::Languages => crate::cli::validate::cmd_languages(),
         Commands::Frameworks {
             path,
@@ -360,7 +363,8 @@ fn run() -> Result<()> {
             path,
             graph,
             output,
-        } => crate::cli::report::cmd_report(&path, graph.as_deref(), output.as_deref()),
+            format,
+        } => crate::cli::report::cmd_report(&path, graph.as_deref(), output.as_deref(), &format),
         Commands::Wiki {
             path,
             graph,
@@ -369,6 +373,24 @@ fn run() -> Result<()> {
         } => crate::cli::report::cmd_wiki(&path, graph.as_deref(), &output, docsify),
         Commands::Merge { inputs, output } => {
             crate::cli::merge::cmd_merge(&inputs, output.as_deref())
+        }
+        Commands::Pr {
+            path,
+            base,
+            graph,
+            max_depth,
+            fail_on,
+            json,
+        } => {
+            let fail = match &fail_on {
+                Some(name) => Some(
+                    tracers_core::graph::FindingSeverity::parse(name).ok_or_else(|| {
+                        anyhow::anyhow!("unknown severity `{name}` (info|warning|error)")
+                    })?,
+                ),
+                None => None,
+            };
+            crate::cli::pr::cmd_pr(&path, &base, graph.as_deref(), max_depth, fail, json)
         }
         Commands::Diagnose {
             path,

@@ -10,6 +10,7 @@ pub mod graph;
 pub mod ingest;
 pub mod insights;
 pub mod merge;
+pub mod pr;
 pub mod queries;
 pub mod querylog;
 pub mod report;
