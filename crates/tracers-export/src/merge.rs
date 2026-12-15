@@ -8,7 +8,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use tracers_core::edge::{ResolutionOrigin, ResolutionStatus};
+use tracers_core::edge::{EdgeKind, ResolutionOrigin, ResolutionStatus};
 use tracers_core::graph::Graph;
 use tracers_core::node::{Node, NodeKind};
 
@@ -239,6 +239,15 @@ fn cross_resolve_unresolved(graph: &mut Graph) -> usize {
             retarget.insert(unresolved_id.clone(), found[0].clone());
         }
     }
+
+    // Pass B: type-aware re-resolution. A bare-name match is ambiguous when
+    // several repos define `save`/`init`/etc. The caller's type context —
+    // its own qualified-name owner plus `uses_type`/`inherits`/
+    // `implements` anchors — disambiguates: `TypeA.save` beats a random
+    // `TypeB.save`.
+    for (unresolved_id, target) in type_aware_retargets(graph, &unresolved_names, &retarget) {
+        retarget.insert(unresolved_id, target);
+    }
     if retarget.is_empty() {
         return 0;
     }
@@ -284,6 +293,157 @@ fn cross_resolve_unresolved(graph: &mut Graph) -> usize {
     *graph = fresh;
 
     resolved
+}
+
+/// For each still-unresolved edge target, use the *source* node's type
+/// context to pick among same-named candidates. Anchors are the qualified
+/// name of the source's enclosing type (walked up through parents) plus
+/// every type reachable via `uses_type`/`inherits`/`implements` edges.
+/// A candidate matches when its qualified name sits under an anchor
+/// (`Anchor.name` / `Anchor::name`) or its owner short-name equals an
+/// anchor's short name. Only unambiguous single candidates retarget.
+fn type_aware_retargets(
+    graph: &Graph,
+    unresolved_names: &BTreeMap<String, String>,
+    already: &BTreeMap<String, String>,
+) -> BTreeMap<String, String> {
+    const ANCHOR_KINDS: &[EdgeKind] =
+        &[EdgeKind::UsesType, EdgeKind::Inherits, EdgeKind::Implements];
+    // unresolved id -> source node ids pointing at it.
+    let mut sources_of: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for edge in graph.edges() {
+        if unresolved_names.contains_key(&edge.target) && !already.contains_key(&edge.target) {
+            sources_of
+                .entry(edge.target.clone())
+                .or_default()
+                .push(edge.source.clone());
+        }
+    }
+    if sources_of.is_empty() {
+        return BTreeMap::new();
+    }
+
+    // Index internal symbols by short name for candidate lookup.
+    let mut by_name: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for node in graph.nodes() {
+        if node.id.starts_with("unresolved:")
+            || node.id.starts_with("external:")
+            || matches!(
+                node.kind,
+                NodeKind::Repository | NodeKind::ExternalSymbol | NodeKind::Framework
+            )
+        {
+            continue;
+        }
+        by_name
+            .entry(node.name.clone())
+            .or_default()
+            .push(node.id.clone());
+    }
+
+    let mut retarget = BTreeMap::new();
+    for (unresolved_id, sources) in &sources_of {
+        let name = unresolved_names
+            .get(unresolved_id)
+            .cloned()
+            .unwrap_or_default();
+        let candidates = by_name.get(&name).cloned().unwrap_or_default();
+        if candidates.is_empty() {
+            continue;
+        }
+        // Gather anchor (slug, qualified, short) type names from every
+        // caller. The slug — the `repo/` prefix `namespace_node` puts on
+        // `file` — keeps same-named types in different repos distinct.
+        let mut anchors: BTreeSet<(String, String, String)> = BTreeSet::new();
+        for source_id in sources {
+            let Some(source_node) = graph.node(source_id) else {
+                continue;
+            };
+            let slug = source_node
+                .file
+                .as_deref()
+                .and_then(|f| f.split_once('/').map(|(s, _)| s.to_string()))
+                .unwrap_or_default();
+            let mut current = Some(source_node);
+            // Walk up to 3 parents: local fn -> method -> type.
+            for _ in 0..3 {
+                let Some(node) = current else { break };
+                if let Some((oqn, oshort)) = type_owner(node) {
+                    anchors.insert((slug.clone(), oqn, oshort));
+                }
+                current = node.parent.as_deref().and_then(|p| graph.node(p));
+            }
+            // Direct type edges from the source node itself.
+            for edge in graph.edges() {
+                if edge.source != *source_id || !ANCHOR_KINDS.contains(&edge.kind) {
+                    continue;
+                }
+                if let Some(target) = graph.node(&edge.target) {
+                    if let Some(qn) = target
+                        .qualified_name
+                        .as_deref()
+                        .or(Some(target.name.as_str()))
+                    {
+                        let short = qn.rsplit(['.', ':']).next().unwrap_or(qn).to_string();
+                        anchors.insert((slug.clone(), qn.to_string(), short));
+                    }
+                }
+            }
+        }
+        if anchors.is_empty() {
+            continue;
+        }
+        // Keep candidates whose qualified name lives under an anchor in the
+        // same repo slug.
+        let mut found: BTreeSet<String> = BTreeSet::new();
+        for cand_id in &candidates {
+            let Some(cand) = graph.node(cand_id) else {
+                continue;
+            };
+            let Some(cqn) = cand.qualified_name.as_deref() else {
+                continue;
+            };
+            let cand_slug = cand
+                .file
+                .as_deref()
+                .and_then(|f| f.split_once('/').map(|(s, _)| s.to_string()))
+                .unwrap_or_default();
+            let owner = type_owner(cand);
+            let matches_anchor = anchors.iter().any(|(slug, aqn, ashort)| {
+                *slug == cand_slug
+                    && (cqn.starts_with(&format!("{aqn}."))
+                        || cqn.starts_with(&format!("{aqn}::"))
+                        || owner
+                            .as_ref()
+                            .is_some_and(|(oqn, oshort)| oshort == ashort || oqn == aqn))
+            });
+            if matches_anchor {
+                found.insert(cand_id.clone());
+            }
+        }
+        if found.len() == 1 {
+            retarget.insert(unresolved_id.clone(), found.into_iter().next().unwrap());
+        }
+    }
+    retarget
+}
+
+/// `(qualified owner, short owner name)` for a symbol's enclosing type —
+/// the qualified name minus its last segment, e.g. `pkg.Mod.Cls` for
+/// `pkg.Mod.Cls.method`. Returns `None` for unqualified or top-level names.
+fn type_owner(node: &Node) -> Option<(String, String)> {
+    let qn = node.qualified_name.as_deref()?;
+    let idx = qn.rfind(['.', ':'])?;
+    let owner_qn = &qn[..idx];
+    if owner_qn.is_empty() {
+        return None;
+    }
+    let short = owner_qn
+        .rsplit(['.', ':'])
+        .next()
+        .unwrap_or(owner_qn)
+        .to_string();
+    Some((owner_qn.to_string(), short))
 }
 
 fn slugify(name: &str, index: usize) -> String {

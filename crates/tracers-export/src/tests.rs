@@ -447,3 +447,84 @@ fn merge_resolves_unambiguous_unresolved_edges() {
             .any(|n| n.id == "unresolved:python:helper")
     );
 }
+
+#[test]
+fn merge_type_aware_resolution_disambiguates_same_name_across_repos() {
+    // Both repos define `Util.save`. repo-a's `Util.helper` calls `save()`
+    // — name matching alone is ambiguous, but the caller's enclosing type
+    // plus repo slug pick repo-a's `Util.save`.
+    let mut graph_a = tracers_core::graph::Graph::new();
+    graph_a.add_node(repository_node("repo-a")).unwrap();
+    let caller =
+        tracers_core::Node::new("function:src/x.py::Util.helper", NodeKind::Method, "helper")
+            .with_file("src/x.py")
+            .with_qualified_name("Util.helper");
+    graph_a.add_node(caller).unwrap();
+    let save_a = tracers_core::Node::new("function:src/u.py::Util.save", NodeKind::Method, "save")
+        .with_file("src/u.py")
+        .with_qualified_name("Util.save");
+    graph_a.add_node(save_a).unwrap();
+    graph_a
+        .add_node(tracers_core::Node::new(
+            "unresolved:python:save",
+            NodeKind::Unknown,
+            "save",
+        ))
+        .unwrap();
+    graph_a
+        .add_edge(tracers_core::Edge::new(
+            "function:src/x.py::Util.helper",
+            "unresolved:python:save",
+            EdgeKind::Calls,
+            ResolutionStatus::Unresolved,
+            ResolutionOrigin::Syntax,
+        ))
+        .unwrap();
+    graph_a.finalize();
+
+    let mut graph_b = tracers_core::graph::Graph::new();
+    graph_b.add_node(repository_node("repo-b")).unwrap();
+    let save_b = tracers_core::Node::new("function:src/v.py::Util.save", NodeKind::Method, "save")
+        .with_file("src/v.py")
+        .with_qualified_name("Util.save");
+    graph_b.add_node(save_b).unwrap();
+    graph_b.finalize();
+
+    let docs = vec![
+        export_graph(
+            &graph_a,
+            "repo-a",
+            "/a",
+            &[],
+            None,
+            &[],
+            &[],
+            false,
+            "off",
+            &[],
+        ),
+        export_graph(
+            &graph_b,
+            "repo-b",
+            "/b",
+            &[],
+            None,
+            &[],
+            &[],
+            false,
+            "off",
+            &[],
+        ),
+    ];
+    let result = crate::merge_documents(&docs, None, &[], false).unwrap();
+    assert_eq!(result.cross_resolved, 1);
+    let edge = result
+        .document
+        .edges
+        .iter()
+        .find(|e| e.kind == EdgeKind::Calls)
+        .expect("call edge survives merge");
+    // Resolved to repo-a's Util.save, not repo-b's same-named method.
+    assert_eq!(edge.target, "function:repo-a/src/u.py::Util.save");
+    assert_eq!(edge.status, ResolutionStatus::ResolvedInternal);
+}
