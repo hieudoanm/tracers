@@ -202,7 +202,9 @@
         'dataflow',
         'radial',
         'lifecycle',
-        'workflow'
+        'workflow',
+        'sequence',
+        'architecture'
       ];
       const KIND_LABEL = {
         flowchart: 'Flowchart',
@@ -213,7 +215,9 @@
         dataflow: 'Dataflow',
         radial: 'Radial',
         lifecycle: 'Lifecycle',
-        workflow: 'Workflow'
+        workflow: 'Workflow',
+        sequence: 'Sequence',
+        architecture: 'Architecture'
       };
       const EGO_KINDS = new Set([
         'calls',
@@ -1878,6 +1882,267 @@
         );
       }
 
+      // ---------- sequence ----------
+      // Lifeline view: greedy longest call chain from the selected (or
+      // highest-degree) symbol, drawn as participants with messages.
+      function renderSequence() {
+        const { nodes, edges, sel } = selectNodes();
+        const present = new Map(nodes.map((n) => [n.id, n]));
+        if (!present.size) {
+          status('no nodes');
+          return;
+        }
+        const outAdj = new Map();
+        for (const e of edges) {
+          if (e.kind !== 'calls') continue;
+          if (!outAdj.has(e.source)) outAdj.set(e.source, []);
+          outAdj.get(e.source).push(e.target);
+        }
+        const start =
+          sel && present.has(sel.id)
+            ? sel.id
+            : [...present.keys()].sort(
+                (a, b) => degree(b) - degree(a) || a.localeCompare(b)
+              )[0];
+        const chain = [start];
+        const seen = new Set([start]);
+        let cur = start;
+        while (chain.length < 14) {
+          const cands = (outAdj.get(cur) || []).filter(
+            (t) => present.has(t) && !seen.has(t)
+          );
+          if (!cands.length) break;
+          cands.sort((a, b) => degree(b) - degree(a) || a.localeCompare(b));
+          const nxt = cands[0];
+          seen.add(nxt);
+          chain.push(nxt);
+          cur = nxt;
+        }
+        if (chain.length < 2) {
+          status('no call chain from ' + (present.get(start)?.name || start));
+          return;
+        }
+        const g = rootG;
+        const n = chain.length;
+        const W = Math.max(760, n * 120 + 160);
+        const TOP = 64,
+          STEP = 78,
+          H = TOP + n * STEP + 70;
+        const xs = chain.map(
+          (_, i) => 90 + (i * (W - 180)) / Math.max(1, n - 1)
+        );
+        // lifelines
+        chain.forEach((id, i) => {
+          g.append('line')
+            .attr('x1', xs[i])
+            .attr('x2', xs[i])
+            .attr('y1', TOP + 26)
+            .attr('y2', H - 30)
+            .attr('stroke', '#30363d')
+            .attr('stroke-dasharray', '4 4');
+        });
+        // actor boxes
+        chain.forEach((id, i) => {
+          const node = present.get(id);
+          const gg = g
+            .append('g')
+            .attr('class', 'node')
+            .attr('transform', `translate(${xs[i]},${TOP})`);
+          gg.append('rect')
+            .attr('x', -58)
+            .attr('y', -13)
+            .attr('width', 116)
+            .attr('height', 26)
+            .attr('rx', 6)
+            .attr('fill', '#161b22')
+            .attr('stroke', colorFor)
+            .attr('stroke-width', 1.4);
+          gg.append('text')
+            .attr('text-anchor', 'middle')
+            .attr('dy', '0.32em')
+            .attr('font-size', 10.5)
+            .attr('fill', '#c9d1d9')
+            .attr('pointer-events', 'none')
+            .text(
+              node.name.length > 18 ? node.name.slice(0, 17) + '…' : node.name
+            );
+        });
+        // edge lookup between consecutive participants
+        const edgeKind = new Map();
+        for (const e of edges) {
+          const k = e.source + '→' + e.target;
+          if (!edgeKind.has(k) || e.kind === 'calls') edgeKind.set(k, e.kind);
+        }
+        g.append('defs')
+          .append('marker')
+          .attr('id', 'sq-arr')
+          .attr('viewBox', '0 -5 10 10')
+          .attr('refX', 9)
+          .attr('refY', 0)
+          .attr('markerWidth', 6)
+          .attr('markerHeight', 6)
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M0,-5L10,0L0,5')
+          .attr('fill', '#8b949e');
+        for (let i = 0; i + 1 < chain.length; i++) {
+          const a = chain[i],
+            b = chain[i + 1];
+          const y = TOP + 60 + i * STEP;
+          const kind = edgeKind.get(a + '→' + b) || 'calls';
+          const left = xs[i] < xs[i + 1];
+          const x1 = xs[i] + (left ? 8 : -8),
+            x2 = xs[i + 1] + (left ? -8 : 8);
+          g.append('line')
+            .attr('class', 'edge')
+            .attr('x1', x1)
+            .attr('x2', x2)
+            .attr('y1', y)
+            .attr('y2', y)
+            .attr('stroke', EDGE_COLORS[kind] || '#8b949e')
+            .attr('stroke-width', 1.5)
+            .attr('marker-end', 'url(#sq-arr)');
+          g.append('text')
+            .attr('x', (x1 + x2) / 2)
+            .attr('y', y - 6)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 9.5)
+            .attr('fill', EDGE_COLORS[kind] || '#8b949e')
+            .text(kind === 'calls' ? '' : kind);
+        }
+        wireHover(g);
+        setViewBox(0, 0, W, H);
+        legend([['calls', EDGE_COLORS.calls || '#8b949e']]);
+        status(
+          `${chain.length}-step call chain from ${present.get(start).name}`
+        );
+      }
+
+      // ---------- architecture ----------
+      // Directory-band view: top-level path segments as horizontal
+      // swimlanes, member symbols gridded inside each band.
+      function renderArchitecture() {
+        const { nodes, edges } = selectNodes();
+        if (!nodes.length) {
+          status('no nodes');
+          return;
+        }
+        const bandOf = (n) => {
+          const f = (n.file || '').split('/')[0];
+          return f || 'root';
+        };
+        const bands = new Map();
+        nodes.forEach((n) => {
+          const b = bandOf(n);
+          if (!bands.has(b)) bands.set(b, []);
+          bands.get(b).push(n);
+        });
+        const list = [...bands.entries()]
+          .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+          .slice(0, 12);
+        const COLS = 8,
+          CW = 165,
+          CH = 30,
+          GAPY = 10,
+          PAD = 24,
+          HEADER = 36;
+        const g = rootG;
+        const pos = new Map();
+        const BAND_W = COLS * CW + PAD * 2;
+        let y = PAD;
+        const bandRects = [];
+        for (const [name, members] of list) {
+          members.sort(
+            (a, b) => degree(b.id) - degree(a.id) || a.id.localeCompare(b.id)
+          );
+          const shown = members.slice(0, 48);
+          const rows = Math.ceil(shown.length / COLS) || 1;
+          const h = HEADER + rows * (CH + GAPY) + PAD;
+          bandRects.push({ name, count: members.length, y, h });
+          shown.forEach((n, i) => {
+            const col = i % COLS,
+              row = Math.floor(i / COLS);
+            pos.set(n.id, {
+              x: PAD + col * CW + CW / 2,
+              y: y + HEADER + row * (CH + GAPY) + CH / 2
+            });
+          });
+          y += h + PAD;
+        }
+        const totalH = y;
+        // edges first (under boxes)
+        const links = edges
+          .filter((e) => pos.has(e.source) && pos.has(e.target))
+          .slice(0, 400);
+        g.append('g')
+          .selectAll('line')
+          .data(links)
+          .join('line')
+          .attr('class', 'edge')
+          .attr('x1', (d) => pos.get(d.source).x)
+          .attr('y1', (d) => pos.get(d.source).y)
+          .attr('x2', (d) => pos.get(d.target).x)
+          .attr('y2', (d) => pos.get(d.target).y)
+          .attr('stroke', (d) => EDGE_COLORS[d.kind] || '#8b949e')
+          .attr('stroke-opacity', 0.3)
+          .attr('stroke-width', 0.8);
+        // band backgrounds + labels
+        bandRects.forEach((b, i) => {
+          g.append('rect')
+            .attr('x', PAD / 2)
+            .attr('y', b.y)
+            .attr('width', BAND_W)
+            .attr('height', b.h)
+            .attr('rx', 10)
+            .attr('fill', i % 2 ? '#0d1117' : '#161b22')
+            .attr('stroke', '#30363d');
+          g.append('text')
+            .attr('x', PAD)
+            .attr('y', b.y + 22)
+            .attr('font-size', 12)
+            .attr('font-weight', 600)
+            .attr('fill', '#e6edf3')
+            .text(`${b.name} · ${b.count}`);
+        });
+        // member boxes
+        const nodeSel = g
+          .append('g')
+          .selectAll('g')
+          .data(nodes.filter((n) => pos.has(n.id)))
+          .join('g')
+          .attr('class', 'node')
+          .attr(
+            'transform',
+            (d) => `translate(${pos.get(d.id).x},${pos.get(d.id).y})`
+          );
+        nodeSel
+          .append('rect')
+          .attr('x', -CW / 2 + 8)
+          .attr('y', -CH / 2)
+          .attr('width', CW - 16)
+          .attr('height', CH)
+          .attr('rx', 6)
+          .attr('fill', '#0d1117')
+          .attr('stroke', colorFor)
+          .attr('stroke-width', 1.2);
+        nodeSel
+          .append('text')
+          .attr('text-anchor', 'middle')
+          .attr('dy', '0.32em')
+          .attr('font-size', 10)
+          .attr('fill', '#c9d1d9')
+          .attr('pointer-events', 'none')
+          .text((d) =>
+            d.name.length > 20 ? d.name.slice(0, 19) + '…' : d.name
+          );
+        wireHover(g);
+        setViewBox(0, 0, BAND_W + PAD, totalH + PAD);
+        legend(list.slice(0, 8).map(([name]) => [name, '#30363d']));
+        status(
+          `${nodes.length} symbols in ${list.length} bands · ${links.length} edges`
+        );
+      }
+
       const RENDER = {
         flowchart: renderFlowchart,
         class: renderClass,
@@ -1887,7 +2152,9 @@
         dataflow: renderDataflow,
         radial: renderRadial,
         lifecycle: renderLifecycle,
-        workflow: renderWorkflow
+        workflow: renderWorkflow,
+        sequence: renderSequence,
+        architecture: renderArchitecture
       };
       let currentKind =
         DATA.kind && RENDER[DATA.kind] ? DATA.kind : 'flowchart';

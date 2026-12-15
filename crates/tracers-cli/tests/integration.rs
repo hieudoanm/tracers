@@ -717,3 +717,126 @@ fn docs_ingests_markdown_with_symbol_mentions() {
             .any(|e| e["source"] == "document:index.md" && e["target"] == "document:other.md")
     );
 }
+
+// ── diagram layout validation ────────────────────────────────────────────
+
+fn diagram(kind: &str, fixture: &str, extra: &[&str]) -> String {
+    let path = examples_dir().join(fixture);
+    let graph = path.join(".tracers").join("graph.json");
+    let graph_s = graph.to_string_lossy().to_string();
+    let mut argv: Vec<&str> = vec!["diagram", kind, "--graph", &graph_s];
+    argv.extend_from_slice(extra);
+    run_tracers(&argv)
+}
+
+#[test]
+fn diagram_kinds_are_deterministic() {
+    // Byte-stable output for identical input across every mermaid kind.
+    for kind in [
+        "flowchart",
+        "pie",
+        "mindmap",
+        "layered",
+        "lifecycle",
+        "workflow",
+        "sequence",
+        "architecture",
+    ] {
+        let a = diagram(kind, "rust", &[]);
+        let b = diagram(kind, "rust", &[]);
+        assert_eq!(a, b, "diagram {kind} output is not deterministic");
+        assert!(!a.trim().is_empty(), "diagram {kind} produced no output");
+    }
+}
+
+#[test]
+fn diagram_lifecycle_states_match_transitions() {
+    let out = diagram("lifecycle", "rust", &[]);
+    assert!(out.starts_with("stateDiagram-v2"));
+    // Every transition endpoint must be a declared state.
+    let states: std::collections::BTreeSet<String> = out
+        .lines()
+        .filter_map(|l| {
+            l.trim()
+                .strip_prefix("state \"")
+                .and_then(|rest| rest.rsplit_once("\" as "))
+                .map(|(_, id)| id.trim().to_string())
+        })
+        .collect();
+    assert!(!states.is_empty());
+    for line in out.lines() {
+        let t = line.trim();
+        if let Some((a, b)) = t.split_once(" --> ") {
+            let a = a.trim();
+            let b = b.split(':').next().unwrap().trim();
+            assert!(states.contains(a), "undeclared state {a} in `{t}`");
+            assert!(states.contains(b), "undeclared state {b} in `{t}`");
+        }
+    }
+}
+
+#[test]
+fn diagram_sequence_chains_resolved_calls() {
+    let out = diagram("sequence", "rust", &[]);
+    assert!(out.starts_with("sequenceDiagram"));
+    let arrows = out.matches("->>").count();
+    assert!(arrows >= 1, "expected a call chain, got {arrows}");
+    // Consecutive participants must be joined by arrows in order.
+    let participants: Vec<&str> = out
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("participant "))
+        .map(|p| p.split(" as ").next().unwrap())
+        .collect();
+    assert_eq!(participants.len(), arrows + 1);
+}
+
+#[test]
+fn diagram_architecture_bands_cover_nodes() {
+    let out = diagram("architecture", "rust", &[]);
+    assert!(out.starts_with("flowchart LR"));
+    let bands = out.matches("subgraph B").count();
+    assert!(bands >= 1);
+    // Every band should contain member node definitions (aN["name"]).
+    let member_defs = out
+        .lines()
+        .filter(|l| {
+            let t = l.trim_start();
+            t.starts_with('a') && t.contains("[\"")
+        })
+        .count();
+    assert!(member_defs > 0, "bands should contain member nodes");
+}
+
+#[test]
+fn diagram_workflow_stages_are_numbered() {
+    let out = diagram("workflow", "rust", &[]);
+    assert!(out.starts_with("flowchart LR"));
+    assert!(out.contains("subgraph S1["), "first stage must be S1");
+}
+
+#[test]
+fn diagram_svg_layered_is_valid_xml_fragment() {
+    let path = examples_dir().join("rust");
+    let graph = path.join(".tracers").join("graph.json");
+    let out = run_tracers(&[
+        "diagram",
+        "layered",
+        "--graph",
+        &graph.to_string_lossy(),
+        "--format",
+        "svg",
+    ]);
+    assert!(out.contains("<svg"), "svg output missing <svg> root");
+    assert!(out.contains("viewBox"));
+    assert!(out.contains("</svg>"));
+    // Deterministic.
+    let out2 = run_tracers(&[
+        "diagram",
+        "layered",
+        "--graph",
+        &graph.to_string_lossy(),
+        "--format",
+        "svg",
+    ]);
+    assert_eq!(out, out2);
+}

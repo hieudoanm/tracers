@@ -10,7 +10,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use tracers_core::graph::communities;
-use tracers_core::{EdgeKind, Graph, Node, NodeKind};
+use tracers_core::{EdgeKind, Graph, Node, NodeKind, Query, QueryOptions};
 
 use crate::cli::queries::resolve_target;
 use crate::cli::scan::{graph_html, load_or_build_graph};
@@ -70,8 +70,10 @@ pub(crate) fn cmd_diagram(
         }
         "lifecycle" => lifecycle(&graph, selector, path, max_nodes)?,
         "workflow" => workflow(&graph, max_nodes),
+        "sequence" => diagram_sequence(&graph, selector, path)?,
+        "architecture" => architecture(&graph, selector, path, max_nodes)?,
         other => bail!(
-            "unknown diagram kind `{other}` (expected flowchart, class, pie, mindmap, layered, dataflow, radial, lifecycle, or workflow)"
+            "unknown diagram kind `{other}` (expected flowchart, class, pie, mindmap, layered, dataflow, radial, lifecycle, workflow, sequence, or architecture)"
         ),
     };
     match output {
@@ -135,6 +137,7 @@ fn svg_diagram(graph: &Graph, kind: &str, output: Option<&Path>) -> Result<()> {
     }
     let total_w = cols.len() as f64 * (col_w + gap) + pad * 2.0;
     let total_h = header + max_h + pad * 2.0;
+    let degree = degree_map(graph);
 
     let mut svg = String::new();
     svg.push_str(&format!(
@@ -191,7 +194,7 @@ fn svg_diagram(graph: &Graph, kind: &str, output: Option<&Path>) -> Result<()> {
             .filter_map(|id| graph.node(id))
             .filter(|n| participates(n.kind))
             .collect();
-        members.sort_by(|a, b| a.id.cmp(&b.id));
+        sort_by_importance(&mut members, &degree);
         for (i, node) in members.iter().take(20).enumerate() {
             let name: String = node.name.chars().take(34).collect();
             svg.push_str(&format!(
@@ -245,9 +248,11 @@ fn html_diagram(
             | "radial"
             | "lifecycle"
             | "workflow"
+            | "sequence"
+            | "architecture"
     ) {
         bail!(
-            "unknown diagram kind `{kind}` (expected flowchart, class, pie, mindmap, layered, dataflow, radial, lifecycle, or workflow)"
+            "unknown diagram kind `{kind}` (expected flowchart, class, pie, mindmap, layered, dataflow, radial, lifecycle, workflow, sequence, or architecture)"
         );
     }
     let detected = communities::detect(graph);
@@ -395,6 +400,28 @@ fn select_nodes(
     nodes.truncate(max_nodes);
     let _ = path;
     Ok(nodes)
+}
+
+/// Node ID → total edge degree, for importance-ordered layouts.
+fn degree_map(graph: &Graph) -> HashMap<String, usize> {
+    let mut degree: HashMap<String, usize> = HashMap::new();
+    for edge in graph.edges() {
+        *degree.entry(edge.source.clone()).or_default() += 1;
+        *degree.entry(edge.target.clone()).or_default() += 1;
+    }
+    degree
+}
+
+/// Sort members by importance (degree desc) then ID for stable output.
+fn sort_by_importance(members: &mut [&Node], degree: &HashMap<String, usize>) {
+    members.sort_by(|a, b| {
+        degree
+            .get(&b.id)
+            .copied()
+            .unwrap_or(0)
+            .cmp(&degree.get(&a.id).copied().unwrap_or(0))
+            .then_with(|| a.id.cmp(&b.id))
+    });
 }
 
 /// Collapse parallel edges between the same pair into one labeled edge.
@@ -752,6 +779,7 @@ fn layered(graph: &Graph, max_nodes: usize) -> String {
     if detected.is_empty() {
         return "flowchart TD\n    empty[\"no communities detected\"]\n".to_string();
     }
+    let degree = degree_map(graph);
 
     let mut out = String::from("flowchart TD\n");
     let mut emitted = 0usize;
@@ -768,7 +796,7 @@ fn layered(graph: &Graph, max_nodes: usize) -> String {
         if members.is_empty() {
             continue;
         }
-        members.sort_by(|a, b| a.id.cmp(&b.id));
+        sort_by_importance(&mut members, &degree);
         out.push_str(&format!(
             "    subgraph L{}[\"{}\"]\n",
             comm_id,
@@ -865,6 +893,7 @@ fn workflow(graph: &Graph, max_nodes: usize) -> String {
     if detected.is_empty() {
         return "flowchart LR\n    empty[\"no communities detected\"]\n".to_string();
     }
+    let degree = degree_map(graph);
     let mut out = String::from("flowchart LR\n");
     let mut emitted = 0usize;
     let mut stage_of: HashMap<usize, usize> = HashMap::new();
@@ -882,7 +911,7 @@ fn workflow(graph: &Graph, max_nodes: usize) -> String {
         if members.is_empty() {
             continue;
         }
-        members.sort_by(|a, b| a.id.cmp(&b.id));
+        sort_by_importance(&mut members, &degree);
         stage_of.insert(comm_id, stage_count);
         stage_count += 1;
         out.push_str(&format!(
@@ -923,4 +952,193 @@ fn workflow(graph: &Graph, max_nodes: usize) -> String {
         }
     }
     out
+}
+
+// ── sequence ─────────────────────────────────────────────────────────────
+
+/// `sequenceDiagram` of the longest call path reachable from a source —
+/// the SYMBOL selector, or the highest-degree symbol when unscoped.
+fn diagram_sequence(graph: &Graph, selector: Option<&str>, path: &Path) -> Result<String> {
+    let _ = path;
+    let source = match selector {
+        Some(selector) => resolve_target(graph, selector)?,
+        None => {
+            // Prefer the node with the most outgoing call edges, then
+            // total degree — a source with no calls can't start a chain.
+            let mut out_calls: HashMap<&str, usize> = HashMap::new();
+            let mut degree: HashMap<&str, usize> = HashMap::new();
+            for edge in graph.edges() {
+                *degree.entry(edge.source.as_str()).or_default() += 1;
+                *degree.entry(edge.target.as_str()).or_default() += 1;
+                if edge.kind == EdgeKind::Calls {
+                    *out_calls.entry(edge.source.as_str()).or_default() += 1;
+                }
+            }
+            graph
+                .nodes()
+                .iter()
+                .filter(|node| participates(node.kind))
+                .filter(|node| out_calls.get(node.id.as_str()).copied().unwrap_or(0) > 0)
+                .max_by(|a, b| {
+                    out_calls
+                        .get(a.id.as_str())
+                        .copied()
+                        .unwrap_or(0)
+                        .cmp(&out_calls.get(b.id.as_str()).copied().unwrap_or(0))
+                        .then_with(|| {
+                            degree
+                                .get(b.id.as_str())
+                                .copied()
+                                .unwrap_or(0)
+                                .cmp(&degree.get(a.id.as_str()).copied().unwrap_or(0))
+                        })
+                        .then_with(|| b.id.cmp(&a.id))
+                })
+                .cloned()
+                .ok_or_else(|| anyhow::anyhow!("no renderable nodes"))?
+        }
+    };
+    // Bounded BFS over call edges to find the farthest reachable node.
+    const MAX_STEPS: usize = 14;
+    let limit = MAX_STEPS;
+    let mut dist: HashMap<String, usize> = HashMap::from([(source.id.clone(), 0)]);
+    let mut queue = std::collections::VecDeque::from([source.id.clone()]);
+    let mut farthest = source.id.clone();
+    let mut farthest_depth = 0usize;
+    while let Some(current) = queue.pop_front() {
+        let depth = dist[&current];
+        if depth >= limit {
+            continue;
+        }
+        let mut targets: Vec<&str> = graph
+            .out_edges(&current)
+            .iter()
+            .filter(|edge| edge.kind == EdgeKind::Calls)
+            .map(|edge| edge.target.as_str())
+            .collect();
+        targets.sort_unstable();
+        targets.dedup();
+        for target in targets {
+            if dist.contains_key(target) {
+                continue;
+            }
+            dist.insert(target.to_string(), depth + 1);
+            if depth + 1 > farthest_depth
+                || (depth + 1 == farthest_depth && target < farthest.as_str())
+            {
+                farthest_depth = depth + 1;
+                farthest = target.to_string();
+            }
+            queue.push_back(target.to_string());
+        }
+    }
+    if farthest == source.id {
+        bail!("no call path found from `{}`", source.name);
+    }
+    let query = Query::new(graph);
+    let options = QueryOptions {
+        max_depth: farthest_depth.max(1),
+        max_results: usize::MAX,
+        ..QueryOptions::default()
+    };
+    let result = query.path(&source.id, &farthest, &options);
+    if !result.found {
+        bail!(
+            "no call path found from `{}` to `{}`",
+            source.name,
+            farthest
+        );
+    }
+    let mut aliases: Vec<String> = Vec::new();
+    let mut alias_of: HashMap<String, String> = HashMap::new();
+    for node in &result.nodes {
+        let alias = format!("N{}", aliases.len() + 1);
+        aliases.push(format!(
+            "participant {alias} as {}",
+            label(node).replace('"', "'")
+        ));
+        alias_of.insert(node.id.clone(), alias);
+    }
+    let mut out = String::from("sequenceDiagram\n");
+    for alias in aliases {
+        out.push_str(&format!("    {alias}\n"));
+    }
+    for (i, edge) in result.edges.iter().enumerate() {
+        let src = result.nodes[i].id.as_str();
+        let dst = result.nodes[i + 1].id.as_str();
+        let (a, b) = (
+            alias_of.get(src).cloned().unwrap_or_default(),
+            alias_of.get(dst).cloned().unwrap_or_default(),
+        );
+        out.push_str(&format!(
+            "    {a}->>{b}: {}\n",
+            edge.kind.as_str().replace('_', " ")
+        ));
+    }
+    Ok(out)
+}
+
+// ── architecture ────────────────────────────────────────────────────────
+
+/// `flowchart LR` architecture bands: top-level directory groups as
+/// swimlanes with member symbols inside.
+fn architecture(
+    graph: &Graph,
+    selector: Option<&str>,
+    path: &Path,
+    max_nodes: usize,
+) -> Result<String> {
+    let nodes = select_nodes(graph, selector, path, max_nodes)?;
+    let ids: BTreeSet<String> = nodes.iter().map(|n| n.id.clone()).collect();
+
+    let band_of = |node: &Node| -> String {
+        node.file
+            .as_deref()
+            .and_then(|f| f.split('/').next())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("root")
+            .to_string()
+    };
+    let mut bands: BTreeMap<String, Vec<&Node>> = BTreeMap::new();
+    for node in &nodes {
+        bands.entry(band_of(node)).or_default().push(node);
+    }
+    let mut band_list: Vec<(String, Vec<&Node>)> = bands.into_iter().collect();
+    band_list.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then_with(|| a.0.cmp(&b.0)));
+
+    let mut id_of: HashMap<String, String> = HashMap::new();
+    for (i, node) in nodes.iter().enumerate() {
+        id_of.insert(node.id.clone(), format!("a{i}"));
+    }
+
+    let mut out = String::from("flowchart LR\n");
+    let mut emitted = 0usize;
+    for (band_idx, (band_name, members)) in band_list.iter().take(12).enumerate() {
+        out.push_str(&format!(
+            "    subgraph B{band_idx}[\"{} · {}\"]\n",
+            band_name.replace('"', "'"),
+            members.len()
+        ));
+        for node in members.iter().take(40) {
+            out.push_str(&format!(
+                "        {}[\"{}\"]\n",
+                id_of[&node.id],
+                label(node)
+            ));
+            emitted += 1;
+        }
+        out.push_str("    end\n");
+        if emitted >= max_nodes {
+            break;
+        }
+    }
+    for ((source, target), kinds) in edge_labels(graph, &ids).into_iter().take(200) {
+        let (Some(a), Some(b)) = (id_of.get(&source), id_of.get(&target)) else {
+            continue;
+        };
+        let mut kinds: Vec<&str> = kinds.into_iter().collect();
+        kinds.sort_unstable();
+        out.push_str(&format!("    {a} -->|\"{}\"| {b}\n", kinds.join(", ")));
+    }
+    Ok(out)
 }
