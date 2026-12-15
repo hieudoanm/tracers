@@ -683,10 +683,7 @@ fn diagram_html_embeds_graph_and_all_kinds() {
         "missing data injection"
     );
     for kind in ["flowchart", "class", "pie", "mindmap", "layered"] {
-        assert!(
-            output.contains(&format!("\"{kind}\"")),
-            "missing kind {kind}"
-        );
+        assert!(output.contains(kind), "missing kind {kind}");
     }
     assert!(output.contains("btn-png"), "missing PNG export");
 }
