@@ -48,7 +48,7 @@ Tracers is a high-performance, multi-language code intelligence and graph analys
 - **Graph diff**: `tracers diff` compares two exported graphs — added/removed nodes and edges, degree changes, cycle delta
 - **SCIP ingest**: `tracers ingest` converts rust-analyzer/scip-typescript-style indexes into graph documents for cross-repo merging
 - **LSP-style queries**: `tracers definition` / `tracers references` answer go-to-definition and find-usages; `tracers sequence` renders call paths as Mermaid diagrams
-- **Typed Mermaid diagrams**: `tracers diagram` renders flowchart/class/pie/mindmap/layered views over the graph
+- **Typed Mermaid diagrams**: `tracers diagram` renders flowchart/class/pie/mindmap/layered/dataflow/radial/lifecycle/workflow views over the graph
 - **Document ingest**: `tracers docs` turns Markdown/text files into `document` nodes with link and symbol-mention edges for `tracers merge`
 - **SARIF findings**: `tracers diagnose --format sarif` emits SARIF 2.1.0 for GitHub code scanning and IDE ingestion
 - **More export formats**: GraphML, collapsible tree HTML, community callflow HTML, and terse `file:line` query output
@@ -199,7 +199,7 @@ tracers definition myFunction
 tracers references myFunction
 tracers sequence main helper --max-depth 10
 
-# Typed Mermaid diagrams (flowchart, class, pie, mindmap, layered)
+# Typed Mermaid diagrams (flowchart, class, pie, mindmap, layered, lifecycle, workflow)
 tracers diagram flowchart Graph.stats -o flow.mmd
 tracers diagram class Graph
 tracers diagram layered -o layers.mmd

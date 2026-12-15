@@ -200,7 +200,9 @@
         'mindmap',
         'layered',
         'dataflow',
-        'radial'
+        'radial',
+        'lifecycle',
+        'workflow'
       ];
       const KIND_LABEL = {
         flowchart: 'Flowchart',
@@ -209,7 +211,9 @@
         mindmap: 'Mindmap',
         layered: 'Layered',
         dataflow: 'Dataflow',
-        radial: 'Radial'
+        radial: 'Radial',
+        lifecycle: 'Lifecycle',
+        workflow: 'Workflow'
       };
       const EGO_KINDS = new Set([
         'calls',
@@ -1475,6 +1479,405 @@
         );
       }
 
+      // ---------- lifecycle ----------
+      // State-machine view: symbols as states, semantic edges as
+      // transitions, arranged in topological generations left→right.
+      function renderLifecycle() {
+        const { nodes, edges } = selectNodes();
+        if (!nodes.length) {
+          status('no nodes');
+          return;
+        }
+        const idSet = new Set(nodes.map((n) => n.id));
+        const trans = edges.filter(
+          (e) => idSet.has(e.source) && idSet.has(e.target)
+        );
+        // Longest-path generation per node over transition edges
+        // (bounded relaxation — safe on cyclic graphs).
+        const gen = new Map(nodes.map((n) => [n.id, 0]));
+        for (let iter = 0; iter < nodes.length; iter++) {
+          let changed = false;
+          for (const e of trans) {
+            const g = (gen.get(e.source) || 0) + 1;
+            if (g > (gen.get(e.target) || 0)) {
+              gen.set(e.target, g);
+              changed = true;
+            }
+          }
+          if (!changed) break;
+        }
+        const MAXG = 9,
+          PER_COL = 14;
+        const cols = new Map();
+        nodes.forEach((n) => {
+          const g = Math.min(gen.get(n.id) || 0, MAXG);
+          if (!cols.has(g)) cols.set(g, []);
+          cols.get(g).push(n);
+        });
+        const COL_W = 200,
+          ROW_H = 46,
+          PAD = 40,
+          HEADER = 60;
+        const pos = new Map();
+        const overflow = new Map();
+        for (const [g, list] of cols) {
+          list.sort(
+            (a, b) => degree(b.id) - degree(a.id) || a.id.localeCompare(b.id)
+          );
+          const shown = list.slice(0, PER_COL);
+          overflow.set(g, list.length - shown.length);
+          const blockH = shown.length * ROW_H;
+          shown.forEach((n, i) =>
+            pos.set(n.id, {
+              x: g * (COL_W + 70) + PAD + COL_W / 2,
+              y:
+                HEADER +
+                i * ROW_H +
+                blockH / 2 -
+                (shown.length * ROW_H) / 2 +
+                ROW_H / 2
+            })
+          );
+        }
+        const g = rootG;
+        g.append('defs')
+          .append('marker')
+          .attr('id', 'lc-arr')
+          .attr('viewBox', '0 -5 10 10')
+          .attr('refX', 9)
+          .attr('refY', 0)
+          .attr('markerWidth', 6)
+          .attr('markerHeight', 6)
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M0,-5L10,0L0,5')
+          .attr('fill', '#8b949e');
+        // transitions — curved arrows between generations
+        const links = trans
+          .filter((e) => pos.has(e.source) && pos.has(e.target))
+          .map((e) => ({ source: e.source, target: e.target, kind: e.kind }));
+        g.append('g')
+          .selectAll('path')
+          .data(links)
+          .join('path')
+          .attr('class', 'edge')
+          .attr('fill', 'none')
+          .attr('stroke', (d) => EDGE_COLORS[d.kind] || '#8b949e')
+          .attr('stroke-width', (d) => (d.kind === 'calls' ? 1.4 : 0.8))
+          .attr('stroke-opacity', 0.55)
+          .attr('marker-end', 'url(#lc-arr)')
+          .attr('d', (d) => {
+            const a = pos.get(d.source),
+              b = pos.get(d.target);
+            const mx = (a.x + b.x) / 2;
+            return `M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`;
+          });
+        // state boxes
+        const nodeSel = g
+          .append('g')
+          .selectAll('g')
+          .data(nodes.filter((n) => pos.has(n.id)))
+          .join('g')
+          .attr('class', 'node')
+          .attr(
+            'transform',
+            (d) => `translate(${pos.get(d.id).x},${pos.get(d.id).y})`
+          );
+        nodeSel
+          .append('rect')
+          .attr('x', -COL_W / 2 + 10)
+          .attr('y', -15)
+          .attr('width', COL_W - 20)
+          .attr('height', 30)
+          .attr('rx', 15)
+          .attr('fill', '#161b22')
+          .attr('stroke', colorFor)
+          .attr('stroke-width', 1.4);
+        nodeSel
+          .append('text')
+          .attr('text-anchor', 'middle')
+          .attr('dy', '0.32em')
+          .attr('font-size', 10.5)
+          .attr('fill', '#c9d1d9')
+          .attr('pointer-events', 'none')
+          .text((d) =>
+            d.name.length > 24 ? d.name.slice(0, 23) + '…' : d.name
+          );
+        // overflow badges
+        for (const [gv, extra] of overflow) {
+          if (!extra) continue;
+          g.append('text')
+            .attr('x', gv * (COL_W + 70) + PAD + COL_W / 2)
+            .attr('y', HEADER + PER_COL * ROW_H + 14)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 10)
+            .attr('fill', '#8b949e')
+            .text(`+${extra} more`);
+        }
+        // generation captions
+        for (const gv of cols.keys()) {
+          g.append('text')
+            .attr('x', gv * (COL_W + 70) + PAD + COL_W / 2)
+            .attr('y', 30)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 11)
+            .attr('font-weight', 600)
+            .attr('fill', '#8b949e')
+            .text(`stage ${gv + 1}`);
+        }
+        wireHover(g);
+        const totalW =
+          Math.max(...cols.keys()) * (COL_W + 70) + PAD * 2 + COL_W;
+        const maxRows = Math.max(...[...cols.values()].map((l) => l.length), 1);
+        setViewBox(
+          0,
+          0,
+          totalW,
+          HEADER + Math.min(maxRows, PER_COL) * ROW_H + PAD * 2
+        );
+        legend(
+          ['calls', 'imports', 'references', 'uses_type', 'inherits'].map(
+            (k) => [k, EDGE_COLORS[k] || '#8b949e']
+          )
+        );
+        status(
+          `${nodes.length} states · ${links.length} transitions · ${cols.size} stages`
+        );
+      }
+
+      // ---------- workflow ----------
+      // Community pipeline: stages ordered by inter-community dependency
+      // direction, drawn as a left→right process flow.
+      function communityStageOrder() {
+        const detected = DATA.communities || [];
+        const commOfMap = new Map();
+        detected.forEach((c) =>
+          c.members.forEach((m) => commOfMap.set(m, c.id))
+        );
+        const weights = new Map();
+        for (const e of DATA.edges) {
+          if (
+            !['calls', 'imports', 'references', 'depends_on'].includes(e.kind)
+          )
+            continue;
+          const a = commOfMap.get(e.source),
+            b = commOfMap.get(e.target);
+          if (a == null || b == null || a === b) continue;
+          const k = a + '→' + b;
+          weights.set(k, (weights.get(k) || 0) + 1);
+        }
+        const indeg = new Map(detected.map((c) => [c.id, 0]));
+        const adjC = new Map();
+        for (const k of weights.keys()) {
+          const [a, b] = k.split('→').map(Number);
+          if (!adjC.has(a)) adjC.set(a, new Set());
+          adjC.get(a).add(b);
+          indeg.set(b, (indeg.get(b) || 0) + 1);
+        }
+        const ready = detected
+          .filter((c) => indeg.get(c.id) === 0)
+          .map((c) => c.id)
+          .sort(
+            (a, b) =>
+              (commById.get(b)?.size || 0) - (commById.get(a)?.size || 0) ||
+              a - b
+          );
+        const order = [];
+        const ind2 = new Map(indeg);
+        while (ready.length) {
+          const id = ready.shift();
+          order.push(id);
+          for (const t of adjC.get(id) || []) {
+            ind2.set(t, ind2.get(t) - 1);
+            if (ind2.get(t) === 0) {
+              ready.push(t);
+              ready.sort(
+                (a, b) =>
+                  (commById.get(b)?.size || 0) - (commById.get(a)?.size || 0) ||
+                  a - b
+              );
+            }
+          }
+        }
+        for (const c of detected) if (!order.includes(c.id)) order.push(c.id);
+        return { order, weights, commOfMap };
+      }
+
+      function renderWorkflow() {
+        const { order, weights } = communityStageOrder();
+        const stages = order.slice(0, 14);
+        if (!stages.length) {
+          status('no communities detected');
+          return;
+        }
+        const STAGE_W = 250,
+          GAP = 90,
+          PAD = 40,
+          HEADER = 70,
+          ROW_H = 17,
+          MAX_MEMBERS = 14;
+        const g = rootG;
+        const stageNodes = new Map();
+        stages.forEach((cid, i) => {
+          const c = commById.get(cid);
+          if (!c) return;
+          const members = c.members
+            .map((id) => byId.get(id))
+            .filter((n) => n && participates(n))
+            .sort(
+              (a, b) => degree(b.id) - degree(a.id) || a.id.localeCompare(b.id)
+            );
+          const shown = members.slice(0, MAX_MEMBERS);
+          const h = HEADER + 60 + shown.length * ROW_H + 30;
+          stageNodes.set(cid, {
+            c,
+            members: shown,
+            extra: members.length - shown.length,
+            x: i * (STAGE_W + GAP) + PAD,
+            y: PAD,
+            w: STAGE_W,
+            h
+          });
+        });
+        const maxH = Math.max(...[...stageNodes.values()].map((s) => s.h), 200);
+        // inter-stage arrows (consecutive + weighted cross links)
+        const stageIdx = new Map(stages.map((cid, i) => [cid, i]));
+        const links = [];
+        for (const [k, count] of weights) {
+          const [a, b] = k.split('→').map(Number);
+          const sa = stageIdx.get(a),
+            sb = stageIdx.get(b);
+          if (
+            sa == null ||
+            sb == null ||
+            !stageNodes.has(a) ||
+            !stageNodes.has(b)
+          )
+            continue;
+          links.push({ a, b, count, back: sb <= sa });
+        }
+        g.append('defs')
+          .append('marker')
+          .attr('id', 'wf-arr')
+          .attr('viewBox', '0 -5 10 10')
+          .attr('refX', 9)
+          .attr('refY', 0)
+          .attr('markerWidth', 6)
+          .attr('markerHeight', 6)
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M0,-5L10,0L0,5')
+          .attr('fill', '#8b949e');
+        const linkSel = g
+          .append('g')
+          .selectAll('path')
+          .data(links)
+          .join('path')
+          .attr('fill', 'none')
+          .attr('stroke', '#58a6ff')
+          .attr('stroke-opacity', (d) => (d.back ? 0.15 : 0.4))
+          .attr('stroke-width', (d) => Math.min(3, 0.8 + d.count * 0.15))
+          .attr('stroke-dasharray', (d) => (d.back ? '4 3' : null))
+          .attr('marker-end', (d) => (d.back ? null : 'url(#wf-arr)'))
+          .attr('d', (d) => {
+            const sa = stageNodes.get(d.a),
+              sb = stageNodes.get(d.b);
+            const y1 = sa.y + sa.h / 2,
+              y2 = sb.y + sb.h / 2;
+            const x1 = sa.x + sa.w,
+              x2 = sb.x;
+            const mx = (x1 + x2) / 2;
+            return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+          });
+        // stage boxes
+        const boxes = g
+          .append('g')
+          .selectAll('g')
+          .data([...stageNodes.values()])
+          .join('g')
+          .attr('class', 'node')
+          .attr('transform', (d) => `translate(${d.x},${d.y})`);
+        boxes
+          .append('rect')
+          .attr('width', (d) => d.w)
+          .attr('height', (d) => d.h)
+          .attr('rx', 10)
+          .attr('fill', '#161b22')
+          .attr(
+            'stroke',
+            (d) => COMMUNITY_PALETTE[d.c.id % COMMUNITY_PALETTE.length]
+          )
+          .attr('stroke-width', 1.5);
+        // stage number badge
+        boxes
+          .append('circle')
+          .attr('cx', 22)
+          .attr('cy', 22)
+          .attr('r', 12)
+          .attr('fill', '#0d1117')
+          .attr(
+            'stroke',
+            (d) => COMMUNITY_PALETTE[d.c.id % COMMUNITY_PALETTE.length]
+          );
+        boxes
+          .append('text')
+          .attr('x', 22)
+          .attr('y', 26)
+          .attr('text-anchor', 'middle')
+          .attr('font-size', 12)
+          .attr('font-weight', 700)
+          .attr('fill', '#e6edf3')
+          .text((d) => stageIdx.get(d.c.id) + 1);
+        boxes
+          .append('text')
+          .attr('x', 42)
+          .attr('y', 26)
+          .attr('font-size', 12)
+          .attr('font-weight', 600)
+          .attr('fill', '#e6edf3')
+          .text((d) => d.c.label)
+          .append('tspan')
+          .attr('fill', '#8b949e')
+          .attr('font-weight', 400)
+          .text((d) => `  · ${d.c.size}`);
+        // member rows
+        const rowSel = boxes
+          .append('g')
+          .selectAll('text')
+          .data((d) => d.members)
+          .join('text')
+          .attr('x', 14)
+          .attr('y', (d, i, arr) => HEADER + 24 + i * ROW_H)
+          .attr('font-size', 10)
+          .attr('fill', '#c9d1d9')
+          .text((n) =>
+            n.name.length > 30 ? n.name.slice(0, 29) + '…' : n.name
+          );
+        rowSel.append('title').text((n) => n.qualified_name || n.name);
+        boxes
+          .append('text')
+          .attr('x', 14)
+          .attr('y', (d) => HEADER + 24 + d.members.length * ROW_H + 8)
+          .attr('font-size', 10)
+          .attr('fill', '#8b949e')
+          .text((d) => (d.extra > 0 ? `+${d.extra} more` : ''));
+        boxes.append('title').text((d) => `${d.c.label} — ${d.c.size} symbols`);
+        const totalW = stages.length * (STAGE_W + GAP) + PAD;
+        setViewBox(0, 0, totalW, maxH + PAD * 2);
+        legend(
+          stages.slice(0, 8).map((cid) => {
+            const c = commById.get(cid);
+            return [
+              c ? `${c.label} (${c.size})` : `#${cid}`,
+              COMMUNITY_PALETTE[cid % COMMUNITY_PALETTE.length]
+            ];
+          })
+        );
+        status(
+          `${stages.length} stages · ${links.length} flows · ${DATA.communities.length} communities`
+        );
+      }
+
       const RENDER = {
         flowchart: renderFlowchart,
         class: renderClass,
@@ -1482,7 +1885,9 @@
         mindmap: renderMindmap,
         layered: renderLayered,
         dataflow: renderDataflow,
-        radial: renderRadial
+        radial: renderRadial,
+        lifecycle: renderLifecycle,
+        workflow: renderWorkflow
       };
       let currentKind =
         DATA.kind && RENDER[DATA.kind] ? DATA.kind : 'flowchart';

@@ -296,12 +296,16 @@ Render a typed Mermaid diagram over the code graph. KIND is one of:
   flows between symbol communities.
 - `radial` — HTML-only: ego-network radial layout around the highest-degree
   symbol (or the given SYMBOL selector).
+- `lifecycle` — `stateDiagram-v2` of a symbol's neighbourhood: symbols as
+  states, semantic edges as transitions (accepts an optional SYMBOL scope).
+- `workflow` — `flowchart LR` pipeline: communities as numbered stages in
+  dependency order with inter-stage flow edges.
 
 `-o/--output` writes to a file; `--max-nodes` caps rendered nodes.
 `--format` selects the renderer:
 
 - `mermaid` (default) — text output; `dataflow`/`radial` are rejected.
-- `html` — self-contained interactive page: all seven diagram kinds are
+- `html` — self-contained interactive page: all nine diagram kinds are
   available as tabs over the same embedded graph, with zoom/pan, symbol
   filtering, hover inspection, and one-click SVG/PNG export. KIND selects
   the initial tab (default `flowchart`).

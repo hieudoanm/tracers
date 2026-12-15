@@ -68,8 +68,10 @@ pub(crate) fn cmd_diagram(
         "dataflow" | "radial" => {
             bail!("diagram kind `{kind}` is only available with --format html")
         }
+        "lifecycle" => lifecycle(&graph, selector, path, max_nodes)?,
+        "workflow" => workflow(&graph, max_nodes),
         other => bail!(
-            "unknown diagram kind `{other}` (expected flowchart, class, pie, mindmap, layered, dataflow, or radial)"
+            "unknown diagram kind `{other}` (expected flowchart, class, pie, mindmap, layered, dataflow, radial, lifecycle, or workflow)"
         ),
     };
     match output {
@@ -234,10 +236,18 @@ fn html_diagram(
 ) -> Result<()> {
     if !matches!(
         kind,
-        "flowchart" | "class" | "pie" | "mindmap" | "layered" | "dataflow" | "radial"
+        "flowchart"
+            | "class"
+            | "pie"
+            | "mindmap"
+            | "layered"
+            | "dataflow"
+            | "radial"
+            | "lifecycle"
+            | "workflow"
     ) {
         bail!(
-            "unknown diagram kind `{kind}` (expected flowchart, class, pie, mindmap, layered, dataflow, or radial)"
+            "unknown diagram kind `{kind}` (expected flowchart, class, pie, mindmap, layered, dataflow, radial, lifecycle, or workflow)"
         );
     }
     let detected = communities::detect(graph);
@@ -791,6 +801,125 @@ fn layered(graph: &Graph, max_nodes: usize) -> String {
                 community.id,
                 community.label.replace('"', "'")
             ));
+        }
+    }
+    out
+}
+
+// ── lifecycle ────────────────────────────────────────────────────────────
+
+/// `stateDiagram-v2` over a symbol's call/reference neighbourhood —
+/// states are symbols, transitions are semantic edges.
+fn lifecycle(
+    graph: &Graph,
+    selector: Option<&str>,
+    path: &Path,
+    max_nodes: usize,
+) -> Result<String> {
+    let nodes = select_nodes(graph, selector, path, max_nodes)?;
+    let ids: BTreeSet<String> = nodes.iter().map(|n| n.id.clone()).collect();
+    const KINDS: &[EdgeKind] = &[
+        EdgeKind::Calls,
+        EdgeKind::Imports,
+        EdgeKind::References,
+        EdgeKind::UsesType,
+        EdgeKind::Inherits,
+        EdgeKind::Implements,
+        EdgeKind::DependsOn,
+    ];
+    let mut out = String::from("stateDiagram-v2\n    direction LR\n");
+    let mut id_of: HashMap<String, String> = HashMap::new();
+    for (i, node) in nodes.iter().enumerate() {
+        let sid = format!("s{i}");
+        id_of.insert(node.id.clone(), sid.clone());
+        out.push_str(&format!(
+            "    state \"{}\" as {}\n",
+            label(node).replace('"', "'"),
+            sid
+        ));
+    }
+    let mut seen: BTreeSet<(String, String, &str)> = BTreeSet::new();
+    for edge in graph.edges() {
+        if !KINDS.contains(&edge.kind) || !ids.contains(&edge.source) || !ids.contains(&edge.target)
+        {
+            continue;
+        }
+        if seen.insert((edge.source.clone(), edge.target.clone(), edge.kind.as_str())) {
+            out.push_str(&format!(
+                "    {} --> {} : {}\n",
+                id_of[&edge.source],
+                id_of[&edge.target],
+                edge.kind.as_str()
+            ));
+        }
+    }
+    Ok(out)
+}
+
+// ── workflow ─────────────────────────────────────────────────────────────
+
+/// `flowchart LR` pipeline: communities as numbered stages in
+/// dependency order, members inside each stage subgraph.
+fn workflow(graph: &Graph, max_nodes: usize) -> String {
+    let (detected, order, weights) = layer_order(graph);
+    if detected.is_empty() {
+        return "flowchart LR\n    empty[\"no communities detected\"]\n".to_string();
+    }
+    let mut out = String::from("flowchart LR\n");
+    let mut emitted = 0usize;
+    let mut stage_of: HashMap<usize, usize> = HashMap::new();
+    let mut stage_count = 0usize;
+    for &comm_id in order.iter().take(12) {
+        let Some(community) = detected.iter().find(|c| c.id == comm_id) else {
+            continue;
+        };
+        let mut members: Vec<&Node> = community
+            .members
+            .iter()
+            .filter_map(|id| graph.node(id))
+            .filter(|n| participates(n.kind))
+            .collect();
+        if members.is_empty() {
+            continue;
+        }
+        members.sort_by(|a, b| a.id.cmp(&b.id));
+        stage_of.insert(comm_id, stage_count);
+        stage_count += 1;
+        out.push_str(&format!(
+            "    subgraph S{}[\"{} {} · {}\"]\n",
+            stage_count,
+            stage_count,
+            community.label.replace('"', "'"),
+            community.size
+        ));
+        for (i, node) in members.iter().take(40).enumerate() {
+            out.push_str(&format!(
+                "        s{}n{i}[\"{}\"]\n",
+                stage_count,
+                label(node)
+            ));
+            emitted += 1;
+            if emitted >= max_nodes {
+                break;
+            }
+        }
+        out.push_str("    end\n");
+        if emitted >= max_nodes {
+            break;
+        }
+    }
+    // Inter-stage flows: representative member of each community pair.
+    // `s{stage}n0` exists whenever the stage emitted members.
+    let reps: HashMap<usize, String> = stage_of
+        .values()
+        .map(|stage| (*stage, format!("s{stage}n0")))
+        .collect();
+    for ((a, b), count) in weights.iter().take(120) {
+        let (Some(&sa), Some(&sb)) = (stage_of.get(a), stage_of.get(b)) else {
+            continue;
+        };
+        if let (Some(ra), Some(rb)) = (reps.get(&sa), reps.get(&sb)) {
+            out.push_str(&format!("    {ra} -->|\"{count}\"| {rb}\n"));
         }
     }
     out

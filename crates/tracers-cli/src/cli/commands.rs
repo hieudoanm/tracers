@@ -357,11 +357,11 @@ pub enum Commands {
     /// ordered by their dependency direction).
     Diagram {
         /// Diagram kind: flowchart, class, pie, mindmap, layered, dataflow,
-        /// or radial (dataflow/radial require --format html).
+        /// radial, lifecycle, or workflow (dataflow/radial require --format html).
         kind: String,
 
         /// Optional symbol/type selector scoping flowchart, pie, mindmap,
-        /// or required by class.
+        /// lifecycle, or required by class.
         symbol: Option<String>,
 
         /// Repository path to scan (defaults to current directory).
