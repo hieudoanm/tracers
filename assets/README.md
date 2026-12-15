@@ -36,11 +36,12 @@ assets/sync-assets.sh    # needs rsvg-convert + ImageMagick for favicon.ico
 assets/screenshots.sh    # needs Python playwright + chromium
 ```
 
-`screenshots.sh` scans a throwaway copy of `examples/` and captures
-`assets/screenshots/`: `cli-*.png` terminal shots of the main commands and
-`viewer-*.png` states of `graph.html` (overview, community colours, isolated
-community, search, node selection). Set `TRACERS_BIN` to screenshot a
-release/other binary; everything else is regenerated each run.
+`screenshots.sh` scans the tracers repository itself (~8k nodes) and captures
+`assets/screenshots/`: `cli-*.png` terminal shots of the main commands
+(including `report`, `diagnose`, `bench`, `--terse`) and `viewer-*.png` states
+of the explorer and static exports (`graph.html` overview/community/search/
+node views, plus the `callflow` and `tree` HTML formats). Set `TRACERS_BIN` to
+screenshot a release/other binary; everything else is regenerated each run.
 
 `sync-assets.sh` copies the branding SVGs into `packages/landing/public/`,
 renders `og.png`, and builds `favicon.ico` (16/32/48/256) with `magick`.

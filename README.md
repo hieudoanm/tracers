@@ -214,7 +214,7 @@ open .tracers/graph.html
 
 ### Screenshots
 
-The explorer renders the full `examples/` corpus (782 nodes, 85 communities) in these views — regenerate with `assets/screenshots.sh`:
+All shots below are captured from a scan of the tracers repository itself (~8,100 nodes, ~27,000 edges, 420 communities) — regenerate with `assets/screenshots.sh`.
 
 **Community colouring** — Louvain clusters tint nodes; the legend isolates a subsystem on click:
 
@@ -235,6 +235,34 @@ The explorer renders the full `examples/` corpus (782 nodes, 85 communities) in 
 **Default view** — nodes coloured by symbol kind with degree-scaled radii:
 
 ![Default graph overview](assets/screenshots/viewer-overview.png)
+
+**Callflow map** — `tracers graph --format callflow` aggregates edges to community level:
+
+![Community callflow map](assets/screenshots/viewer-callflow.png)
+
+**Containment tree** — `tracers graph --format tree` shows the file→symbol hierarchy, collapsible and searchable:
+
+![Containment tree view](assets/screenshots/viewer-tree.png)
+
+### CLI output
+
+The newer analysis commands, run against the same self-scan:
+
+**Architecture report** — `tracers report` composes communities, hubs, hotspots, cycles and entry points into one Markdown document:
+
+![tracers report output](assets/screenshots/cli-report.png)
+
+**Findings engine** — `tracers diagnose` evaluates architecture rules; `--fail-on` turns it into a CI gate:
+
+![tracers diagnose output](assets/screenshots/cli-diagnose.png)
+
+**Context benchmark** — `tracers bench` quantifies token savings of graph queries vs reading files:
+
+![tracers bench output](assets/screenshots/cli-bench.png)
+
+**Terse queries** — `--terse` emits one `file:line` result per line for agent pipelines:
+
+![tracers callers --terse output](assets/screenshots/cli-terse.png)
 
 ## CLI Reference
 

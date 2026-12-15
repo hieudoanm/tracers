@@ -3,6 +3,7 @@
 
 Writes PNGs to assets/screenshots/. Invoked by assets/screenshots.sh, which
 builds the debug binary and locates a Python with playwright installed.
+The CLI shots run against a fresh scan of the tracers repository itself.
 
 Requires: `pip install playwright` and `playwright install chromium`.
 Override the binary with TRACERS_BIN=/path/to/tracers.
@@ -10,7 +11,6 @@ Override the binary with TRACERS_BIN=/path/to/tracers.
 
 import html
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -84,9 +84,12 @@ def term_page(command, output):
 </div></body></html>"""
 
 
-def capture_cli(page, name, args, cwd):
+def capture_cli(page, name, args, cwd, max_lines=80):
     proc = run_tracers(args, cwd)
     output = proc.stdout + proc.stderr
+    lines = output.rstrip("\n").split("\n")
+    if len(lines) > max_lines:
+        output = "\n".join(lines[:max_lines]) + f"\n… ({len(lines) - max_lines} more lines)"
     command = "tracers " + " ".join(args)
     page.set_viewport_size({"width": 1200, "height": 800})
     page.set_content(term_page(command, output))
@@ -100,11 +103,11 @@ def capture_viewer(page, graph_html):
     page.wait_for_function(
         "document.getElementById('statNodes') && "
         "document.getElementById('statNodes').textContent !== '—'",
-        timeout=30000,
+        timeout=60000,
     )
-    page.wait_for_timeout(6000)  # let the force simulation settle
+    page.wait_for_timeout(10000)  # let the force simulation settle on ~8k nodes
     page.click("#btnFit")
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(1200)
 
     def shot(name):
         page.screenshot(path=str(OUT_DIR / f"{name}.png"))
@@ -129,7 +132,7 @@ def capture_viewer(page, graph_html):
     # Search highlighting
     page.click("#togCommunityRow")  # colours back to node kinds
     page.wait_for_timeout(300)
-    page.fill("#search", "Service")
+    page.fill("#search", "Graph")
     page.wait_for_timeout(500)
     shot("viewer-search")
     page.fill("#search", "")
@@ -171,16 +174,11 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="tracers-shots-") as tmp:
         tmp = Path(tmp)
-        examples = tmp / "examples"
-        shutil.copytree(
-            REPO / "examples",
-            examples,
-            ignore=shutil.ignore_patterns(".tracers", ".tracers-cache", "__pycache__", "*.pyc"),
-        )
 
+        # Scan the tracers repository itself — a real ~8k-node graph.
         proc = run_tracers(
-            ["scan", str(examples), "-o", str(tmp / "graph"), "--no-tracers-dir", "--no-cache"],
-            cwd=tmp,
+            ["scan", str(REPO), "-o", str(tmp / "graph"), "--no-tracers-dir", "--no-cache"],
+            cwd=REPO,
         )
         if proc.returncode != 0:
             sys.exit(f"scan failed:\n{proc.stderr}")
@@ -193,20 +191,42 @@ def main():
 
             print("CLI screenshots:")
             cli_jobs = [
-                ("cli-scan", ["scan", str(examples), "--no-tracers-dir", "--no-cache"], tmp),
-                ("cli-stats", ["stats", "--graph", str(graph_json)], REPO),
-                ("cli-communities", ["communities", "--graph", str(graph_json), "--limit", "12"], REPO),
-                ("cli-hubs", ["hubs", "--graph", str(graph_json), "--limit", "10"], REPO),
-                ("cli-hotspots", ["hotspots", "--graph", str(graph_json), "--limit", "8"], REPO),
-                ("cli-explain", ["explain", "class:languages/python/src/service.py::ShapeService", "--graph", str(graph_json)], REPO),
-                ("cli-callers", ["callers", "function:languages/python/src/main.py::main", "--graph", str(graph_json)], REPO),
-                ("cli-affected", ["affected", "--graph", str(REPO / ".tracers" / "graph.json")], REPO),
+                ("cli-scan", ["scan", ".", "--no-tracers-dir", "--no-cache"], REPO, 40),
+                ("cli-stats", ["stats", "--graph", str(graph_json)], REPO, 80),
+                ("cli-communities", ["communities", "--graph", str(graph_json), "--limit", "12"], REPO, 80),
+                ("cli-hubs", ["hubs", "--graph", str(graph_json), "--limit", "10"], REPO, 80),
+                ("cli-hotspots", ["hotspots", "--graph", str(graph_json), "--limit", "8"], REPO, 80),
+                ("cli-explain", ["explain", "struct:crates/tracers-analysis/src/graph/graph_types.rs::GraphBuilder", "--graph", str(graph_json)], REPO, 80),
+                ("cli-callers", ["callers", "function:crates/tracers-core/src/query/convenience.rs::resolve_unique", "--graph", str(graph_json)], REPO, 80),
+                ("cli-terse", ["callers", "function:crates/tracers-core/src/query/convenience.rs::resolve_unique", "--graph", str(graph_json), "--terse"], REPO, 80),
+                ("cli-report", ["report", "--graph", str(graph_json)], REPO, 70),
+                ("cli-diagnose", ["diagnose", "--graph", str(graph_json), "--limit", "40"], REPO, 80),
+                ("cli-bench", ["bench", "--graph", str(graph_json), "--limit", "50"], REPO, 80),
             ]
-            for name, args, cwd in cli_jobs:
-                capture_cli(page, name, args, cwd)
+            for name, args, cwd, max_lines in cli_jobs:
+                capture_cli(page, name, args, cwd, max_lines)
 
             print("Viewer screenshots:")
             capture_viewer(page, graph_html)
+
+            # Static export formats: callflow map and containment tree.
+            # The tree starts collapsed, so filter it to a subtree for the shot.
+            for fmt in ("callflow", "tree"):
+                proc = run_tracers(
+                    ["graph", "--graph", str(graph_json), "--format", fmt, "-o", str(tmp / f"{fmt}.html")],
+                    cwd=REPO,
+                )
+                if proc.returncode == 0 and (tmp / f"{fmt}.html").exists():
+                    page.set_viewport_size(VIEWPORT)
+                    page.goto((tmp / f"{fmt}.html").as_uri())
+                    page.wait_for_timeout(3000)
+                    if fmt == "tree":
+                        page.fill("#search", "graph_builder")
+                        page.wait_for_timeout(1200)
+                    page.screenshot(path=str(OUT_DIR / f"viewer-{fmt}.png"))
+                    print(f"  viewer-{fmt}.png")
+                else:
+                    print(f"  viewer-{fmt}.png skipped ({proc.stderr.strip()[:120]})")
 
             browser.close()
 

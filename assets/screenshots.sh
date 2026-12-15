@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Capture screenshots of the tracers CLI and graph explorer into
-# assets/screenshots/. Builds the debug binary, scans a temp copy of
-# examples/, then drives headless Chromium via assets/screenshot.py.
+# assets/screenshots/. Builds the debug binary, scans the tracers repo
+# itself, then drives headless Chromium via assets/screenshot.py.
 #
 # Requires Python playwright: `pip install playwright && playwright install chromium`
 # Override the binary with TRACERS_BIN=/path/to/tracers (default: target/debug/tracers).
