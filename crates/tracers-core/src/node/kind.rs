@@ -25,13 +25,16 @@ pub enum NodeKind {
     Type,
     Property,
     Parameter,
+    /// A non-code document (Markdown, plain text, …) ingested for
+    /// documentation-graph edges.
+    Document,
     ExternalSymbol,
     Framework,
     Unknown,
 }
 
 impl NodeKind {
-    pub const ALL: [NodeKind; 21] = [
+    pub const ALL: [NodeKind; 22] = [
         NodeKind::Repository,
         NodeKind::File,
         NodeKind::Module,
@@ -50,6 +53,7 @@ impl NodeKind {
         NodeKind::Type,
         NodeKind::Property,
         NodeKind::Parameter,
+        NodeKind::Document,
         NodeKind::ExternalSymbol,
         NodeKind::Framework,
         NodeKind::Unknown,
@@ -75,6 +79,7 @@ impl NodeKind {
             NodeKind::Type => "type",
             NodeKind::Property => "property",
             NodeKind::Parameter => "parameter",
+            NodeKind::Document => "document",
             NodeKind::ExternalSymbol => "external_symbol",
             NodeKind::Framework => "framework",
             NodeKind::Unknown => "unknown",

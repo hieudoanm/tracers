@@ -346,6 +346,56 @@ pub enum Commands {
         #[arg(short = 'o', long)]
         output: Option<PathBuf>,
     },
+    /// Render a typed Mermaid diagram over the code graph.
+    ///
+    /// KIND is one of: `flowchart` (community-grouped overview, or a
+    /// symbol's neighborhood when SYMBOL is given), `class` (type members
+    /// and heritage for a type selector), `pie` (node counts by kind),
+    /// `mindmap` (repository → communities → files), `layered` (communities
+    /// ordered by their dependency direction).
+    Diagram {
+        /// Diagram kind: flowchart, class, pie, mindmap, or layered.
+        kind: String,
+
+        /// Optional symbol/type selector scoping flowchart, pie, mindmap,
+        /// or required by class.
+        symbol: Option<String>,
+
+        /// Repository path to scan (defaults to current directory).
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Load the graph from an exported JSON file instead of rescanning.
+        #[arg(long)]
+        graph: Option<PathBuf>,
+
+        /// Maximum rendered nodes.
+        #[arg(long, default_value = "200")]
+        max_nodes: usize,
+
+        /// Write the diagram to PATH instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+    },
+    /// Ingest Markdown/text documents into a tracers graph.
+    ///
+    /// Each `.md`/`.markdown`/`.txt`/`.rst` file becomes a `document` node.
+    /// Markdown links between scanned documents become `references` edges;
+    /// with `--symbols` (an exported code `graph.json`), backtick-quoted
+    /// symbol mentions like `Graph.stats` become `references` edges to the
+    /// matching code symbols — merge the result with `tracers merge`.
+    Docs {
+        /// Directory to scan for documents.
+        dir: PathBuf,
+
+        /// Optional exported code graph JSON used to resolve symbol mentions.
+        #[arg(long)]
+        symbols: Option<PathBuf>,
+
+        /// Write the graph JSON to PATH instead of stdout.
+        #[arg(short = 'o', long)]
+        output: Option<PathBuf>,
+    },
     /// List callable symbols with no incoming call edges.
     Roots {
         /// Repository path to scan (defaults to current directory).

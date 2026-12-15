@@ -278,6 +278,26 @@ fn run() -> Result<()> {
             graph.as_deref(),
             output.as_deref(),
         ),
+        Commands::Diagram {
+            kind,
+            symbol,
+            path,
+            graph,
+            max_nodes,
+            output,
+        } => crate::cli::diagram::cmd_diagram(
+            &kind,
+            symbol.as_deref(),
+            &path,
+            graph.as_deref(),
+            output.as_deref(),
+            max_nodes,
+        ),
+        Commands::Docs {
+            dir,
+            symbols,
+            output,
+        } => crate::cli::docs::cmd_docs(&dir, symbols.as_deref(), output.as_deref()),
         Commands::Roots {
             path,
             max_results,

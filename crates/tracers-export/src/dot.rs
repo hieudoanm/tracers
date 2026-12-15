@@ -80,6 +80,7 @@ fn node_kind_color(kind: &NodeKind) -> &'static str {
             "gray"
         }
         NodeKind::Type => "yellow",
+        NodeKind::Document => "brown",
         NodeKind::ExternalSymbol => "lightgray",
         NodeKind::Framework => "magenta",
         NodeKind::Unknown => "black",

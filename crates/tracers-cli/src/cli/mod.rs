@@ -2,7 +2,9 @@
 
 pub mod bench;
 pub mod commands;
+pub mod diagram;
 pub mod diff;
+pub mod docs;
 pub mod findings;
 pub mod graph;
 pub mod ingest;

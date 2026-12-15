@@ -130,6 +130,7 @@ pub(crate) fn kind_color_name(kind: &NodeKind) -> &'static str {
             "#94a3b8"
         }
         NodeKind::Type => "#38bdf8",
+        NodeKind::Document => "#d97706",
         NodeKind::ExternalSymbol | NodeKind::Unknown => "#64748b",
         NodeKind::Framework => "#e879f9",
     }

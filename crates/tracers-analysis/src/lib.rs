@@ -10,6 +10,7 @@ pub mod cache;
 pub mod capabilities;
 pub mod config;
 mod deps;
+pub mod docs;
 pub mod error;
 pub mod framework;
 pub mod graph;

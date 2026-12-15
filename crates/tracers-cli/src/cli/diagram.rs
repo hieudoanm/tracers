@@ -1,0 +1,559 @@
+//! `diagram` command — typed Mermaid renderers over the code graph.
+//!
+//! Kinds: `flowchart` (optionally scoped to a symbol's neighborhood),
+//! `class` (type members + heritage), `pie` (node counts by kind),
+//! `mindmap` (repository → communities → files), `layered` (communities
+//! ordered by their dependency direction).
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::path::Path;
+
+use anyhow::{Context, Result, bail};
+use tracers_core::graph::communities;
+use tracers_core::{EdgeKind, Graph, Node, NodeKind};
+
+use crate::cli::queries::resolve_target;
+use crate::cli::scan::load_or_build_graph;
+
+const EGO_DEPTH: usize = 2;
+
+/// Diagram kinds that take part in renderers (anchors and placeholders
+/// excluded).
+fn participates(kind: NodeKind) -> bool {
+    !matches!(
+        kind,
+        NodeKind::Repository
+            | NodeKind::ExternalSymbol
+            | NodeKind::Framework
+            | NodeKind::Unknown
+            | NodeKind::File
+            | NodeKind::Module
+            | NodeKind::Package
+            | NodeKind::Namespace
+    )
+}
+
+pub(crate) fn cmd_diagram(
+    kind: &str,
+    selector: Option<&str>,
+    path: &Path,
+    graph_file: Option<&Path>,
+    output: Option<&Path>,
+    max_nodes: usize,
+) -> Result<()> {
+    let graph = load_or_build_graph(path, graph_file)?.graph;
+    let mermaid = match kind {
+        "flowchart" => flowchart(&graph, selector, path, max_nodes)?,
+        "class" => {
+            let Some(selector) = selector else {
+                bail!("`diagram class` requires a type selector");
+            };
+            let node = resolve_target(&graph, selector)?;
+            class_diagram(&graph, &node)?
+        }
+        "pie" => pie(&graph, selector, path)?,
+        "mindmap" => mindmap(&graph, selector, path, max_nodes),
+        "layered" => layered(&graph, max_nodes),
+        other => bail!(
+            "unknown diagram kind `{other}` (expected flowchart, class, pie, mindmap, or layered)"
+        ),
+    };
+    match output {
+        Some(path) => {
+            std::fs::write(path, &mermaid)
+                .with_context(|| format!("failed to write {}", path.display()))?;
+            eprintln!("Wrote {kind} diagram to {}", path.display());
+        }
+        None => print!("{mermaid}"),
+    }
+    Ok(())
+}
+
+// ── shared helpers ────────────────────────────────────────────────────────
+
+fn label(node: &Node) -> String {
+    node.name.replace('"', "'").replace('\n', " ")
+}
+
+/// Node IDs within `depth` hops of `root` over structural edge kinds.
+fn ego_set(graph: &Graph, root: &str, depth: usize) -> BTreeSet<String> {
+    const KINDS: &[EdgeKind] = &[
+        EdgeKind::Calls,
+        EdgeKind::Imports,
+        EdgeKind::References,
+        EdgeKind::UsesType,
+        EdgeKind::Inherits,
+        EdgeKind::Implements,
+        EdgeKind::DependsOn,
+    ];
+    let mut seen: BTreeSet<String> = BTreeSet::from([root.to_string()]);
+    let mut frontier = vec![root.to_string()];
+    for _ in 0..depth {
+        let mut next = Vec::new();
+        for id in &frontier {
+            for edge in graph.edges() {
+                if !KINDS.contains(&edge.kind) {
+                    continue;
+                }
+                let other = if edge.source == *id {
+                    Some(edge.target.as_str())
+                } else if edge.target == *id {
+                    Some(edge.source.as_str())
+                } else {
+                    None
+                };
+                if let Some(other) = other {
+                    if seen.insert(other.to_string()) {
+                        next.push(other.to_string());
+                    }
+                }
+            }
+        }
+        frontier = next;
+    }
+    seen
+}
+
+/// Pick renderable nodes: the ego set when scoped, otherwise the highest
+/// degree nodes. Deterministic ordering by degree desc, then ID.
+fn select_nodes(
+    graph: &Graph,
+    selector: Option<&str>,
+    path: &Path,
+    max_nodes: usize,
+) -> Result<Vec<Node>> {
+    let scope: Option<BTreeSet<String>> = match selector {
+        Some(selector) => {
+            let target = resolve_target(graph, selector)?;
+            Some(ego_set(graph, &target.id, EGO_DEPTH))
+        }
+        None => None,
+    };
+    let mut nodes: Vec<Node> = graph
+        .nodes()
+        .iter()
+        .filter(|node| participates(node.kind))
+        .filter(|node| scope.as_ref().is_none_or(|set| set.contains(&node.id)))
+        .cloned()
+        .collect();
+    if nodes.is_empty() {
+        bail!(
+            "no renderable nodes{}",
+            selector.map(|_| " in scope").unwrap_or("")
+        );
+    }
+    let degree: HashMap<&str, usize> = {
+        let mut degree: HashMap<&str, usize> = HashMap::new();
+        for edge in graph.edges() {
+            *degree.entry(edge.source.as_str()).or_default() += 1;
+            *degree.entry(edge.target.as_str()).or_default() += 1;
+        }
+        degree
+    };
+    nodes.sort_by(|a, b| {
+        degree
+            .get(b.id.as_str())
+            .copied()
+            .unwrap_or(0)
+            .cmp(&degree.get(a.id.as_str()).copied().unwrap_or(0))
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    nodes.truncate(max_nodes);
+    let _ = path;
+    Ok(nodes)
+}
+
+/// Collapse parallel edges between the same pair into one labeled edge.
+fn edge_labels<'a>(
+    graph: &'a Graph,
+    ids: &BTreeSet<String>,
+) -> BTreeMap<(String, String), BTreeSet<&'a str>> {
+    let mut edges: BTreeMap<(String, String), BTreeSet<&'a str>> = BTreeMap::new();
+    for edge in graph.edges() {
+        if !ids.contains(&edge.source) || !ids.contains(&edge.target) {
+            continue;
+        }
+        edges
+            .entry((edge.source.clone(), edge.target.clone()))
+            .or_default()
+            .insert(edge.kind.as_str());
+    }
+    edges
+}
+
+// ── flowchart ─────────────────────────────────────────────────────────────
+
+fn flowchart(
+    graph: &Graph,
+    selector: Option<&str>,
+    path: &Path,
+    max_nodes: usize,
+) -> Result<String> {
+    let nodes = select_nodes(graph, selector, path, max_nodes)?;
+    let ids: BTreeSet<String> = nodes.iter().map(|n| n.id.clone()).collect();
+
+    // Community assignment for subgraph grouping.
+    let detected = communities::detect(graph);
+    let mut member_of: HashMap<&str, (&communities::Community, usize)> = HashMap::new();
+    for (rank, community) in detected.iter().enumerate() {
+        for member in &community.members {
+            member_of.insert(member.as_str(), (community, rank));
+        }
+    }
+
+    let mut out = String::from("flowchart TD\n");
+    // Group selected nodes by community, largest communities first.
+    let mut groups: BTreeMap<usize, (String, Vec<&Node>)> = BTreeMap::new();
+    let mut other: Vec<&Node> = Vec::new();
+    for node in &nodes {
+        match member_of.get(node.id.as_str()) {
+            Some((community, _)) => {
+                groups
+                    .entry(community.id)
+                    .or_insert_with(|| (community.label.clone(), Vec::new()))
+                    .1
+                    .push(node);
+            }
+            None => other.push(node),
+        }
+    }
+    let mut group_list: Vec<(String, Vec<&Node>)> = groups.into_values().collect();
+    group_list.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then_with(|| a.0.cmp(&b.0)));
+
+    let mut id_of: HashMap<String, String> = HashMap::new();
+    for (i, node) in nodes.iter().enumerate() {
+        id_of.insert(node.id.clone(), format!("n{i}"));
+    }
+
+    for (i, (name, members)) in group_list.iter().enumerate() {
+        out.push_str(&format!(
+            "    subgraph g{i}[\"{}\"]\n",
+            name.replace('"', "'")
+        ));
+        for node in members {
+            let id = &id_of[&node.id];
+            out.push_str(&format!("        {id}[\"{}\"]\n", label(node)));
+        }
+        out.push_str("    end\n");
+    }
+    if !other.is_empty() {
+        out.push_str("    subgraph gOther[\"other\"]\n");
+        for node in &other {
+            let id = &id_of[&node.id];
+            out.push_str(&format!("        {id}[\"{}\"]\n", label(node)));
+        }
+        out.push_str("    end\n");
+    }
+
+    for ((source, target), kinds) in edge_labels(graph, &ids) {
+        let (a, b) = (&id_of[&source], &id_of[&target]);
+        let mut kinds: Vec<&str> = kinds.into_iter().collect();
+        kinds.sort_unstable();
+        out.push_str(&format!("    {a} -->|\"{}\"| {b}\n", kinds.join(", ")));
+    }
+    Ok(out)
+}
+
+// ── class ────────────────────────────────────────────────────────────────
+
+const TYPE_KINDS: &[NodeKind] = &[
+    NodeKind::Class,
+    NodeKind::Struct,
+    NodeKind::Interface,
+    NodeKind::Trait,
+    NodeKind::Enum,
+    NodeKind::Type,
+];
+
+fn class_diagram(graph: &Graph, resolved: &Node) -> Result<String> {
+    // Accept a member selector too: `Graph.stats` → the `Graph` type.
+    let owned;
+    let ty = if TYPE_KINDS.contains(&resolved.kind) {
+        resolved
+    } else if let Some(qn) = resolved.qualified_name.as_deref() {
+        let type_qn = qn.rsplit_once('.').map(|(head, _)| head).unwrap_or(qn);
+        owned = graph
+            .nodes()
+            .iter()
+            .find(|n| TYPE_KINDS.contains(&n.kind) && n.qualified_name.as_deref() == Some(type_qn))
+            .or_else(|| {
+                graph
+                    .nodes()
+                    .iter()
+                    .find(|n| TYPE_KINDS.contains(&n.kind) && n.name == type_qn)
+            })
+            .cloned();
+        match &owned {
+            Some(node) => node,
+            None => bail!(
+                "`{}` is not a type and has no enclosing type",
+                resolved.name
+            ),
+        }
+    } else {
+        bail!("`{}` is not a type", resolved.name);
+    };
+    let prefix = ty.qualified_name.as_deref().unwrap_or(ty.name.as_str());
+    let member_kinds = [
+        NodeKind::Method,
+        NodeKind::Function,
+        NodeKind::Constructor,
+        NodeKind::Property,
+        NodeKind::Constant,
+        NodeKind::Variable,
+    ];
+    let mut members: Vec<&Node> = graph
+        .nodes()
+        .iter()
+        .filter(|node| {
+            if !member_kinds.contains(&node.kind) {
+                return false;
+            }
+            let Some(qn) = node.qualified_name.as_deref() else {
+                return false;
+            };
+            // Direct members only: `Type.member`, not `Type.method.local`.
+            qn.strip_prefix(prefix)
+                .is_some_and(|rest| rest.starts_with('.') && !rest[1..].contains('.'))
+        })
+        .collect();
+    members.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.id.cmp(&b.id)));
+
+    let mut out = String::from("classDiagram\n");
+    out.push_str(&format!("    class {} {{\n", label(ty)));
+    for member in members.iter().take(60) {
+        let sig = if matches!(
+            member.kind,
+            NodeKind::Method | NodeKind::Function | NodeKind::Constructor
+        ) {
+            format!("{}()", member.name)
+        } else {
+            member.name.clone()
+        };
+        out.push_str(&format!("        +{}\n", sig.replace('"', "'")));
+    }
+    if members.len() > 60 {
+        out.push_str(&format!("        +… {} more\n", members.len() - 60));
+    }
+    out.push_str("    }\n");
+
+    // Heritage: source inherits/implements target.
+    for edge in graph.edges() {
+        let kind_label = match edge.kind {
+            EdgeKind::Inherits => Some("<|--"),
+            EdgeKind::Implements => Some("<|.."),
+            EdgeKind::Overrides => Some("<|--"),
+            _ => None,
+        };
+        let Some(rel) = kind_label else { continue };
+        let (child, parent) = (graph.node(&edge.source), graph.node(&edge.target));
+        let (Some(child), Some(parent)) = (child, parent) else {
+            continue;
+        };
+        let touches = edge.source == ty.id
+            || edge.target == ty.id
+            || members
+                .iter()
+                .any(|m| m.id == edge.source || m.id == edge.target);
+        if !touches {
+            continue;
+        }
+        out.push_str(&format!("    {} {} {}\n", label(parent), rel, label(child)));
+    }
+    Ok(out)
+}
+
+// ── pie ──────────────────────────────────────────────────────────────────
+
+fn pie(graph: &Graph, selector: Option<&str>, path: &Path) -> Result<String> {
+    let nodes = select_nodes(graph, selector, path, usize::MAX)?;
+    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+    for node in &nodes {
+        *counts.entry(node.kind.as_str().to_string()).or_default() += 1;
+    }
+    let mut counts: Vec<(String, usize)> = counts.into_iter().collect();
+    counts.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+
+    let scope = if selector.is_some() { " (scoped)" } else { "" };
+    let mut out = format!("pie title \"Nodes by kind{scope}\"\n");
+    for (kind, count) in counts.iter().take(20) {
+        out.push_str(&format!("    \"{kind}\" : {count}\n"));
+    }
+    Ok(out)
+}
+
+// ── mindmap ──────────────────────────────────────────────────────────────
+
+fn mindmap(graph: &Graph, selector: Option<&str>, path: &Path, max_nodes: usize) -> String {
+    let detected = communities::detect(graph);
+    let mut out = String::from("mindmap\n");
+    let root = match selector {
+        Some(selector) => resolve_target(graph, selector)
+            .map(|n| n.name.clone())
+            .unwrap_or_else(|_| "repository".to_string()),
+        None => graph
+            .nodes()
+            .iter()
+            .find(|n| n.kind == NodeKind::Repository)
+            .map(|n| n.name.clone())
+            .unwrap_or_else(|| "repository".to_string()),
+    };
+    out.push_str(&format!("  root(({}))\n", root.replace('"', "'")));
+
+    // Top communities by size, each expanding to its most-connected files.
+    let mut communities_sorted = detected;
+    communities_sorted.sort_by(|a, b| b.size.cmp(&a.size).then_with(|| a.id.cmp(&b.id)));
+    let mut budget = max_nodes.saturating_sub(1);
+    for community in communities_sorted.iter().take(12) {
+        if budget == 0 {
+            break;
+        }
+        out.push_str(&format!("    {}\n", community.label.replace('"', "'")));
+        budget = budget.saturating_sub(1);
+        // Files contributing most members to this community.
+        let mut file_scores: BTreeMap<&str, usize> = BTreeMap::new();
+        for member in &community.members {
+            if let Some(node) = graph.node(member) {
+                if let Some(file) = &node.file {
+                    *file_scores.entry(file.as_str()).or_default() += 1;
+                }
+            }
+        }
+        let mut files: Vec<(&str, usize)> = file_scores.into_iter().collect();
+        files.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));
+        for (file, _) in files.into_iter().take(4).take(budget) {
+            let name = file.rsplit('/').next().unwrap_or(file);
+            out.push_str(&format!("      {}\n", name.replace('"', "'")));
+            budget = budget.saturating_sub(1);
+        }
+    }
+    let _ = path;
+    out
+}
+
+// ── layered ──────────────────────────────────────────────────────────────
+
+/// Community-level dependency DAG ordered topologically (sources first),
+/// emitted as ranked subgraphs in a `flowchart TD`.
+fn layered(graph: &Graph, max_nodes: usize) -> String {
+    let detected = communities::detect(graph);
+    if detected.is_empty() {
+        return "flowchart TD\n    empty[\"no communities detected\"]\n".to_string();
+    }
+    let mut comm_of: HashMap<&str, usize> = HashMap::new();
+    for community in &detected {
+        for member in &community.members {
+            comm_of.insert(member.as_str(), community.id);
+        }
+    }
+    // Inter-community edge weights over call/import/reference kinds.
+    let mut weights: BTreeMap<(usize, usize), usize> = BTreeMap::new();
+    for edge in graph.edges() {
+        if !matches!(
+            edge.kind,
+            EdgeKind::Calls | EdgeKind::Imports | EdgeKind::References | EdgeKind::DependsOn
+        ) {
+            continue;
+        }
+        let (Some(a), Some(b)) = (
+            comm_of.get(edge.source.as_str()),
+            comm_of.get(edge.target.as_str()),
+        ) else {
+            continue;
+        };
+        if a != b {
+            *weights.entry((*a, *b)).or_default() += 1;
+        }
+    }
+    // Kahn topological sort, deterministic by (in-degree, community size desc, id).
+    let mut indegree: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut adjacency: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    for community in &detected {
+        indegree.entry(community.id).or_default();
+    }
+    for &(a, b) in weights.keys() {
+        adjacency.entry(a).or_default().insert(b);
+        *indegree.entry(b).or_default() += 1;
+    }
+    let mut ready: Vec<usize> = indegree
+        .iter()
+        .filter(|(_, d)| **d == 0)
+        .map(|(id, _)| *id)
+        .collect();
+    let size_of: HashMap<usize, usize> = detected.iter().map(|c| (c.id, c.size)).collect();
+    ready.sort_by(|a, b| size_of.get(b).cmp(&size_of.get(a)).then_with(|| a.cmp(b)));
+    let mut order: Vec<usize> = Vec::new();
+    while let Some(id) = ready.first().copied() {
+        ready.remove(0);
+        order.push(id);
+        if let Some(next) = adjacency.get(&id) {
+            for &target in next {
+                if let Some(d) = indegree.get_mut(&target) {
+                    *d -= 1;
+                    if *d == 0 {
+                        ready.push(target);
+                    }
+                }
+            }
+        }
+        ready.sort_by(|a, b| size_of.get(b).cmp(&size_of.get(a)).then_with(|| a.cmp(b)));
+    }
+    // Cyclic leftovers append deterministically.
+    for community in &detected {
+        if !order.contains(&community.id) {
+            order.push(community.id);
+        }
+    }
+
+    let mut out = String::from("flowchart TD\n");
+    let mut emitted = 0usize;
+    for &comm_id in order.iter().take(15) {
+        let Some(community) = detected.iter().find(|c| c.id == comm_id) else {
+            continue;
+        };
+        let mut members: Vec<&Node> = community
+            .members
+            .iter()
+            .filter_map(|id| graph.node(id))
+            .filter(|n| participates(n.kind))
+            .collect();
+        if members.is_empty() {
+            continue;
+        }
+        members.sort_by(|a, b| a.id.cmp(&b.id));
+        out.push_str(&format!(
+            "    subgraph L{}[\"{}\"]\n",
+            comm_id,
+            community.label.replace('"', "'")
+        ));
+        for (i, node) in members.iter().take(40).enumerate() {
+            out.push_str(&format!("        l{}n{i}[\"{}\"]\n", comm_id, label(node)));
+            emitted += 1;
+            if emitted >= max_nodes {
+                break;
+            }
+        }
+        out.push_str("    end\n");
+        if emitted >= max_nodes {
+            break;
+        }
+    }
+    // Inter-community edges (aggregated counts).
+    for ((a, b), count) in weights.iter().take(200) {
+        out.push_str(&format!("    \"c{a}\" -->|\"{count}\"| \"c{b}\"\n"));
+    }
+    // Invisible anchors so the aggregated edges render.
+    for community in &detected {
+        if weights
+            .keys()
+            .any(|(a, b)| *a == community.id || *b == community.id)
+        {
+            out.push_str(&format!(
+                "    \"c{}\"((\"{}\"))\n",
+                community.id,
+                community.label.replace('"', "'")
+            ));
+        }
+    }
+    out
+}

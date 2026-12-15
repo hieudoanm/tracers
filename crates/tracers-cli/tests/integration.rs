@@ -619,3 +619,75 @@ fn scan_survives_unreadable_source_files() {
     assert!(output.contains("Files scanned: 1"));
     assert!(output.contains("typescript: 1 nodes") || output.contains("typescript"));
 }
+
+#[test]
+fn diagram_kinds_emit_mermaid() {
+    let graph = examples_dir()
+        .join("typescript")
+        .join(".tracers")
+        .join("graph.json");
+    for kind in ["flowchart", "pie", "mindmap", "layered"] {
+        let output = run_tracers(&[
+            "diagram",
+            kind,
+            "--graph",
+            graph.to_str().unwrap(),
+            "--max-nodes",
+            "50",
+        ]);
+        assert!(
+            output.starts_with("flowchart")
+                || output.starts_with("pie")
+                || output.starts_with("mindmap"),
+            "{kind} should emit mermaid, got: {}",
+            &output[..output.len().min(80)]
+        );
+    }
+}
+
+#[test]
+fn diagram_class_renders_type() {
+    let graph = examples_dir()
+        .join("typescript")
+        .join(".tracers")
+        .join("graph.json");
+    let output = run_tracers(&[
+        "diagram",
+        "class",
+        "InMemoryRepository",
+        "--graph",
+        graph.to_str().unwrap(),
+    ]);
+    assert!(output.starts_with("classDiagram"), "got: {output}");
+    assert!(output.contains("class InMemoryRepository"));
+}
+
+#[test]
+fn docs_ingests_markdown_with_symbol_mentions() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("index.md"),
+        "# Home\n\nSee [other](other.md) and `frobnicate`.\n",
+    )
+    .unwrap();
+    std::fs::write(dir.path().join("other.md"), "# Other\n").unwrap();
+    let graph = examples_dir()
+        .join("typescript")
+        .join(".tracers")
+        .join("graph.json");
+    let output = run_tracers(&[
+        "docs",
+        dir.path().to_str().unwrap(),
+        "--symbols",
+        graph.to_str().unwrap(),
+    ]);
+    let json: serde_json::Value = serde_json::from_str(&output).expect("docs emits JSON");
+    let nodes = json["nodes"].as_array().unwrap();
+    assert!(nodes.iter().any(|n| n["kind"] == "document"));
+    let edges = json["edges"].as_array().unwrap();
+    assert!(
+        edges
+            .iter()
+            .any(|e| e["source"] == "document:index.md" && e["target"] == "document:other.md")
+    );
+}

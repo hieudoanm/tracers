@@ -272,6 +272,7 @@
         "type",
         "property",
         "parameter",
+        "document",
         "external_symbol",
         "framework",
         "unknown"
