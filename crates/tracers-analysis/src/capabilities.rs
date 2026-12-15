@@ -105,6 +105,29 @@ pub fn capabilities(language: Language, files: usize) -> LanguageCapability {
                 "Symbol extraction only; imports, calls and cross-file resolution are not implemented.",
             ],
         ),
+        Language::Lua
+        | Language::Haskell
+        | Language::Ocaml
+        | Language::Elixir
+        | Language::Julia
+        | Language::Powershell
+        | Language::FSharp
+        | Language::Erlang
+        | Language::Pascal
+        | Language::Fortran
+        | Language::CommonLisp
+        | Language::Solidity
+        | Language::VbNet
+        | Language::Nix
+        | Language::Prisma
+        | Language::Graphql
+        | Language::Proto
+        | Language::Razor => (
+            None,
+            &[
+                "Generic tree-sitter adapter: declaration symbols are extracted; imports, calls and cross-file resolution are not implemented.",
+            ],
+        ),
         Language::Zig | Language::Bash | Language::Matlab | Language::GdScript => (
             None,
             &[
@@ -125,9 +148,29 @@ pub fn capabilities(language: Language, files: usize) -> LanguageCapability {
             (false, false, false, false)
         }
         Language::Markdown => (false, true, false, false),
-        Language::C | Language::Cpp | Language::Dart | Language::Scala | Language::R => {
-            (true, false, false, false)
-        }
+        Language::C
+        | Language::Cpp
+        | Language::Dart
+        | Language::Scala
+        | Language::R
+        | Language::Lua
+        | Language::Haskell
+        | Language::Ocaml
+        | Language::Elixir
+        | Language::Julia
+        | Language::Powershell
+        | Language::FSharp
+        | Language::Erlang
+        | Language::Pascal
+        | Language::Fortran
+        | Language::CommonLisp
+        | Language::Solidity
+        | Language::VbNet
+        | Language::Nix
+        | Language::Prisma
+        | Language::Graphql
+        | Language::Proto
+        | Language::Razor => (true, false, false, false),
         _ => (true, true, true, true),
     };
     LanguageCapability {

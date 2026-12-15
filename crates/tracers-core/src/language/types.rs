@@ -54,11 +54,49 @@ pub enum Language {
     Bash,
     #[serde(rename = "markdown")]
     Markdown,
+    #[serde(rename = "lua")]
+    Lua,
+    #[serde(rename = "haskell")]
+    Haskell,
+    #[serde(rename = "ocaml")]
+    Ocaml,
+    #[serde(rename = "elixir")]
+    Elixir,
+    #[serde(rename = "julia")]
+    Julia,
+    #[serde(rename = "powershell")]
+    Powershell,
+    #[serde(rename = "fsharp")]
+    FSharp,
+    #[serde(rename = "erlang")]
+    Erlang,
+    #[serde(rename = "pascal")]
+    Pascal,
+    #[serde(rename = "fortran")]
+    Fortran,
+    #[serde(rename = "common_lisp")]
+    CommonLisp,
+    #[serde(rename = "solidity")]
+    Solidity,
+    #[serde(rename = "vbnet")]
+    VbNet,
+    #[serde(rename = "nix")]
+    Nix,
+    #[serde(rename = "prisma")]
+    Prisma,
+    #[serde(rename = "graphql")]
+    Graphql,
+    #[serde(rename = "proto")]
+    Proto,
+    #[serde(rename = "razor")]
+    Razor,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LanguageFamily {
+    /// Languages without a dedicated family bucket yet.
+    Other,
     EcmaScript,
     Python,
     Go,

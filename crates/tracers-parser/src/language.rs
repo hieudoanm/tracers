@@ -3,15 +3,33 @@ use tracers_core::Language;
 extern crate tree_sitter_bash;
 extern crate tree_sitter_c;
 extern crate tree_sitter_c_sharp;
+extern crate tree_sitter_commonlisp;
 extern crate tree_sitter_cpp;
 extern crate tree_sitter_dart;
+extern crate tree_sitter_elixir;
+extern crate tree_sitter_erlang;
+extern crate tree_sitter_fortran;
+extern crate tree_sitter_fsharp;
 extern crate tree_sitter_gdscript;
+extern crate tree_sitter_graphql;
+extern crate tree_sitter_haskell;
 extern crate tree_sitter_java;
+extern crate tree_sitter_julia;
+extern crate tree_sitter_lua;
 extern crate tree_sitter_matlab;
+extern crate tree_sitter_nix;
+extern crate tree_sitter_ocaml;
+extern crate tree_sitter_pascal;
 extern crate tree_sitter_php;
+extern crate tree_sitter_powershell;
+extern crate tree_sitter_prisma;
+extern crate tree_sitter_proto;
 extern crate tree_sitter_r;
+extern crate tree_sitter_razor;
 extern crate tree_sitter_ruby;
 extern crate tree_sitter_scala;
+extern crate tree_sitter_solidity;
+extern crate tree_sitter_vb_dotnet;
 extern crate tree_sitter_zig;
 
 /// Return the tree-sitter grammar for a Tracers language.
@@ -44,6 +62,24 @@ pub fn tree_sitter_language(language: Language) -> tree_sitter::Language {
         Language::Matlab => tree_sitter_matlab::LANGUAGE.into(),
         Language::GdScript => tree_sitter_gdscript::LANGUAGE.into(),
         Language::Bash => tree_sitter_bash::LANGUAGE.into(),
+        Language::Lua => tree_sitter_lua::LANGUAGE.into(),
+        Language::Haskell => tree_sitter_haskell::LANGUAGE.into(),
+        Language::Ocaml => tree_sitter_ocaml::LANGUAGE_OCAML.into(),
+        Language::Elixir => tree_sitter_elixir::LANGUAGE.into(),
+        Language::Julia => tree_sitter_julia::LANGUAGE.into(),
+        Language::Powershell => tree_sitter_powershell::LANGUAGE.into(),
+        Language::FSharp => tree_sitter_fsharp::LANGUAGE_FSHARP.into(),
+        Language::Erlang => tree_sitter_erlang::LANGUAGE.into(),
+        Language::Pascal => tree_sitter_pascal::LANGUAGE.into(),
+        Language::Fortran => tree_sitter_fortran::LANGUAGE.into(),
+        Language::CommonLisp => tree_sitter_commonlisp::LANGUAGE_COMMONLISP.into(),
+        Language::Solidity => tree_sitter_solidity::LANGUAGE.into(),
+        Language::VbNet => tree_sitter_vb_dotnet::LANGUAGE.into(),
+        Language::Nix => tree_sitter_nix::LANGUAGE.into(),
+        Language::Prisma => tree_sitter_prisma::LANGUAGE.into(),
+        Language::Graphql => tree_sitter_graphql::LANGUAGE.into(),
+        Language::Proto => tree_sitter_proto::LANGUAGE.into(),
+        Language::Razor => tree_sitter_razor::LANGUAGE.into(),
     }
 }
 
@@ -72,6 +108,24 @@ pub fn grammar_version(language: Language) -> &'static str {
         Language::Matlab => "tree-sitter-matlab 1.3.1",
         Language::GdScript => "tree-sitter-gdscript 6.1.0",
         Language::Bash => "tree-sitter-bash 0.25.1",
+        Language::Lua => "tree-sitter-lua 0.5.0",
+        Language::Haskell => "tree-sitter-haskell 0.24.1",
+        Language::Ocaml => "tree-sitter-ocaml 0.26.0",
+        Language::Elixir => "tree-sitter-elixir 0.3.5",
+        Language::Julia => "tree-sitter-julia 0.23.1",
+        Language::Powershell => "tree-sitter-powershell 0.26.6",
+        Language::FSharp => "tree-sitter-fsharp 0.3.13",
+        Language::Erlang => "tree-sitter-erlang 0.23.0",
+        Language::Pascal => "tree-sitter-pascal 0.10.2",
+        Language::Fortran => "tree-sitter-fortran 0.6.0",
+        Language::CommonLisp => "tree-sitter-commonlisp 0.4.1",
+        Language::Solidity => "tree-sitter-solidity 1.2.13",
+        Language::VbNet => "tree-sitter-vb-dotnet 0.1.0",
+        Language::Nix => "tree-sitter-nix 0.3.0",
+        Language::Prisma => "tree-sitter-prisma 0.2.2",
+        Language::Graphql => "tree-sitter-graphql 0.3.0",
+        Language::Proto => "tree-sitter-proto 0.6.1",
+        Language::Razor => "tree-sitter-razor 0.1.0",
     }
 }
 

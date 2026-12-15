@@ -4,6 +4,7 @@ mod cpp;
 mod csharp;
 mod dart;
 mod gdscript;
+pub(crate) mod generic;
 mod go;
 mod java;
 mod kotlin;
@@ -49,5 +50,23 @@ pub fn parse(language: Language, path: &str, source: &str, tree: &Tree) -> Parse
         Language::Matlab => matlab::parse(language, path, source, tree),
         Language::GdScript => gdscript::parse(language, path, source, tree),
         Language::Bash => bash::parse(language, path, source, tree),
+        Language::Lua
+        | Language::Haskell
+        | Language::Ocaml
+        | Language::Elixir
+        | Language::Julia
+        | Language::Powershell
+        | Language::FSharp
+        | Language::Erlang
+        | Language::Pascal
+        | Language::Fortran
+        | Language::CommonLisp
+        | Language::Solidity
+        | Language::VbNet
+        | Language::Nix
+        | Language::Prisma
+        | Language::Graphql
+        | Language::Proto
+        | Language::Razor => generic::parse(language, path, source, tree),
     }
 }

@@ -35,6 +35,24 @@ tree-sitter-zig = { workspace = true }
 tree-sitter-matlab = { workspace = true }
 tree-sitter-gdscript = { workspace = true }
 tree-sitter-bash = { workspace = true }
+tree-sitter-lua = { workspace = true }
+tree-sitter-haskell = { workspace = true }
+tree-sitter-ocaml = { workspace = true }
+tree-sitter-elixir = { workspace = true }
+tree-sitter-julia = { workspace = true }
+tree-sitter-powershell = { workspace = true }
+tree-sitter-fsharp = { workspace = true }
+tree-sitter-erlang = { workspace = true }
+tree-sitter-pascal = { workspace = true }
+tree-sitter-fortran = { workspace = true }
+tree-sitter-commonlisp = { workspace = true }
+tree-sitter-solidity = { workspace = true }
+tree-sitter-vb-dotnet = { workspace = true }
+tree-sitter-nix = { workspace = true }
+tree-sitter-prisma = { workspace = true }
+tree-sitter-graphql = { workspace = true }
+tree-sitter-proto = { workspace = true }
+tree-sitter-razor = { workspace = true }
 
 [dev-dependencies]
 tempfile = "=3.27.0"
