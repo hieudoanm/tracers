@@ -321,6 +321,17 @@ Track capabilities separately, for example:
 
 Expose those capabilities through a CLI command or analysis metadata.
 
+### Generic adapter
+
+Languages without a dedicated adapter use the shared heuristic adapter
+(`tracers-parser/src/adapters/generic.rs`): tree-sitter node-kind names
+are classified into symbol kinds (functions, types, modules, properties),
+names are recovered from declaration-position nodes, and language-specific
+macro forms (Elixir `def*`, Lisp `defun`-style lists, Nix bindings) are
+handled explicitly. These languages report `symbols=true` but
+`imports`/`calls`/`cross-file=false` in the capability matrix — symbol
+edges are `contains`/`defines` only, never inferred calls.
+
 ### TypeScript
 
 Implement support for:

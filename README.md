@@ -30,7 +30,7 @@ Tracers is a high-performance, multi-language code intelligence and graph analys
 
 ## Features
 
-- **Multi-language support**: 23 languages via Tree-sitter — TypeScript/TSX, JavaScript/JSX, Python, Go, Rust, Kotlin, Swift, Java, C#, PHP, Ruby, C, C++, Dart, Scala, R, Zig, MATLAB, GDScript, Bash, and Markdown (opt-in via `--language markdown`)
+- **Multi-language support**: 40 languages via Tree-sitter — TypeScript/TSX, JavaScript/JSX, Python, Go, Rust, Kotlin, Swift, Java, C#, PHP, Ruby, C, C++, Dart, Scala, R, Zig, MATLAB, GDScript, Bash, Lua, Haskell, OCaml, Elixir, Julia, PowerShell, F#, Erlang, Pascal, Fortran, Common Lisp, Solidity, VB.NET, Nix, Prisma, GraphQL, Protocol Buffers, Razor, and Markdown (opt-in via `--language markdown`)
 - **Framework detection**: Detects React, Vue, Angular, Express, Next.js, NestJS, Svelte, SvelteKit, Nuxt, Hono, tRPC, Prisma, and Drizzle ORM
 - **Interactive Visual Explorer**: Built-in Obsidian-style graph view powered by D3.js & HTML5 Canvas with real-time physics, ego-network hover, search, and filtering
 - **Syntax-level analysis**: Tree-sitter based parsing across all supported languages
@@ -541,7 +541,7 @@ Validate graph integrity: every edge must reference an existing node. Fails if a
 Tracers is organized as a Rust workspace with the following crates:
 
 - **tracers-core**: Core graph model, stable identities, graph validation, and query engine
-- **tracers-parser**: Repository discovery and Tree-sitter syntax extraction across all 23 supported languages
+- **tracers-parser**: Repository discovery and Tree-sitter syntax extraction across all 40 supported languages
 - **tracers-analysis**: Symbol resolution (`resolve/`), graph construction (`graph/`), and incremental caching
 - **tracers-export**: Deterministic JSON and DOT export with schema validation
 - **tracers-cli**: Command-line interface (`cli/`) and embedded Obsidian-style D3 graph template
@@ -550,7 +550,7 @@ The core engine is independent of the visualization layer and does not execute o
 
 ## Language Support
 
-Tracers supports 23 languages. Analysis depth varies by adapter — run
+Tracers supports 40 languages. Analysis depth varies by adapter — run
 `tracers languages` for the live capability matrix. Markdown is opt-in
 (`--language markdown` or `languages = ["markdown"]`) so documentation is
 not indexed by default.
@@ -583,6 +583,33 @@ not indexed by default.
 | Scala    | .scala, .sc                      | Symbols (functions, classes, traits)  |
 | R        | .r, .rmd                         | Symbols (functions)                   |
 | Markdown | .md, .markdown                   | Wiki-link and markdown-link imports   |
+
+### Symbol extraction via the generic adapter
+
+These languages extract symbols (functions, types, modules, properties)
+through the shared heuristic adapter; imports and call edges are not yet
+resolved for them:
+
+| Language         | Extensions                  |
+| ---------------- | --------------------------- |
+| Lua              | .lua                        |
+| Haskell          | .hs, .lhs                   |
+| OCaml            | .ml, .mli                   |
+| Elixir           | .ex, .exs                   |
+| Julia            | .jl                         |
+| PowerShell       | .ps1, .psm1, .psd1          |
+| F#               | .fs, .fsx, .fsi             |
+| Erlang           | .erl, .hrl                  |
+| Pascal           | .pp, .pas, .dpr, .dpk, .lpr |
+| Fortran          | .f, .f90, .f95, .f03, .f08  |
+| Common Lisp      | .lisp, .cl, .lsp, .el       |
+| Solidity         | .sol                        |
+| VB.NET           | .vb                         |
+| Nix              | .nix                        |
+| Prisma           | .prisma                     |
+| GraphQL          | .gql, .graphql              |
+| Protocol Buffers | .proto                      |
+| Razor            | .cshtml, .vbhtml, .razor    |
 
 ### Syntax tree only
 

@@ -45,7 +45,7 @@ change impact — with an Obsidian-style interactive visual explorer.
 
 ## 3. Scope and priorities
 
-- **P0** — Tree-sitter parsing (23 languages), unified graph model,
+- **P0** — Tree-sitter parsing (40 languages), unified graph model,
   CLI analysis/export, D3/canvas visual explorer, framework detection.
 - **P1** — Additional languages, deeper framework semantics.
 
@@ -80,7 +80,7 @@ See [`04-architecture.md`](04-architecture.md) and `docs/spec.md`.
 
 ## 8. Current implementation status
 
-Full crate suite + explorer + landing implemented; 23 languages via
+Full crate suite + explorer + landing implemented; 40 languages via
 Tree-sitter; framework detection; fixtures + schemas in repo.
 
 ## 9. Non-functional requirements

@@ -3,7 +3,7 @@
 Product vision and scope for `tracers`.
 
 - **What it is:** a multi-language code intelligence and graph analysis
-  tool — Tree-sitter parsing across 23 languages produces a unified graph
+  tool — Tree-sitter parsing across 40 languages produces a unified graph
   of symbols, calls, dependencies, and references, viewable in an
   Obsidian-style D3/canvas explorer.
 - **Why it exists:** understand codebase organization, follow call chains,

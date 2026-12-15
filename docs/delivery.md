@@ -133,7 +133,7 @@ The implementation must satisfy these criteria:
 
 1. Tracers builds successfully using the documented stable Rust toolchain.
 2. A user can scan a repository without a mandatory external service.
-3. All ten target languages have functioning syntax adapters.
+3. All supported languages have functioning syntax adapters (primary adapters plus the generic tree-sitter adapter).
 4. Supported declarations, imports, and call expressions are represented in the common graph.
 5. Cross-file dependencies are resolved where the implementation has sufficient information.
 6. Semantic-analysis coverage and limitations are reported honestly.

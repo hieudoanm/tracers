@@ -3,7 +3,7 @@
 | Layer     | Technology                                      |
 | --------- | ----------------------------------------------- |
 | Core      | Rust (Cargo workspace `crates/tracers-*`)       |
-| Parsing   | Tree-sitter (23 languages)                      |
+| Parsing   | Tree-sitter (40 languages)                      |
 | Explorer  | D3.js + HTML5 Canvas                            |
 | CLI       | `tracers-cli` — clap                            |
 | Schema    | `schemas/` graph schema                         |

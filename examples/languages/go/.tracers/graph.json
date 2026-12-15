@@ -6,7 +6,7 @@
     "name": "go",
     "root": "examples/languages/go",
     "fileCount": 4,
-    "languageCount": 23
+    "languageCount": 41
   },
   "analysis": {
     "format": "json",
@@ -15,25 +15,43 @@
     "languages": [
       "bash",
       "c",
+      "common_lisp",
       "cpp",
       "csharp",
       "dart",
+      "elixir",
+      "erlang",
+      "fortran",
+      "fsharp",
       "gdscript",
       "go",
+      "graphql",
+      "haskell",
       "java",
       "javascript",
       "jsx",
+      "julia",
       "kotlin",
+      "lua",
       "matlab",
+      "nix",
+      "ocaml",
+      "pascal",
       "php",
+      "powershell",
+      "prisma",
+      "proto",
       "python",
       "r",
+      "razor",
       "ruby",
       "rust",
       "scala",
+      "solidity",
       "swift",
       "tsx",
       "typescript",
+      "vbnet",
       "zig"
     ]
   },
@@ -125,6 +143,78 @@
     {
       "language": "bash",
       "grammar": "tree-sitter-bash 0.25.1"
+    },
+    {
+      "language": "lua",
+      "grammar": "tree-sitter-lua 0.5.0"
+    },
+    {
+      "language": "haskell",
+      "grammar": "tree-sitter-haskell 0.24.1"
+    },
+    {
+      "language": "ocaml",
+      "grammar": "tree-sitter-ocaml 0.26.0"
+    },
+    {
+      "language": "elixir",
+      "grammar": "tree-sitter-elixir 0.3.5"
+    },
+    {
+      "language": "julia",
+      "grammar": "tree-sitter-julia 0.23.1"
+    },
+    {
+      "language": "powershell",
+      "grammar": "tree-sitter-powershell 0.26.6"
+    },
+    {
+      "language": "fsharp",
+      "grammar": "tree-sitter-fsharp 0.3.13"
+    },
+    {
+      "language": "erlang",
+      "grammar": "tree-sitter-erlang 0.23.0"
+    },
+    {
+      "language": "pascal",
+      "grammar": "tree-sitter-pascal 0.10.2"
+    },
+    {
+      "language": "fortran",
+      "grammar": "tree-sitter-fortran 0.6.0"
+    },
+    {
+      "language": "common_lisp",
+      "grammar": "tree-sitter-commonlisp 0.4.1"
+    },
+    {
+      "language": "solidity",
+      "grammar": "tree-sitter-solidity 1.2.13"
+    },
+    {
+      "language": "vbnet",
+      "grammar": "tree-sitter-vb-dotnet 0.1.0"
+    },
+    {
+      "language": "nix",
+      "grammar": "tree-sitter-nix 0.3.0"
+    },
+    {
+      "language": "prisma",
+      "grammar": "tree-sitter-prisma 0.2.2"
+    },
+    {
+      "language": "graphql",
+      "grammar": "tree-sitter-graphql 0.3.0"
+    },
+    {
+      "language": "proto",
+      "grammar": "tree-sitter-proto 0.6.1"
+    },
+    {
+      "language": "razor",
+      "grammar": "tree-sitter-razor 0.1.0"
     },
     {
       "language": "markdown",

@@ -171,8 +171,13 @@ Each input is namespaced by repository name so identical relative paths in
 different repositories do not collide (`file:repo-a/src/x.py`). Edges that
 were `unresolved` in a single-repo scan get a second-chance resolution pass:
 an unambiguous name match in the merged symbol table retargets the edge and
-marks it `resolved_internal`/`heuristic`. Prints merge counters on stderr;
-`-o/--output` writes the merged document.
+marks it `resolved_internal`/`heuristic`. A second type-aware pass then
+disambiguates same-named symbols: the caller's enclosing type
+(`uses_type`/`inherits`/`implements` anchors, qualified-name owner, and
+repo slug) picks the candidate under the matching type, so `Util.save`
+cross-repo calls resolve to the caller's own `Util` rather than staying
+ambiguous. Prints merge counters on stderr; `-o/--output` writes the
+merged document.
 
 ### `tracers diagnose`
 
@@ -264,6 +269,10 @@ Render a typed Mermaid diagram over the code graph. KIND is one of:
   inter-community dependency direction (topological).
 
 `-o/--output` writes to a file; `--max-nodes` caps rendered nodes.
+`--format html` instead emits a self-contained interactive page: all five
+diagram kinds are available as tabs over the same embedded graph, with
+zoom/pan, symbol filtering, hover inspection, and one-click SVG/PNG
+export. KIND selects the initial tab (default `flowchart`).
 
 ### `tracers docs <DIR> [--symbols graph.json]`
 

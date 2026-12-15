@@ -21,7 +21,7 @@ See `docs/spec.md` for the authoritative design.
 | Crate              | Role                                        |
 | ------------------ | ------------------------------------------- |
 | `tracers-core`     | Shared types, graph model, config           |
-| `tracers-parser`   | Tree-sitter parsing (23 languages)          |
+| `tracers-parser`   | Tree-sitter parsing (40 languages)          |
 | `tracers-analysis` | Call chains, deps, refs, impact, frameworks |
 | `tracers-export`   | Graph export formats                        |
 | `tracers-cli`      | `tracers` binary (clap)                     |

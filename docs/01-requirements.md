@@ -2,7 +2,7 @@
 
 ## Functional requirements
 
-- **FR-1** Parse 23 languages via Tree-sitter (TS/TSX, JS/JSX, Python,
+- **FR-1** Parse 40 languages via Tree-sitter (TS/TSX, JS/JSX, Python,
   Go, Rust, Kotlin, Swift, Java, C#, PHP, Ruby, C, C++, Dart, Scala, R,
   Zig, MATLAB, GDScript, Bash; Markdown opt-in).
 - **FR-2** Build a unified graph of internal structure and relationships.

@@ -2,8 +2,12 @@
 
 Tracers is a high-performance, multi-language code intelligence and graph
 analysis tool written in Rust. It builds a unified graph of a repository's
-symbols, calls, and dependencies for 15 target languages (C, C++, C#, Dart,
-Go, Java, Kotlin, PHP, Python, R, Ruby, Rust, Scala, Swift, TypeScript).
+symbols, calls, and dependencies for 40 languages — 15 primary adapters
+(TypeScript/TSX, JavaScript/JSX, Python, Go, Rust, Kotlin, Swift, Java, C#,
+PHP, Ruby, C, C++, Dart, Scala, R) plus a generic tree-sitter adapter
+covering Zig, MATLAB, GDScript, Bash, Lua, Haskell, OCaml, Elixir, Julia,
+PowerShell, F#, Erlang, Pascal, Fortran, Common Lisp, Solidity, VB.NET,
+Nix, Prisma, GraphQL, Protocol Buffers, Razor, and opt-in Markdown.
 
 The full implementation specification lives in `docs/` — read the relevant
 file before working in that area:

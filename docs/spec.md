@@ -41,7 +41,7 @@ Follow these principles throughout implementation:
 - Implement working functionality rather than producing a design document or placeholder architecture.
 - Prefer simple, maintainable abstractions over unnecessary frameworks.
 - Use Rust for the core engine, graph representation, analysis orchestration, and CLI.
-- Use Tree-sitter for broad, incremental syntax parsing across the ten target languages.
+- Use Tree-sitter for broad, incremental syntax parsing across the supported languages.
 - Use language-specific semantic analysis when syntax alone cannot resolve symbols or function calls.
 - Do not claim that a relationship is resolved when it is only inferred from syntax.
 - Represent unresolved and partially resolved relationships explicitly.
@@ -203,7 +203,7 @@ This is the repository structure. Every crate contains implemented functionality
 - File discovery integration.
 - Language detection.
 - Tree-sitter parser registry.
-- Syntax extraction across 15 languages (TypeScript, Python, Go, Rust, Kotlin, Swift, Java, C#, PHP, Ruby, C, C++, Dart, Scala, R).
+- Syntax extraction across 40 languages — 15 primary adapters plus a generic tree-sitter adapter (see `tracers languages` for the live capability matrix).
 - Source location mapping.
 - Parser diagnostics.
 

@@ -2,7 +2,7 @@
 
 | Feature          | Description                                                              |
 | ---------------- | ------------------------------------------------------------------------ |
-| Multi-language   | 23 languages via Tree-sitter                                             |
+| Multi-language   | 40 languages via Tree-sitter                                             |
 | Framework detect | React/Vue/Angular/Express/Next/Nest/Svelte/Nuxt/Hono/tRPC/Prisma/Drizzle |
 | Call chains      | Function call-chain tracing                                              |
 | Dependencies     | Dependency inspection                                                    |
