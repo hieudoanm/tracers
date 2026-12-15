@@ -214,6 +214,19 @@ fn cross_resolve_unresolved(graph: &mut Graph) -> usize {
             .push(node.id.clone());
     }
 
+    // Incident edge kinds per unresolved target — pass A must not bind a
+    // `calls` edge to a same-named struct (or a `uses_type` edge to a
+    // function); kind filtering mirrors `type_aware_retargets`.
+    let mut incident_kinds: BTreeMap<String, BTreeSet<EdgeKind>> = BTreeMap::new();
+    for edge in graph.edges() {
+        if edge.target.starts_with("unresolved:") {
+            incident_kinds
+                .entry(edge.target.clone())
+                .or_default()
+                .insert(edge.kind);
+        }
+    }
+
     // Decide retargets: unresolved id -> internal id (only unambiguous).
     let mut retarget: BTreeMap<String, String> = BTreeMap::new();
     for (unresolved_id, name) in &unresolved_names {
@@ -235,7 +248,8 @@ fn cross_resolve_unresolved(graph: &mut Graph) -> usize {
             found.sort();
             found.dedup();
         }
-        if found.len() == 1 {
+        if found.len() == 1 && kind_compatible(graph, &found[0], incident_kinds.get(unresolved_id))
+        {
             retarget.insert(unresolved_id.clone(), found[0].clone());
         }
     }
@@ -308,17 +322,17 @@ fn type_aware_retargets(
 ) -> BTreeMap<String, String> {
     const ANCHOR_KINDS: &[EdgeKind] =
         &[EdgeKind::UsesType, EdgeKind::Inherits, EdgeKind::Implements];
-    // unresolved id -> (source node ids, whether every incident edge is a
-    // call). The same-repo fallback below only applies to calls — type
-    // references legitimately cross repository boundaries.
-    let mut sources_of: BTreeMap<String, (Vec<String>, bool)> = BTreeMap::new();
+    // unresolved id -> (source node ids, incident edge kinds). Kind
+    // compatibility below keeps a `uses_type` edge from retargeting to a
+    // same-named function and vice versa.
+    let mut sources_of: BTreeMap<String, (Vec<String>, BTreeSet<EdgeKind>)> = BTreeMap::new();
     for edge in graph.edges() {
         if unresolved_names.contains_key(&edge.target) && !already.contains_key(&edge.target) {
             let entry = sources_of
                 .entry(edge.target.clone())
-                .or_insert_with(|| (Vec::new(), true));
+                .or_insert_with(|| (Vec::new(), BTreeSet::new()));
             entry.0.push(edge.source.clone());
-            entry.1 &= edge.kind == EdgeKind::Calls;
+            entry.1.insert(edge.kind);
         }
     }
     if sources_of.is_empty() {
@@ -344,7 +358,7 @@ fn type_aware_retargets(
     }
 
     let mut retarget = BTreeMap::new();
-    for (unresolved_id, (sources, calls_only)) in &sources_of {
+    for (unresolved_id, (sources, edge_kinds)) in &sources_of {
         let name = unresolved_names
             .get(unresolved_id)
             .cloned()
@@ -353,6 +367,36 @@ fn type_aware_retargets(
         if candidates.is_empty() {
             continue;
         }
+        // Restrict candidates to node kinds compatible with every incident
+        // edge kind; kinds with no mapping (references, depends_on) accept
+        // anything, so an unmapped edge kind disables filtering entirely.
+        let allowed: Option<BTreeSet<NodeKind>> = edge_kinds
+            .iter()
+            .map(edge_target_kinds)
+            .reduce(|acc, kinds| match (acc, kinds) {
+                (Some(acc), Some(kinds)) => Some(acc.union(&kinds).cloned().collect()),
+                _ => None,
+            })
+            .flatten();
+        let candidates: Vec<String> = match &allowed {
+            Some(kinds) => candidates
+                .into_iter()
+                .filter(|id| graph.node(id).is_some_and(|n| kinds.contains(&n.kind)))
+                .collect(),
+            None => candidates,
+        };
+        if candidates.is_empty() {
+            continue;
+        }
+        // Exactly one kind-compatible candidate is unambiguous regardless
+        // of repo — type references legitimately cross repository
+        // boundaries.
+        if candidates.len() == 1 {
+            retarget.insert(unresolved_id.clone(), candidates[0].clone());
+            continue;
+        }
+        // Calls-only heuristic for the same-repo fallback below.
+        let calls_only = edge_kinds.iter().all(|k| *k == EdgeKind::Calls);
         // Gather anchor (slug, qualified, short) type names from every
         // caller. The slug — the `repo/` prefix `namespace_node` puts on
         // `file` — keeps same-named types in different repos distinct.
@@ -481,6 +525,46 @@ fn type_owner(node: &Node) -> Option<(String, String)> {
         .unwrap_or(owner_qn)
         .to_string();
     Some((owner_qn.to_string(), short))
+}
+
+/// True when `node_id`'s kind is acceptable for every incident edge kind.
+/// An empty/missing kind set or any unmapped edge kind accepts everything.
+fn kind_compatible(graph: &Graph, node_id: &str, edge_kinds: Option<&BTreeSet<EdgeKind>>) -> bool {
+    let Some(kinds) = edge_kinds else {
+        return true;
+    };
+    let allowed: Option<BTreeSet<NodeKind>> = kinds
+        .iter()
+        .map(edge_target_kinds)
+        .reduce(|acc, k| match (acc, k) {
+            (Some(acc), Some(k)) => Some(acc.union(&k).cloned().collect()),
+            _ => None,
+        })
+        .flatten();
+    let Some(allowed) = allowed else {
+        return true;
+    };
+    graph
+        .node(node_id)
+        .is_none_or(|n| allowed.contains(&n.kind))
+}
+
+/// Node kinds a retargeted edge of `kind` may legitimately point at.
+/// `None` means "no constraint" — the edge kind carries no type signal
+/// (references, imports of arbitrary modules, …) and any candidate kind
+/// is acceptable.
+fn edge_target_kinds(kind: &EdgeKind) -> Option<BTreeSet<NodeKind>> {
+    use NodeKind::*;
+    let set = |kinds: &[NodeKind]| Some(kinds.iter().copied().collect());
+    match kind {
+        EdgeKind::Calls => set(&[Function, Method, Constructor]),
+        EdgeKind::UsesType | EdgeKind::Inherits | EdgeKind::Implements => set(&[
+            Class, Struct, Interface, Trait, Enum, Type, Module, Namespace,
+        ]),
+        EdgeKind::Imports | EdgeKind::DependsOn => set(&[Module, Package, Namespace, File]),
+        EdgeKind::Overrides | EdgeKind::Defines => set(&[Function, Method]),
+        _ => None,
+    }
 }
 
 fn slugify(name: &str, index: usize) -> String {

@@ -528,3 +528,120 @@ fn merge_type_aware_resolution_disambiguates_same_name_across_repos() {
     assert_eq!(edge.target, "function:repo-a/src/u.py::Util.save");
     assert_eq!(edge.status, ResolutionStatus::ResolvedInternal);
 }
+
+#[test]
+fn merge_retargets_respect_edge_kind_compatibility() {
+    // repo-b defines `User` as both a class and a function. repo-a's
+    // `uses_type` edge must pick the class; a `calls` edge to a name that
+    // only exists as a struct must stay unresolved rather than guess.
+    let mut graph_a = tracers_core::graph::Graph::new();
+    graph_a.add_node(repository_node("repo-a")).unwrap();
+    let order = tracers_core::Node::new("struct:src/o.py::Order", NodeKind::Struct, "Order")
+        .with_file("src/o.py")
+        .with_qualified_name("Order");
+    graph_a.add_node(order).unwrap();
+    graph_a
+        .add_node(tracers_core::Node::new(
+            "unresolved:python:User",
+            NodeKind::Unknown,
+            "User",
+        ))
+        .unwrap();
+    graph_a
+        .add_node(tracers_core::Node::new(
+            "unresolved:python:Helper",
+            NodeKind::Unknown,
+            "Helper",
+        ))
+        .unwrap();
+    let caller = tracers_core::Node::new("function:src/x.py::main", NodeKind::Function, "main")
+        .with_file("src/x.py")
+        .with_qualified_name("main");
+    graph_a.add_node(caller).unwrap();
+    graph_a
+        .add_edge(tracers_core::Edge::new(
+            "struct:src/o.py::Order",
+            "unresolved:python:User",
+            EdgeKind::UsesType,
+            ResolutionStatus::Unresolved,
+            ResolutionOrigin::Syntax,
+        ))
+        .unwrap();
+    graph_a
+        .add_edge(tracers_core::Edge::new(
+            "function:src/x.py::main",
+            "unresolved:python:Helper",
+            EdgeKind::Calls,
+            ResolutionStatus::Unresolved,
+            ResolutionOrigin::Syntax,
+        ))
+        .unwrap();
+    graph_a.finalize();
+
+    let mut graph_b = tracers_core::graph::Graph::new();
+    graph_b.add_node(repository_node("repo-b")).unwrap();
+    let user_class = tracers_core::Node::new("class:src/u.py::User", NodeKind::Class, "User")
+        .with_file("src/u.py")
+        .with_qualified_name("User");
+    graph_b.add_node(user_class).unwrap();
+    let user_fn = tracers_core::Node::new("function:src/u.py::User", NodeKind::Function, "User")
+        .with_file("src/u.py")
+        .with_qualified_name("User");
+    graph_b.add_node(user_fn).unwrap();
+    // `Helper` exists only as a struct — a call edge must not bind to it.
+    let helper_struct =
+        tracers_core::Node::new("struct:src/h.py::Helper", NodeKind::Struct, "Helper")
+            .with_file("src/h.py")
+            .with_qualified_name("Helper");
+    graph_b.add_node(helper_struct).unwrap();
+    graph_b.finalize();
+
+    let docs = vec![
+        export_graph(
+            &graph_a,
+            "repo-a",
+            "/a",
+            &[],
+            None,
+            &[],
+            &[],
+            false,
+            "off",
+            &[],
+        ),
+        export_graph(
+            &graph_b,
+            "repo-b",
+            "/b",
+            &[],
+            None,
+            &[],
+            &[],
+            false,
+            "off",
+            &[],
+        ),
+    ];
+    let result = crate::merge_documents(&docs, None, &[], false).unwrap();
+
+    let type_edge = result
+        .document
+        .edges
+        .iter()
+        .find(|e| e.kind == EdgeKind::UsesType)
+        .expect("uses_type edge survives merge");
+    // Kind filter leaves exactly one candidate: the class, not the function.
+    assert_eq!(type_edge.target, "class:repo-b/src/u.py::User");
+    assert_eq!(type_edge.status, ResolutionStatus::ResolvedInternal);
+
+    let call_edge = result
+        .document
+        .edges
+        .iter()
+        .find(|e| e.kind == EdgeKind::Calls)
+        .expect("calls edge survives merge");
+    // No callable `Helper` exists — stays unresolved rather than binding
+    // to the same-named struct.
+    assert_eq!(call_edge.target, "unresolved:python:Helper");
+    assert_eq!(call_edge.status, ResolutionStatus::Unresolved);
+}
