@@ -59,6 +59,31 @@ impl<'a> Resolver<'a> {
                                 .collect(),
                         );
                     }
+                    // Generic-tier files qualify members (`M.f`, `Util.f`)
+                    // and mark nothing exported, so `mod.f()` lookups miss
+                    // both maps. Fall back to a last-segment match over all
+                    // symbols in the file — callable kinds first.
+                    if target.language.is_generic_tier() {
+                        let mut hits: Vec<SymbolRef> = target
+                            .symbols
+                            .iter()
+                            .filter(|s| {
+                                s.name
+                                    .rsplit(['.', ':', '/'])
+                                    .next()
+                                    .is_some_and(|seg| seg == name)
+                            })
+                            .cloned()
+                            .collect();
+                        if !hits.is_empty() {
+                            let callables: Vec<SymbolRef> =
+                                hits.iter().filter(|s| s.is_callable()).cloned().collect();
+                            if !callables.is_empty() {
+                                hits = callables;
+                            }
+                            return choose(name, hits);
+                        }
+                    }
                 }
                 choose(name, candidates)
             }

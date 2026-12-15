@@ -80,6 +80,10 @@ pub fn tree_sitter_language(language: Language) -> tree_sitter::Language {
         Language::Graphql => tree_sitter_graphql::LANGUAGE.into(),
         Language::Proto => tree_sitter_proto::LANGUAGE.into(),
         Language::Razor => tree_sitter_razor::LANGUAGE.into(),
+        // SQL is hand-parsed by tracers-analysis (no grammar).
+        Language::Sql => {
+            unreachable!("sql parsing does not use a tree-sitter grammar")
+        }
     }
 }
 
@@ -126,6 +130,7 @@ pub fn grammar_version(language: Language) -> &'static str {
         Language::Graphql => "tree-sitter-graphql 0.3.0",
         Language::Proto => "tree-sitter-proto 0.6.1",
         Language::Razor => "tree-sitter-razor 0.1.0",
+        Language::Sql => "n/a",
     }
 }
 
@@ -140,8 +145,8 @@ mod tests {
     #[test]
     fn every_language_builds_a_grammar() {
         for language in Language::ALL {
-            // Markdown is parsed without a grammar (see tree_sitter_language).
-            if language == Language::Markdown {
+            // Markdown and SQL are parsed without a grammar.
+            if matches!(language, Language::Markdown | Language::Sql) {
                 continue;
             }
             let grammar = tree_sitter_language(language);

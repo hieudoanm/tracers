@@ -125,7 +125,7 @@ pub fn capabilities(language: Language, files: usize) -> LanguageCapability {
         | Language::Razor => (
             None,
             &[
-                "Generic tree-sitter adapter: declaration symbols are extracted; imports, calls and cross-file resolution are not implemented.",
+                "Generic tree-sitter adapter: declaration symbols, call sites, import-ish statements and heritage clauses are extracted heuristically; resolution is name-based and best-effort.",
             ],
         ),
         Language::Zig | Language::Bash | Language::Matlab | Language::GdScript => (
@@ -138,22 +138,27 @@ pub fn capabilities(language: Language, files: usize) -> LanguageCapability {
             None,
             &["Wiki-link and markdown-link targets are recorded as imports; no symbols or calls."],
         ),
+        Language::Sql => (
+            None,
+            &[
+                "Line-based schema ingest (tracers docs): CREATE TABLE/TYPE become nodes; foreign keys and column types become edges. No call graph.",
+            ],
+        ),
     };
     // Report what each adapter actually extracts rather than claiming
-    // uniform coverage. Only the primary adapters emit imports and calls;
-    // C-family and scripting adapters are symbol-only; Zig/Bash emit nothing;
+    // uniform coverage. Primary adapters and the generic tier emit imports
+    // and calls; C-family adapters are symbol-only; Zig/Bash emit nothing;
     // Markdown records link targets as imports.
     let (symbol_extraction, import_resolution, call_resolution, cross_file) = match language {
         Language::Zig | Language::Bash | Language::Matlab | Language::GdScript => {
             (false, false, false, false)
         }
         Language::Markdown => (false, true, false, false),
-        Language::C
-        | Language::Cpp
-        | Language::Dart
-        | Language::Scala
-        | Language::R
-        | Language::Lua
+        Language::Sql => (true, false, false, true),
+        Language::C | Language::Cpp | Language::Dart | Language::Scala | Language::R => {
+            (true, false, false, false)
+        }
+        Language::Lua
         | Language::Haskell
         | Language::Ocaml
         | Language::Elixir
@@ -170,7 +175,7 @@ pub fn capabilities(language: Language, files: usize) -> LanguageCapability {
         | Language::Prisma
         | Language::Graphql
         | Language::Proto
-        | Language::Razor => (true, false, false, false),
+        | Language::Razor => (true, true, true, true),
         _ => (true, true, true, true),
     };
     LanguageCapability {

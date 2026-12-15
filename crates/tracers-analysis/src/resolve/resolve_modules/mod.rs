@@ -4,6 +4,7 @@
 //! language, plus Rust-specific module path helpers.
 
 pub mod es;
+pub mod generic;
 pub mod go;
 pub mod kotlin;
 pub mod python;
@@ -37,6 +38,7 @@ impl<'a> ImportContext<'a> {
                     Ok(ModuleRef::External(import.module.clone()))
                 }
             }
+            tracers_parser::ImportKind::Generic => generic::resolve_generic(self, import),
         }
     }
 

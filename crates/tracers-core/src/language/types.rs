@@ -90,6 +90,10 @@ pub enum Language {
     Proto,
     #[serde(rename = "razor")]
     Razor,
+    /// SQL — hand-parsed schema ingest (`tracers docs`), no tree-sitter
+    /// grammar. Not part of `scan` discovery.
+    #[serde(rename = "sql")]
+    Sql,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

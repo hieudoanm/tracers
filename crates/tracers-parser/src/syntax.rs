@@ -46,6 +46,9 @@ pub enum ImportKind {
     Kotlin,
     /// Swift import declaration (modules only).
     Swift,
+    /// Heuristic import extraction for languages without a dedicated
+    /// adapter (generic tree-sitter adapter).
+    Generic,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

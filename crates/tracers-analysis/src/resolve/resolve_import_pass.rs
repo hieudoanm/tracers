@@ -201,6 +201,29 @@ impl<'a> ImportContext<'a> {
                     );
                 }
             }
+            tracers_parser::ImportKind::Generic => {
+                // Generic imports carry no item bindings; alias or the
+                // module's last segment binds the module name.
+                let bind_name = import
+                    .alias
+                    .clone()
+                    .or_else(|| {
+                        import
+                            .module
+                            .rsplit(['/', '.', ':'])
+                            .next()
+                            .map(|s| s.to_string())
+                    })
+                    .unwrap_or_else(|| import.module.clone());
+                if let ModuleRef::File(path) = &module {
+                    bindings.insert(bind_name, Binding::Module(ModuleRef::File(path.clone())));
+                } else if let ModuleRef::External(name) = &module {
+                    bindings.insert(
+                        import.alias.clone().unwrap_or_else(|| bind_name.clone()),
+                        Binding::Module(ModuleRef::External(name.clone())),
+                    );
+                }
+            }
         }
     }
 }

@@ -296,6 +296,42 @@ impl GraphBuilder {
                     }
                 }
             }
+            // Generic-tier module aliases: `Util.double()` / `mod.func()`
+            // where `Util` is a `defmodule`/`module` symbol in another file
+            // rather than an import binding. Look the receiver up in the
+            // global name index, then member-lookup inside its file.
+            if state.language.is_generic_tier() && !cleaned.contains(['.', ':']) {
+                let module_symbols: Vec<_> = index
+                    .by_name
+                    .get(&cleaned)
+                    .map(|syms| {
+                        syms.iter()
+                            .filter(|s| {
+                                matches!(
+                                    s.kind,
+                                    tracers_core::NodeKind::Module
+                                        | tracers_core::NodeKind::Class
+                                        | tracers_core::NodeKind::Struct
+                                )
+                            })
+                            .cloned()
+                            .collect::<Vec<_>>()
+                    })
+                    .unwrap_or_default();
+                if module_symbols.len() == 1 {
+                    let symbol = &module_symbols[0];
+                    let module = ModuleRef::File(symbol.path.clone());
+                    match resolver.resolve_module_member(state, &module, &call.name) {
+                        crate::resolve::Resolution::Internal(member) => {
+                            return CallTarget::Internal(member.node_id);
+                        }
+                        crate::resolve::Resolution::ExternalNode { node_id, .. } => {
+                            return CallTarget::Internal(node_id);
+                        }
+                        _ => {}
+                    }
+                }
+            }
             // `t.Fatalf` in Go test files → `testing.T.Fatalf`.
             if let Some(qualified) =
                 crate::resolve::builtin_calls::go_testing_target(&state.path, &cleaned, &call.name)

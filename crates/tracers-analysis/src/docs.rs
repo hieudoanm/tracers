@@ -20,8 +20,10 @@ use tracers_core::graph::{Graph, repository_node};
 use tracers_core::language::Language;
 use tracers_core::node::{Node, NodeKind};
 
-const DOC_EXTENSIONS: &[&str] = &["md", "markdown", "txt", "rst"];
-const IGNORED_DIRS: &[&str] = &[
+const DOC_EXTENSIONS: &[&str] = &[
+    "md", "markdown", "txt", "rst", "adoc", "asciidoc", "org", "ipynb", "yaml", "yml",
+];
+pub(crate) const IGNORED_DIRS: &[&str] = &[
     ".git",
     ".hg",
     ".svn",
@@ -45,6 +47,9 @@ pub struct DocGraph {
     pub links: usize,
     /// Number of symbol-mention edges emitted (resolved + unresolved).
     pub mentions: usize,
+    /// SQL tables/enums ingested from `.sql` files.
+    pub sql_tables: usize,
+    pub sql_enums: usize,
 }
 
 struct DocFile {
@@ -54,10 +59,13 @@ struct DocFile {
     abs: PathBuf,
     /// Node ID (`document:<rel>`).
     node_id: String,
-    /// Display name: first ATX heading, else the file stem.
+    /// Display name: first heading/title line, else the file stem.
     title: String,
     /// Markdown language for `.md`/`.markdown`, Markdown anyway for text.
     language: Language,
+    /// Source format tag stored in node metadata (`markdown`, `asciidoc`,
+    /// `org`, `ipynb`, `yaml`, `text`).
+    format: &'static str,
 }
 
 /// Recursively collect document files under `root`.
@@ -95,28 +103,110 @@ fn collect_docs(root: &Path) -> Result<Vec<DocFile>> {
                 .unwrap_or(&path)
                 .to_string_lossy()
                 .replace('\\', "/");
-            let content = std::fs::read_to_string(&path).unwrap_or_default();
-            let title = content
-                .lines()
-                .find_map(|line| line.trim().strip_prefix("# ").map(str::trim))
-                .filter(|t| !t.is_empty())
-                .map(str::to_string)
-                .unwrap_or_else(|| {
-                    path.file_stem()
-                        .map(|s| s.to_string_lossy().into_owned())
-                        .unwrap_or_else(|| rel.clone())
-                });
+            let format = match ext.as_str() {
+                "adoc" | "asciidoc" => "asciidoc",
+                "org" => "org",
+                "ipynb" => "ipynb",
+                "yaml" | "yml" => "yaml",
+                "txt" | "rst" => "text",
+                _ => "markdown",
+            };
+            let content = doc_text(&path, &ext);
+            let title = doc_title(&content, format).unwrap_or_else(|| {
+                path.file_stem()
+                    .map(|s| s.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| rel.clone())
+            });
             files.push(DocFile {
                 node_id: format!("document:{rel}"),
                 rel,
                 abs: path,
                 title,
                 language: Language::Markdown,
+                format,
             });
         }
     }
     files.sort_by(|a, b| a.rel.cmp(&b.rel));
     Ok(files)
+}
+
+/// Read a document's text content. Jupyter notebooks (`.ipynb`) are JSON —
+/// markdown cell sources are concatenated so links/mentions inside cells
+/// are visible; code cells contribute their `#` comments as plain text.
+fn doc_text(path: &Path, ext: &str) -> String {
+    let raw = std::fs::read_to_string(path).unwrap_or_default();
+    if ext != "ipynb" {
+        return raw;
+    }
+    let Ok(json) = serde_json::from_str::<serde_json::Value>(&raw) else {
+        return raw;
+    };
+    let mut out = String::new();
+    if let Some(cells) = json.get("cells").and_then(|c| c.as_array()) {
+        for cell in cells {
+            let cell_type = cell.get("cell_type").and_then(|t| t.as_str()).unwrap_or("");
+            if cell_type != "markdown" && cell_type != "code" {
+                continue;
+            }
+            let source = cell
+                .get("source")
+                .cloned()
+                .unwrap_or(serde_json::Value::Null);
+            let text = match &source {
+                serde_json::Value::String(s) => s.clone(),
+                serde_json::Value::Array(lines) => lines
+                    .iter()
+                    .filter_map(|l| l.as_str())
+                    .collect::<Vec<_>>()
+                    .join(""),
+                _ => continue,
+            };
+            if cell_type == "code" {
+                // Only `#` comment lines carry prose.
+                for line in text.lines() {
+                    let t = line.trim_start();
+                    if let Some(rest) = t.strip_prefix('#') {
+                        if !rest.starts_with('#') {
+                            out.push_str(rest);
+                            out.push('\n');
+                        }
+                    }
+                }
+            } else {
+                out.push_str(&text);
+                out.push('\n');
+            }
+        }
+    }
+    out
+}
+
+/// First title-ish line per format: `# ` markdown, `= ` asciidoc,
+/// `#+TITLE:`/`* ` org-mode, `title:`/`name:` yaml, else `# ` anywhere.
+fn doc_title(content: &str, format: &str) -> Option<String> {
+    for line in content.lines() {
+        let t = line.trim();
+        let title = match format {
+            "asciidoc" => t.strip_prefix("= "),
+            "org" => t
+                .strip_prefix("#+TITLE:")
+                .map(str::trim)
+                .or_else(|| t.strip_prefix("* ").map(str::trim)),
+            "yaml" => t
+                .strip_prefix("title:")
+                .or_else(|| t.strip_prefix("name:"))
+                .map(|v| v.trim().trim_matches('"').trim_matches('\'')),
+            _ => t.strip_prefix("# "),
+        };
+        if let Some(t) = title {
+            let t = t.trim();
+            if !t.is_empty() {
+                return Some(t.to_string());
+            }
+        }
+    }
+    None
 }
 
 /// Normalize a relative link target against the document's directory.
@@ -166,17 +256,65 @@ fn extract_links(content: &str) -> Vec<String> {
             }
             i = j;
         }
-        // `[[target]]`
+        // `[[target]]` (Markdown wiki / org-mode); org `[[target][desc]]`
+        // keeps only the target half.
         if bytes[i] == b'[' && i + 1 < bytes.len() && bytes[i + 1] == b'[' {
             if let Some(end) = content[i + 2..].find("]]") {
-                links.push(content[i + 2..i + 2 + end].to_string());
+                let inner = &content[i + 2..i + 2 + end];
+                let target = inner.split("][").next().unwrap_or(inner);
+                links.push(target.to_string());
                 i += 2 + end + 2;
+                continue;
+            }
+        }
+        // AsciiDoc `link:target[label]` / `link:target[]`.
+        if content[i..].starts_with("link:") {
+            let rest = &content[i + 5..];
+            if let Some(end) = rest.find(']') {
+                let target = rest[..end].trim();
+                if !target.is_empty() && !target.contains(char::is_whitespace) {
+                    links.push(target.to_string());
+                }
+                i += 5 + end;
                 continue;
             }
         }
         i += 1;
     }
     links
+}
+
+/// Extract file-path-looking scalars from YAML-ish lines (`key: path`,
+/// `- path`, `key: "path"`). Only used to resolve against the document
+/// set — never emits placeholders.
+fn extract_yaml_file_refs(content: &str) -> Vec<String> {
+    const EXTS: &[&str] = &[
+        "md", "markdown", "adoc", "asciidoc", "org", "txt", "rst", "yaml", "yml", "json", "toml",
+        "ipynb",
+    ];
+    let mut out = Vec::new();
+    for line in content.lines() {
+        let t = line.trim();
+        if t.starts_with('#') {
+            continue;
+        }
+        // Take the scalar after `:` or a leading `- `.
+        let scalar = t
+            .split_once(':')
+            .map(|(_, v)| v.trim())
+            .or_else(|| t.strip_prefix("- ").map(str::trim))
+            .unwrap_or("");
+        let scalar = scalar.trim_matches('"').trim_matches('\'').trim();
+        if scalar.is_empty() || scalar.contains(char::is_whitespace) {
+            continue;
+        }
+        if let Some((_, ext)) = scalar.rsplit_once('.') {
+            if EXTS.contains(&ext.to_lowercase().as_str()) {
+                out.push(scalar.to_string());
+            }
+        }
+    }
+    out
 }
 
 /// Extract backtick-quoted mention candidates: `` `Name` ``, `` `Type.method` ``,
@@ -252,6 +390,20 @@ impl SymbolIndex {
         }
     }
 
+    /// Qualified-only resolution for unquoted prose mentions: exact
+    /// `Type.method`/`module.path` matches, no bare-name fallback (prose
+    /// is too noisy for name guessing).
+    fn resolve_qualified(&self, mention: &str) -> Option<String> {
+        if let Some(id) = self.by_qualified.get(mention) {
+            return Some(id.clone());
+        }
+        let normalized = mention.replace("::", ".");
+        if normalized != mention {
+            return self.by_qualified.get(&normalized).cloned();
+        }
+        None
+    }
+
     /// Resolve a mention to (target_node_id, status).
     fn resolve(&self, mention: &str) -> (String, ResolutionStatus) {
         // Exact qualified-name match first.
@@ -300,6 +452,40 @@ fn looks_like_symbol(mention: &str) -> bool {
         || mention.chars().next().is_some_and(|c| c.is_uppercase())
 }
 
+/// Extract qualified-name tokens from prose (`Graph.stats`, `mod::func`)
+/// — deterministic "semantic-ish" edges without an LLM. Only tokens with
+/// an explicit `.`/`::` separator qualify; callers resolve them against
+/// the qualified-name index and drop misses.
+fn extract_prose_qualified(content: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let flush = |cur: &mut String, out: &mut Vec<String>| {
+        // Trim trailing sentence punctuation (`Graph.stats.`).
+        let tok = cur.trim_end_matches(['.', ':', ',', ';', '!', '?', ')', ']', '"', '\'']);
+        let tok = tok.trim_start_matches(['(', '[', '"', '\'']);
+        let norm = tok.replace("::", ".");
+        let segments: Vec<&str> = norm.split('.').collect();
+        if segments.len() >= 2 {
+            let segments_ok = segments
+                .iter()
+                .all(|s| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'));
+            if segments_ok && tok.len() <= 200 {
+                out.push(tok.to_string());
+            }
+        }
+        cur.clear();
+    };
+    for c in content.chars() {
+        if c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | ':') {
+            cur.push(c);
+        } else {
+            flush(&mut cur, &mut out);
+        }
+    }
+    flush(&mut cur, &mut out);
+    out
+}
+
 fn unresolved_placeholder(mention: &str) -> String {
     let sanitized: String = mention
         .chars()
@@ -339,7 +525,7 @@ pub fn graph_from_docs(root: &Path, symbols: Option<&Graph>) -> Result<DocGraph>
             .with_language(doc.language)
             .with_qualified_name(&doc.rel);
         node.metadata
-            .insert("format".to_string(), "markdown".to_string());
+            .insert("format".to_string(), doc.format.to_string());
         let _ = graph.add_node(node);
         let _ = graph.add_edge(Edge::new(
             &repo_id,
@@ -349,7 +535,12 @@ pub fn graph_from_docs(root: &Path, symbols: Option<&Graph>) -> Result<DocGraph>
             ResolutionOrigin::Syntax,
         ));
 
-        let content = std::fs::read_to_string(&doc.abs).unwrap_or_default();
+        let ext = doc
+            .abs
+            .extension()
+            .map(|e| e.to_string_lossy().to_lowercase())
+            .unwrap_or_default();
+        let content = doc_text(&doc.abs, &ext);
 
         // Doc → doc links.
         for target in extract_links(&content) {
@@ -368,6 +559,27 @@ pub fn graph_from_docs(root: &Path, symbols: Option<&Graph>) -> Result<DocGraph>
                 ResolutionOrigin::Syntax,
             ));
             links += 1;
+        }
+
+        // YAML/config file references (`extends: base.yaml`, `source: a.md`).
+        if doc.format == "yaml" {
+            for target in extract_yaml_file_refs(&content) {
+                let Some(resolved) = resolve_link(&doc.rel, &target) else {
+                    continue;
+                };
+                if !doc_ids.contains(&resolved) {
+                    continue;
+                }
+                let target_id = format!("document:{resolved}");
+                let _ = graph.add_edge(Edge::new(
+                    &doc.node_id,
+                    &target_id,
+                    EdgeKind::References,
+                    ResolutionStatus::ResolvedInternal,
+                    ResolutionOrigin::Syntax,
+                ));
+                links += 1;
+            }
         }
 
         // Symbol mentions (only with a symbol index).
@@ -392,8 +604,32 @@ pub fn graph_from_docs(root: &Path, symbols: Option<&Graph>) -> Result<DocGraph>
                 ));
                 mentions += 1;
             }
+
+            // Unquoted qualified mentions (`Graph.stats` in prose): only
+            // exact qualified-name hits emit edges — prose is too noisy
+            // for bare-name guessing, and misses stay silent rather than
+            // becoming placeholder nodes.
+            for mention in extract_prose_qualified(&content) {
+                if !seen.insert(mention.clone()) {
+                    continue;
+                }
+                if let Some(target) = index.resolve_qualified(&mention) {
+                    let _ = graph.add_edge(Edge::new(
+                        &doc.node_id,
+                        &target,
+                        EdgeKind::References,
+                        ResolutionStatus::ResolvedInternal,
+                        ResolutionOrigin::Heuristic,
+                    ));
+                    mentions += 1;
+                }
+            }
         }
     }
+
+    // SQL schema files (`.sql`) — CREATE TABLE/TYPE nodes with FK and
+    // column-type edges. Same graph so `tracers merge` unifies everything.
+    let (tables, enums) = crate::sql::add_sql_schema(&mut graph, root);
 
     // Placeholder nodes for unresolved/ambiguous mentions.
     for (node_id, kind) in placeholder_kinds {
@@ -407,6 +643,8 @@ pub fn graph_from_docs(root: &Path, symbols: Option<&Graph>) -> Result<DocGraph>
         documents: docs.len(),
         links,
         mentions,
+        sql_tables: tables,
+        sql_enums: enums,
     })
 }
 

@@ -17,6 +17,7 @@ pub mod graph;
 pub mod index;
 pub mod ingest;
 pub mod resolve;
+pub mod sql;
 
 pub use capabilities::{LanguageCapability, all_capabilities, capabilities};
 pub use config::{

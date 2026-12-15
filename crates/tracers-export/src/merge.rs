@@ -240,11 +240,10 @@ fn cross_resolve_unresolved(graph: &mut Graph) -> usize {
         }
     }
 
-    // Pass B: type-aware re-resolution. A bare-name match is ambiguous when
-    // several repos define `save`/`init`/etc. The caller's type context —
-    // its own qualified-name owner plus `uses_type`/`inherits`/
-    // `implements` anchors — disambiguates: `TypeA.save` beats a random
-    // `TypeB.save`.
+    // Pass B: type-aware re-resolution for calls (above) and for
+    // type/reference edges themselves — `uses_type`, `inherits`,
+    // `implements` targets get the same anchor treatment so cross-repo
+    // type references bridge repos, not just calls.
     for (unresolved_id, target) in type_aware_retargets(graph, &unresolved_names, &retarget) {
         retarget.insert(unresolved_id, target);
     }
@@ -309,14 +308,17 @@ fn type_aware_retargets(
 ) -> BTreeMap<String, String> {
     const ANCHOR_KINDS: &[EdgeKind] =
         &[EdgeKind::UsesType, EdgeKind::Inherits, EdgeKind::Implements];
-    // unresolved id -> source node ids pointing at it.
-    let mut sources_of: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    // unresolved id -> (source node ids, whether every incident edge is a
+    // call). The same-repo fallback below only applies to calls — type
+    // references legitimately cross repository boundaries.
+    let mut sources_of: BTreeMap<String, (Vec<String>, bool)> = BTreeMap::new();
     for edge in graph.edges() {
         if unresolved_names.contains_key(&edge.target) && !already.contains_key(&edge.target) {
-            sources_of
+            let entry = sources_of
                 .entry(edge.target.clone())
-                .or_default()
-                .push(edge.source.clone());
+                .or_insert_with(|| (Vec::new(), true));
+            entry.0.push(edge.source.clone());
+            entry.1 &= edge.kind == EdgeKind::Calls;
         }
     }
     if sources_of.is_empty() {
@@ -342,7 +344,7 @@ fn type_aware_retargets(
     }
 
     let mut retarget = BTreeMap::new();
-    for (unresolved_id, sources) in &sources_of {
+    for (unresolved_id, (sources, calls_only)) in &sources_of {
         let name = unresolved_names
             .get(unresolved_id)
             .cloned()
@@ -423,6 +425,41 @@ fn type_aware_retargets(
         }
         if found.len() == 1 {
             retarget.insert(unresolved_id.clone(), found.into_iter().next().unwrap());
+            continue;
+        }
+        // Same-repo fallback (calls only): when the name exists in several
+        // repos and no type anchor matched, the caller's own repository is
+        // the strongest remaining signal — internal calls almost always
+        // stay in-repo. Exactly one same-slug candidate resolves.
+        if !calls_only {
+            continue;
+        }
+        let mut same_repo: BTreeSet<String> = BTreeSet::new();
+        for source_id in sources {
+            let Some(source_node) = graph.node(source_id) else {
+                continue;
+            };
+            let slug = source_node
+                .file
+                .as_deref()
+                .and_then(|f| f.split_once('/').map(|(s, _)| s.to_string()))
+                .unwrap_or_default();
+            for cand_id in &candidates {
+                let Some(cand) = graph.node(cand_id) else {
+                    continue;
+                };
+                let cand_slug = cand
+                    .file
+                    .as_deref()
+                    .and_then(|f| f.split_once('/').map(|(s, _)| s.to_string()))
+                    .unwrap_or_default();
+                if cand_slug == slug {
+                    same_repo.insert(cand_id.clone());
+                }
+            }
+        }
+        if same_repo.len() == 1 {
+            retarget.insert(unresolved_id.clone(), same_repo.into_iter().next().unwrap());
         }
     }
     retarget

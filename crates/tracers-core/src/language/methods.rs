@@ -1,7 +1,7 @@
 use crate::language::types::{Language, LanguageFamily};
 
 impl Language {
-    pub const ALL: [Language; 40] = [
+    pub const ALL: [Language; 41] = [
         Language::TypeScript,
         Language::Tsx,
         Language::JavaScript,
@@ -42,6 +42,7 @@ impl Language {
         Language::Graphql,
         Language::Proto,
         Language::Razor,
+        Language::Sql,
     ];
 
     /// Primary languages listed in the project specification.
@@ -154,8 +155,36 @@ impl Language {
             "graphql" | "gql" => Some(Language::Graphql),
             "proto" | "protobuf" => Some(Language::Proto),
             "razor" | "cshtml" => Some(Language::Razor),
+            "sql" => Some(Language::Sql),
             _ => None,
         }
+    }
+
+    /// Languages handled by the shared heuristic adapter rather than a
+    /// dedicated per-language adapter. Used to scope generic-tier
+    /// resolution fallbacks.
+    pub fn is_generic_tier(self) -> bool {
+        matches!(
+            self,
+            Language::Lua
+                | Language::Haskell
+                | Language::Ocaml
+                | Language::Elixir
+                | Language::Julia
+                | Language::Powershell
+                | Language::FSharp
+                | Language::Erlang
+                | Language::Pascal
+                | Language::Fortran
+                | Language::CommonLisp
+                | Language::Solidity
+                | Language::VbNet
+                | Language::Nix
+                | Language::Prisma
+                | Language::Graphql
+                | Language::Proto
+                | Language::Razor
+        )
     }
 
     /// Canonical lowercase name used in JSON.
@@ -202,6 +231,7 @@ impl Language {
             Language::Graphql => "graphql",
             Language::Proto => "proto",
             Language::Razor => "razor",
+            Language::Sql => "sql",
         }
     }
 
@@ -249,6 +279,7 @@ impl Language {
             Language::Graphql => "GraphQL",
             Language::Proto => "Protocol Buffers",
             Language::Razor => "Razor",
+            Language::Sql => "SQL",
         }
     }
 
@@ -299,7 +330,8 @@ impl Language {
             | Language::Prisma
             | Language::Graphql
             | Language::Proto
-            | Language::Razor => LanguageFamily::Other,
+            | Language::Razor
+            | Language::Sql => LanguageFamily::Other,
         }
     }
 }

@@ -60,6 +60,26 @@ impl<'a> SyntaxBuilder<'a> {
         self.stack.last().copied()
     }
 
+    /// Nearest enclosing type-like symbol on the stack — used by adapters
+    /// that attach heritage clauses which may sit several levels below the
+    /// type declaration.
+    pub(crate) fn enclosing_type(&self) -> Option<u32> {
+        self.stack.iter().rev().copied().find(|id| {
+            self.symbols.iter().any(|s| {
+                s.local_id == *id
+                    && matches!(
+                        s.kind,
+                        NodeKind::Class
+                            | NodeKind::Struct
+                            | NodeKind::Interface
+                            | NodeKind::Trait
+                            | NodeKind::Enum
+                            | NodeKind::Type
+                    )
+            })
+        })
+    }
+
     pub(crate) fn current_symbol(&self) -> Option<&SymbolData> {
         self.stack
             .last()

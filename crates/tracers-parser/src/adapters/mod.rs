@@ -68,5 +68,23 @@ pub fn parse(language: Language, path: &str, source: &str, tree: &Tree) -> Parse
         | Language::Graphql
         | Language::Proto
         | Language::Razor => generic::parse(language, path, source, tree),
+        // SQL has no tree-sitter grammar — it is hand-parsed by
+        // `tracers-analysis::sql` during `tracers docs` ingest. This arm
+        // is unreachable through normal discovery (`.sql` maps to no
+        // parser language); return an empty file defensively.
+        Language::Sql => ParsedFile {
+            path: path.to_string(),
+            language,
+            source_hash: String::new(),
+            module_name: None,
+            symbols: Vec::new(),
+            imports: Vec::new(),
+            calls: Vec::new(),
+            type_refs: Vec::new(),
+            heritage: Vec::new(),
+            locals: Vec::new(),
+            diagnostics: Vec::new(),
+            parse_error_count: 0,
+        },
     }
 }
