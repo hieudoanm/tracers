@@ -784,8 +784,47 @@ fn special_decl(builder: &mut SyntaxBuilder<'_>, node: TsNode<'_>) -> Option<(No
 // ── edge extraction (calls / imports / type refs / heritage) ─────────────
 
 /// Node kinds that denote a call site across the generic grammars.
+/// `call_argument`-style kinds contain "call" but are argument lists,
+/// not call sites — every argument would otherwise emit a phantom call.
 fn is_call_kind(k: &str) -> bool {
-    k.contains("call") || k.contains("invocation") || k == "apply" || k == "application"
+    (k.contains("call") || k.contains("invocation") || k == "apply" || k == "application")
+        && !k.contains("argument")
+        && !k.contains("signature")
+        && !k.contains("type")
+}
+
+/// True when `node` sits inside an attribute/annotation/decorator/directive
+/// argument list (`@default(x)`, `@relation(...)`, GraphQL `@dir(...)`) —
+/// those parens are directive arguments, not function calls. A declaration
+/// kind encountered first means the attribute wraps the whole definition
+/// (decorated functions), so body calls stay live.
+fn in_attribute_context(node: TsNode<'_>) -> bool {
+    let mut current = node.parent();
+    let mut depth = 0;
+    while let Some(ancestor) = current {
+        if depth > 8 {
+            return false;
+        }
+        let k = ancestor.kind().to_ascii_lowercase();
+        if k.contains("declaration")
+            || k.contains("definition")
+            || k.contains("function")
+            || k.contains("method")
+            || k.contains("signature")
+        {
+            return false;
+        }
+        if k.contains("attribute")
+            || k.contains("annotation")
+            || k.contains("decorator")
+            || k.contains("directive")
+        {
+            return true;
+        }
+        current = ancestor.parent();
+        depth += 1;
+    }
+    false
 }
 
 /// Node kinds that denote an import/require/use statement.
@@ -1333,6 +1372,7 @@ fn extract_edges(builder: &mut SyntaxBuilder<'_>, node: TsNode<'_>) {
             })
             .unwrap_or(false);
     let is_call = !parent_is_decl
+        && !in_attribute_context(node)
         && (is_call_kind(&kl) && !kl.contains("declaration") && !kl.contains("definition"))
         || (k == "list_lit" && builder.language == Language::CommonLisp);
     if is_call {
@@ -1562,6 +1602,49 @@ mod tests {
     /// Per-language kind tables must classify declarations precisely and
     /// suppress name/type-reference noise (verified against real grammar
     /// node kinds — see `kind_override`).
+    #[test]
+    fn generic_edges_skip_argument_and_attribute_noise() {
+        let mut parser = SyntaxParser::new().unwrap();
+        // Prisma attribute args (`@default(autoincrement())`, `@relation`)
+        // are directive arguments, not calls.
+        let prisma = "model User {\n  id Int @id @default(autoincrement())\n  posts Post[]\n}\n";
+        let parsed = parser.parse("t.prisma", Language::Prisma, prisma).unwrap();
+        assert!(
+            parsed.calls.is_empty(),
+            "attribute args must not emit calls: {:?}",
+            parsed
+                .calls
+                .iter()
+                .map(|c| c.name.as_str())
+                .collect::<Vec<_>>()
+        );
+        // Solidity: `msg.sender` is field access and `call_argument` nodes
+        // must not become nested calls; `Transfer(...)`/`SafeMath.add`
+        // remain real calls.
+        let sol = "contract T {\n  function transfer(address to, uint256 amount) public returns (bool) {\n    balances[msg.sender] -= amount;\n    emit Transfer(msg.sender, to, amount);\n    return true;\n  }\n}\n";
+        let parsed = parser.parse("t.sol", Language::Solidity, sol).unwrap();
+        let names: Vec<&str> = parsed.calls.iter().map(|c| c.name.as_str()).collect();
+        assert!(
+            !names.contains(&"sender") && !names.contains(&"amount"),
+            "field access/args leaked as calls: {names:?}"
+        );
+        assert!(
+            names
+                .iter()
+                .all(|n| !matches!(*n, "sender" | "amount" | "to")),
+            "field access/args leaked as calls: {names:?}"
+        );
+        // A plain call expression still emits a call edge.
+        let sol2 = "contract T { function f() public { foo(bar); this.baz(1); } }\n";
+        let parsed2 = parser.parse("t2.sol", Language::Solidity, sol2).unwrap();
+        let names2: Vec<&str> = parsed2.calls.iter().map(|c| c.name.as_str()).collect();
+        eprintln!("sol2 calls: {names2:?}");
+        assert!(
+            names2.contains(&"foo") && names2.contains(&"baz"),
+            "real calls missing: {names2:?}"
+        );
+    }
+
     #[test]
     fn generic_kind_tables_classify_precisely() {
         type KindCase<'a> = (Language, &'a str, &'a [(&'a str, NodeKind)], &'a [&'a str]);
