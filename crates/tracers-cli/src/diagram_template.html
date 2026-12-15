@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tracers diagram</title>
+    <script src="https://unpkg.com/d3@7/dist/d3.min.js"></script>
+    <script>
+      if (!window.d3) {
+        document.write(
+          '<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"><\/script>'
+        );
+      }
+    </script>
+    <style>
+      :root {
+        --bg: #0d1117;
+        --panel: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --dim: #8b949e;
+        --accent: #58a6ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          13px/1.4 -apple-system,
+          'SF Mono',
+          Menlo,
+          monospace;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+      header h1 {
+        font-size: 14px;
+        margin: 0 10px 0 0;
+        font-weight: 600;
+      }
+      header h1 span {
+        color: var(--dim);
+        font-weight: 400;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+      }
+      .tabs button {
+        background: transparent;
+        color: var(--dim);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 10px;
+        cursor: pointer;
+        font: inherit;
+      }
+      .tabs button.active {
+        background: var(--accent);
+        color: #04121f;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      .tabs button:hover:not(.active) {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .spacer {
+        flex: 1;
+      }
+      input[type='search'] {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 10px;
+        width: 200px;
+        font: inherit;
+      }
+      button.act {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 10px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button.act:hover {
+        border-color: var(--accent);
+      }
+      #stage {
+        flex: 1;
+        position: relative;
+      }
+      svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #tooltip {
+        position: absolute;
+        display: none;
+        background: #1c2128;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 12px;
+        max-width: 340px;
+        pointer-events: none;
+        z-index: 10;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      }
+      #tooltip .t-name {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      #tooltip .t-meta {
+        color: var(--dim);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      #status {
+        position: absolute;
+        left: 14px;
+        bottom: 10px;
+        color: var(--dim);
+        font-size: 12px;
+        pointer-events: none;
+      }
+      .legend {
+        position: absolute;
+        right: 14px;
+        top: 10px;
+        background: rgba(22, 27, 34, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 12px;
+        max-height: 60%;
+        overflow: auto;
+      }
+      .legend div {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 2px 0;
+      }
+      .legend i {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+      .empty {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dim);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>tracers <span id="subtitle"></span></h1>
+      <div class="tabs" id="tabs"></div>
+      <div class="spacer"></div>
+      <input type="search" id="search" placeholder="filter symbols…" />
+      <button class="act" id="btn-svg">SVG</button>
+      <button class="act" id="btn-png">PNG</button>
+      <button class="act" id="btn-reset">Reset view</button>
+    </header>
+    <div id="stage">
+      <svg id="canvas"></svg>
+      <div id="tooltip"></div>
+      <div id="status"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <script>
+      const DATA = window.__TRACERS_DATA__;
+      const KINDS = ['flowchart', 'class', 'pie', 'mindmap', 'layered'];
+      const KIND_LABEL = {
+        flowchart: 'Flowchart',
+        class: 'Class',
+        pie: 'Pie',
+        mindmap: 'Mindmap',
+        layered: 'Layered'
+      };
+      const EGO_KINDS = new Set([
+        'calls',
+        'imports',
+        'references',
+        'uses_type',
+        'inherits',
+        'implements',
+        'depends_on'
+      ]);
+      const SKIP_KINDS = new Set([
+        'repository',
+        'external_symbol',
+        'framework',
+        'unknown',
+        'file',
+        'module',
+        'package',
+        'namespace'
+      ]);
+      const NODE_COLORS = {
+        function: '#58a6ff',
+        method: '#58a6ff',
+        constructor: '#58a6ff',
+        class: '#bc8cff',
+        struct: '#bc8cff',
+        interface: '#bc8cff',
+        trait: '#bc8cff',
+        enum: '#bc8cff',
+        type: '#bc8cff',
+        module: '#3fb950',
+        package: '#3fb950',
+        namespace: '#3fb950',
+        variable: '#f2cc60',
+        property: '#f2cc60',
+        constant: '#f2cc60',
+        file: '#8b949e',
+        document: '#8b949e',
+        external_symbol: '#da3633',
+        framework: '#f85149',
+        unknown: '#6e7681'
+      };
+      const EDGE_COLORS = {
+        calls: '#58a6ff',
+        imports: '#3fb950',
+        references: '#d29922',
+        uses_type: '#bc8cff',
+        inherits: '#f778ba',
+        implements: '#f778ba',
+        depends_on: '#8b949e',
+        contains: '#30363d',
+        defines: '#79c0ff',
+        overrides: '#f778ba'
+      };
+      const COMMUNITY_PALETTE = [
+        '#58a6ff',
+        '#3fb950',
+        '#f2cc60',
+        '#bc8cff',
+        '#f778ba',
+        '#56d4dd',
+        '#ffa657',
+        '#7ee787',
+        '#d2a8ff',
+        '#79c0ff',
+        '#ff9bce',
+        '#a5d6ff',
+        '#ffd8a8',
+        '#c9d1d9'
+      ];
+
+      const byId = new Map(DATA.nodes.map((n) => [n.id, n]));
+      const nodeIndex = new Map();
+      DATA.nodes.forEach((n, i) => nodeIndex.set(n.id, i));
+      const adj = new Map(); // id -> [{other,kind,dir}]
+      for (const e of DATA.edges) {
+        if (!adj.has(e.source)) adj.set(e.source, []);
+        if (!adj.has(e.target)) adj.set(e.target, []);
+        adj.get(e.source).push({ other: e.target, kind: e.kind, dir: 'out' });
+        adj.get(e.target).push({ other: e.source, kind: e.kind, dir: 'in' });
+      }
+      const commOf = new Map();
+      (DATA.communities || []).forEach((c) =>
+        c.members.forEach((m) => commOf.set(m, c.id))
+      );
+      const commById = new Map((DATA.communities || []).map((c) => [c.id, c]));
+
+      function participates(n) {
+        return n && !SKIP_KINDS.has(n.kind);
+      }
+      function degree(id) {
+        return (adj.get(id) || []).length;
+      }
+      function egoSet(rootId, depth) {
+        const seen = new Set([rootId]);
+        let frontier = [rootId];
+        for (let d = 0; d < depth; d++) {
+          const next = [];
+          for (const id of frontier)
+            for (const e of adj.get(id) || []) {
+              if (!EGO_KINDS.has(e.kind)) continue;
+              if (!seen.has(e.other)) {
+                seen.add(e.other);
+                next.push(e.other);
+              }
+            }
+          frontier = next;
+        }
+        return seen;
+      }
+      function resolveSelector(sel) {
+        if (!sel) return null;
+        if (byId.has(sel)) return byId.get(sel);
+        const qn = DATA.nodes.filter(
+          (n) => n.qualifiedName === sel || n.name === sel
+        );
+        if (qn.length === 1) return qn[0];
+        if (qn.length > 1) return qn[0];
+        // member selector: strip last segment, find enclosing type
+        const head = sel.includes('.')
+          ? sel.slice(0, sel.lastIndexOf('.'))
+          : sel;
+        const types = DATA.nodes.filter(
+          (n) =>
+            ['class', 'struct', 'interface', 'trait', 'enum', 'type'].includes(
+              n.kind
+            ) &&
+            (n.qualifiedName === head || n.name === head)
+        );
+        return types[0] || null;
+      }
+      function selectNodes() {
+        // returns {nodes:[], edges:[], scope:Set|null}
+        const sel = DATA.selector ? resolveSelector(DATA.selector) : null;
+        let ids;
+        if (sel) ids = egoSet(sel.id, 2);
+        else {
+          ids = new Set(DATA.nodes.filter(participates).map((n) => n.id));
+          const ranked = [...ids].sort(
+            (a, b) => degree(b) - degree(a) || a.localeCompare(b)
+          );
+          ids = new Set(ranked.slice(0, DATA.maxNodes || 200));
+        }
+        const nodes = DATA.nodes.filter(
+          (n) => ids.has(n.id) && participates(n)
+        );
+        const edges = DATA.edges.filter(
+          (e) => ids.has(e.source) && ids.has(e.target) && EGO_KINDS.has(e.kind)
+        );
+        return { nodes, edges, scope: ids, sel };
+      }
+      function colorFor(n) {
+        if (n.kind === 'file' || n.kind === 'module')
+          return NODE_COLORS[n.kind];
+        const c = commOf.get(n.id);
+        if (c != null && DATA.communities)
+          return COMMUNITY_PALETTE[c % COMMUNITY_PALETTE.length];
+        return NODE_COLORS[n.kind] || '#8b949e';
+      }
+      function niceNum(n) {
+        return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+      }
+
+      // ---------- shared svg scaffolding ----------
+      const svg = d3.select('#canvas');
+      const stage = document.getElementById('stage');
+      let zoomBehavior,
+        rootG,
+        currentRender = null;
+      function ensureScaffold() {
+        svg.selectAll('*').remove();
+        svg.attr('viewBox', null).attr('preserveAspectRatio', 'xMidYMid meet');
+        rootG = svg.append('g');
+        zoomBehavior = d3
+          .zoom()
+          .scaleExtent([0.05, 8])
+          .on('zoom', (e) => rootG.attr('transform', e.transform));
+        svg.call(zoomBehavior);
+      }
+      function setViewBox(minX, minY, w, h, pad = 40) {
+        svg.attr(
+          'viewBox',
+          `${minX - pad} ${minY - pad} ${w + 2 * pad} ${h + 2 * pad}`
+        );
+      }
+      function wireHover(rootSel) {
+        rootSel
+          .selectAll('.node')
+          .on('mouseover', function (ev, d) {
+            const id = d.id || d.data?.id;
+            if (!id) return;
+            const neigh = new Set([id]);
+            (adj.get(id) || []).forEach((e) => neigh.add(e.other));
+            rootSel
+              .selectAll('.node')
+              .style('opacity', (n2) =>
+                (n2.id || n2.data?.id) === id || neigh.has(n2.id || n2.data?.id)
+                  ? 1
+                  : 0.15
+              );
+            rootSel
+              .selectAll('.edge')
+              .style('opacity', (e2) =>
+                e2.source === id || e2.target === id ? 1 : 0.06
+              );
+            showTip(ev, d);
+          })
+          .on('mousemove', moveTip)
+          .on('mouseout', function () {
+            rootSel.selectAll('.node').style('opacity', 1);
+            rootSel.selectAll('.edge').style('opacity', 0.55);
+            hideTip();
+          });
+      }
+      function showTip(ev, d) {
+        const id = d.id || d.data?.id;
+        const n = byId.get(id);
+        if (!n) return;
+        const t = document.getElementById('tooltip');
+        t.style.display = 'block';
+        t.innerHTML = `<div class="t-name">${esc(n.name)}</div>
+    <div class="t-meta">${esc(n.kind)}${n.file ? ' · ' + esc(n.file) : ''}${n.range ? `:${n.range.start.line + 1}` : ''}${n.qualifiedName ? '<br>' + esc(n.qualifiedName) : ''}</div>`;
+        moveTip(ev);
+      }
+      function moveTip(ev) {
+        const t = document.getElementById('tooltip');
+        t.style.left = ev.clientX + 14 + 'px';
+        t.style.top = ev.clientY + 14 + 'px';
+      }
+      function hideTip() {
+        document.getElementById('tooltip').style.display = 'none';
+      }
+      function esc(s) {
+        return String(s ?? '').replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]
+        );
+      }
+      function legend(entries) {
+        const el = document.getElementById('legend');
+        el.innerHTML = entries
+          .map(
+            ([label, color]) =>
+              `<div><i style="background:${color}"></i>${esc(label)}</div>`
+          )
+          .join('');
+      }
+      function status(s) {
+        document.getElementById('status').textContent = s;
+      }
+
+      // ---------- renderers ----------
+      function renderPie() {
+        const { nodes } = selectNodes();
+        const counts = {};
+        nodes.forEach((n) => (counts[n.kind] = (counts[n.kind] || 0) + 1));
+        const data = Object.entries(counts)
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .slice(0, 20)
+          .map(([k, v]) => ({ kind: k, value: v }));
+        if (!data.length) {
+          status('no nodes');
+          return;
+        }
+        const total = data.reduce((s, d) => s + d.value, 0);
+        const W = 900,
+          H = 560,
+          R = Math.min(W, H) / 2 - 90,
+          cx = W / 2 - 40,
+          cy = H / 2;
+        const pie = d3
+          .pie()
+          .value((d) => d.value)
+          .sort(null)
+          .padAngle(0.01);
+        const arc = d3
+          .arc()
+          .innerRadius(R * 0.55)
+          .outerRadius(R);
+        const g = rootG.append('g').attr('transform', `translate(${cx},${cy})`);
+        const arcs = g
+          .selectAll('path')
+          .data(pie(data))
+          .join('path')
+          .attr('d', arc)
+          .attr('fill', (d) => NODE_COLORS[d.data.kind] || '#8b949e')
+          .attr('stroke', '#0d1117')
+          .style('cursor', 'pointer')
+          .on('mouseover', function (ev, d) {
+            d3.select(this).attr('opacity', 0.8);
+            showTip(ev, { id: null });
+            const t = document.getElementById('tooltip');
+            t.style.display = 'block';
+            t.innerHTML = `<div class="t-name">${d.data.kind}</div><div class="t-meta">${d.data.value} nodes · ${Math.round((d.data.value / total) * 100)}%</div>`;
+            moveTip(ev);
+          })
+          .on('mousemove', moveTip)
+          .on('mouseout', function () {
+            d3.select(this).attr('opacity', 1);
+            hideTip();
+          });
+        g.append('text')
+          .attr('text-anchor', 'middle')
+          .attr('font-size', 26)
+          .attr('fill', '#e6edf3')
+          .text(niceNum(total));
+        g.append('text')
+          .attr('text-anchor', 'middle')
+          .attr('y', 22)
+          .attr('font-size', 12)
+          .attr('fill', '#8b949e')
+          .text('nodes');
+        // legend right
+        const leg = rootG
+          .append('g')
+          .attr('transform', `translate(${cx + R + 40},${cy - R})`);
+        data.forEach((d, i) => {
+          const y = i * 24;
+          leg
+            .append('rect')
+            .attr('x', 0)
+            .attr('y', y - 9)
+            .attr('width', 12)
+            .attr('height', 12)
+            .attr('rx', 2)
+            .attr('fill', NODE_COLORS[d.kind] || '#8b949e');
+          leg
+            .append('text')
+            .attr('x', 18)
+            .attr('y', y)
+            .attr('fill', '#e6edf3')
+            .attr('font-size', 12)
+            .text(`${d.kind} · ${d.value}`);
+        });
+        setViewBox(-R - 60, -R - 40, W + R * 0.4, H);
+        legend(
+          data.map((d) => [
+            `${d.kind} (${d.value})`,
+            NODE_COLORS[d.kind] || '#8b949e'
+          ])
+        );
+        status(`${total} nodes across ${data.length} kinds`);
+      }
+
+      function renderMindmap() {
+        const rootName = DATA.selector
+          ? resolveSelector(DATA.selector)?.name || DATA.selector
+          : DATA.nodes.find((n) => n.kind === 'repository')?.name ||
+            'repository';
+        const comms = (DATA.communities || [])
+          .slice()
+          .sort((a, b) => b.size - a.size || a.id - b.id)
+          .slice(0, 12);
+        // file counts per community
+        const fileCount = new Map();
+        for (const c of comms) {
+          const fc = {};
+          for (const m of c.members) {
+            const n = byId.get(m);
+            if (n && n.file) fc[n.file] = (fc[n.file] || 0) + 1;
+          }
+          fileCount.set(c.id, fc);
+        }
+        const root = {
+          name: rootName,
+          children: comms.map((c) => ({
+            name: c.label,
+            children: Object.entries(fileCount.get(c.id) || {})
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 4)
+              .map(([f]) => ({ name: f.split('/').pop() }))
+          }))
+        };
+        const W = 1200,
+          H = Math.max(500, root.children.length * 70);
+        const tree = d3.tree().nodeSize([26, 240]);
+        const rootNode = d3.hierarchy(root);
+        tree(rootNode);
+        // center vertically
+        let minY = 1e9,
+          maxY = -1e9,
+          minX = 1e9,
+          maxX = -1e9;
+        rootNode.each((d) => {
+          minY = Math.min(minY, d.y);
+          maxY = Math.max(maxY, d.y);
+          minX = Math.min(minX, d.x);
+          maxX = Math.max(maxX, d.x);
+        });
+        const g = rootG.attr(
+          'transform',
+          `translate(${80 - minX},${H / 2 - (minY + maxY) / 2})`
+        );
+        g.append('g')
+          .selectAll('path')
+          .data(rootNode.links())
+          .join('path')
+          .attr('fill', 'none')
+          .attr('stroke', '#30363d')
+          .attr('stroke-width', 1.5)
+          .attr(
+            'd',
+            d3
+              .linkHorizontal()
+              .x((d) => d.y)
+              .y((d) => d.x)
+          );
+        const nodes = g
+          .append('g')
+          .selectAll('g')
+          .data(rootNode.descendants())
+          .join('g')
+          .attr('transform', (d) => `translate(${d.y},${d.x})`);
+        nodes
+          .append('circle')
+          .attr('r', (d) => (d.depth === 0 ? 7 : d.depth === 1 ? 5 : 3))
+          .attr('fill', (d) =>
+            d.depth === 0
+              ? '#e6edf3'
+              : d.depth === 1
+                ? COMMUNITY_PALETTE[
+                    (d.data.name
+                      ? comms.findIndex((c) => c.label === d.data.name)
+                      : 0 + 11) % COMMUNITY_PALETTE.length
+                  ]
+                : '#8b949e'
+          );
+        nodes
+          .append('text')
+          .attr('x', (d) => (d.depth === 0 ? 12 : 10))
+          .attr('dy', '0.31em')
+          .attr('fill', (d) => (d.depth <= 1 ? '#e6edf3' : '#8b949e'))
+          .attr('font-size', (d) => (d.depth === 0 ? 15 : 12))
+          .text((d) => d.data.name);
+        setViewBox(0, 0, W, H);
+        legend(
+          comms
+            .slice(0, 12)
+            .map((c, i) => [
+              c.label,
+              COMMUNITY_PALETTE[i % COMMUNITY_PALETTE.length]
+            ])
+        );
+        status(
+          `${comms.length} communities · ${root.children.reduce((s, c) => s + c.children.length, 0)} top files`
+        );
+      }
+
+      function renderFlowchart() {
+        const { nodes, edges } = selectNodes();
+        if (!nodes.length) {
+          status('no nodes');
+          return;
+        }
+        const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+        const links = edges.map((e) => ({
+          source: e.source,
+          target: e.target,
+          kind: e.kind
+        }));
+        const W = stage.clientWidth || 1200,
+          H = stage.clientHeight || 800;
+        const sim = d3
+          .forceSimulation(nodes)
+          .force(
+            'link',
+            d3
+              .forceLink(links)
+              .id((d) => d.id)
+              .distance(90)
+              .strength(0.5)
+          )
+          .force('charge', d3.forceManyBody().strength(-160).distanceMax(600))
+          .force('center', d3.forceCenter(W / 2, H / 2).strength(0.08))
+          .force('collide', d3.forceCollide(16));
+        const g = rootG;
+        const edgeSel = g
+          .append('g')
+          .selectAll('line')
+          .data(links)
+          .join('line')
+          .attr('class', 'edge')
+          .attr('stroke', (d) => EDGE_COLORS[d.kind] || '#8b949e')
+          .attr('stroke-width', (d) => (d.kind === 'calls' ? 1.4 : 0.8))
+          .attr('stroke-opacity', 0.55);
+        const nodeSel = g
+          .append('g')
+          .selectAll('g')
+          .data(nodes)
+          .join('g')
+          .attr('class', 'node')
+          .call(
+            d3
+              .drag(sim)
+              .on('start', (ev, d) => {
+                if (!ev.active) sim.alphaTarget(0.3).restart();
+                d.fx = ev.x;
+                d.fy = ev.y;
+              })
+              .on('drag', (ev, d) => {
+                d.fx = ev.x;
+                d.fy = ev.y;
+              })
+              .on('end', (ev, d) => {
+                if (!ev.active) sim.alphaTarget(0);
+                d.fx = null;
+                d.fy = null;
+              })
+          );
+        nodeSel
+          .append('circle')
+          .attr('r', (d) => 4 + Math.min(10, Math.sqrt(degree(d.id)) * 1.6))
+          .attr('fill', colorFor)
+          .attr('stroke', '#0d1117')
+          .attr('stroke-width', 1);
+        nodeSel
+          .append('text')
+          .attr('dx', 9)
+          .attr('dy', '0.32em')
+          .attr('font-size', 10)
+          .attr('fill', '#c9d1d9')
+          .attr('pointer-events', 'none')
+          .text((d) =>
+            d.name.length > 28 ? d.name.slice(0, 27) + '…' : d.name
+          );
+        sim.on('tick', () => {
+          edgeSel
+            .attr('x1', (d) => d.source.x)
+            .attr('y1', (d) => d.source.y)
+            .attr('x2', (d) => d.target.x)
+            .attr('y2', (d) => d.target.y);
+          nodeSel.attr('transform', (d) => `translate(${d.x},${d.y})`);
+        });
+        sim.alpha(1).restart();
+        wireHover(g);
+        svg.call(
+          zoomBehavior.transform,
+          d3.zoomIdentity.translate(W / 2, H / 2).scale(1)
+        );
+        // legend: communities present
+        const present = [
+          ...new Set(
+            nodes.map((n) => commOf.get(n.id)).filter((c) => c != null)
+          )
+        ];
+        legend(
+          present.slice(0, 14).map((c) => {
+            const cm = commById.get(c);
+            return [
+              cm ? cm.label : 'community ' + c,
+              COMMUNITY_PALETTE[c % COMMUNITY_PALETTE.length]
+            ];
+          })
+        );
+        status(
+          `${nodes.length} nodes · ${links.length} edges · drag to rearrange`
+        );
+        currentRender = () => {
+          sim.stop();
+        };
+      }
+
+      const TYPE_KINDS = new Set([
+        'class',
+        'struct',
+        'interface',
+        'trait',
+        'enum',
+        'type'
+      ]);
+      function typeOf(n) {
+        if (TYPE_KINDS.has(n.kind)) return n;
+        if (!n.qualifiedName) return null;
+        const head = n.qualifiedName.includes('.')
+          ? n.qualifiedName.slice(0, n.qualifiedName.lastIndexOf('.'))
+          : n.qualifiedName;
+        return (
+          DATA.nodes.find(
+            (t) =>
+              TYPE_KINDS.has(t.kind) &&
+              (t.qualifiedName === head || t.name === head)
+          ) || null
+        );
+      }
+      function classMembers(ty) {
+        const prefix = ty.qualifiedName || ty.name;
+        const memberKinds = new Set([
+          'method',
+          'function',
+          'constructor',
+          'property',
+          'constant',
+          'variable'
+        ]);
+        return DATA.nodes
+          .filter((n) => {
+            if (!memberKinds.has(n.kind) || !n.qualifiedName) return false;
+            if (!n.qualifiedName.startsWith(prefix + '.')) return false;
+            return !n.qualifiedName.slice(prefix.length + 1).includes('.');
+          })
+          .sort((a, b) => a.name.localeCompare(b.name));
+      }
+      function renderClass() {
+        const n = DATA.selector ? resolveSelector(DATA.selector) : null;
+        if (!n) {
+          status(
+            'class diagram needs a type selector — reopen with `tracers diagram class <Type>`'
+          );
+          document.getElementById('legend').innerHTML = '';
+          return;
+        }
+        const ty = typeOf(n);
+        if (!ty) {
+          status(`\`${n.name}\` is not a type`);
+          return;
+        }
+        const members = classMembers(ty);
+        // heritage neighbors
+        const relEdges = DATA.edges.filter(
+          (e) =>
+            ['inherits', 'implements', 'overrides'].includes(e.kind) &&
+            (e.source === ty.id ||
+              e.target === ty.id ||
+              members.some((m) => m.id === e.source || m.id === e.target))
+        );
+        const relTypes = new Map();
+        for (const e of relEdges) {
+          for (const end of [e.source, e.target]) {
+            if (end !== ty.id && !members.some((m) => m.id === end)) {
+              const t = byId.get(end);
+              if (t && TYPE_KINDS.has(t.kind)) relTypes.set(t.id, t);
+            }
+          }
+        }
+        const boxes = [ty, ...relTypes.values()];
+        const ROW = 16,
+          HEAD = 30,
+          PAD = 12;
+        // measure member text width
+        function boxSize(t) {
+          const ms = t.id === ty.id ? members : [];
+          const rows = Math.min(ms.length, 24) + (ms.length > 24 ? 1 : 0);
+          const titleW = t.name.length * 8 + PAD * 2;
+          const memW =
+            Math.max(
+              titleW,
+              ...ms.slice(0, 24).map((m) => (m.name.length + 4) * 7)
+            ) +
+            PAD * 2;
+          return {
+            w: Math.min(460, Math.max(180, memW)),
+            h: HEAD + rows * ROW + PAD
+          };
+        }
+        const sizes = new Map(boxes.map((b) => [b.id, boxSize(b)]));
+        const GAP = 140;
+        let x = 60;
+        const pos = new Map();
+        // ty left, relatives right stacked
+        pos.set(ty.id, { x, y: 60 });
+        let ry = 60;
+        for (const t of relTypes.values()) {
+          pos.set(t.id, { x: x + sizes.get(ty.id).w + GAP, y: ry });
+          ry += sizes.get(t.id).h + 40;
+        }
+        const totalH = Math.max(sizes.get(ty.id).h, ry) + 120;
+        const totalW =
+          x +
+          sizes.get(ty.id).w +
+          GAP +
+          Math.max(...[...sizes.values()].map((s) => s.w), 200) +
+          80;
+        const g = rootG;
+        const edgeSel = g
+          .append('g')
+          .selectAll('path')
+          .data(relEdges)
+          .join('path')
+          .attr('fill', 'none')
+          .attr('stroke', '#f778ba')
+          .attr('stroke-width', 1.4)
+          .attr('marker-end', 'url(#arr)');
+        // defs marker
+        const defs = g.append('defs');
+        defs
+          .append('marker')
+          .attr('id', 'arr')
+          .attr('viewBox', '0 -5 10 10')
+          .attr('refX', 9)
+          .attr('refY', 0)
+          .attr('markerWidth', 7)
+          .attr('markerHeight', 7)
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M0,-5L10,0L0,5')
+          .attr('fill', '#f778ba');
+        function drawBox(b) {
+          const p = pos.get(b.id),
+            s = sizes.get(b.id),
+            isTy = b.id === ty.id;
+          const grp = g
+            .append('g')
+            .attr('class', 'node')
+            .attr('transform', `translate(${p.x},${p.y})`);
+          grp
+            .append('rect')
+            .attr('width', s.w)
+            .attr('height', s.h)
+            .attr('rx', 8)
+            .attr('fill', '#161b22')
+            .attr('stroke', isTy ? '#58a6ff' : '#bc8cff')
+            .attr('stroke-width', isTy ? 2 : 1.4);
+          grp
+            .append('rect')
+            .attr('width', s.w)
+            .attr('height', HEAD)
+            .attr('rx', 8)
+            .attr('fill', isTy ? '#1f3a5f' : '#2d2145');
+          grp
+            .append('text')
+            .attr('x', PAD)
+            .attr('y', HEAD / 2 + 4)
+            .attr('fill', '#e6edf3')
+            .attr('font-weight', 600)
+            .attr('font-size', 13)
+            .text(`${b.name} ${isTy ? '' : '(' + b.kind + ')'}`);
+          if (isTy) {
+            const ms = members.slice(0, 24);
+            const tg = grp
+              .append('g')
+              .attr('transform', `translate(${PAD},${HEAD})`);
+            ms.forEach((m, i) => {
+              const callable = ['method', 'function', 'constructor'].includes(
+                m.kind
+              );
+              tg.append('text')
+                .attr('x', 0)
+                .attr('y', i * ROW + 11)
+                .attr('font-size', 11)
+                .attr('fill', callable ? '#79c0ff' : '#f2cc60')
+                .text(
+                  `${callable ? '⚙ ' : '◆ '}${m.name}${callable ? '()' : ''}`
+                );
+            });
+            if (members.length > 24)
+              tg.append('text')
+                .attr('x', 0)
+                .attr('y', 24 * ROW + 11)
+                .attr('font-size', 10)
+                .attr('fill', '#8b949e')
+                .text(`… ${members.length - 24} more`);
+          }
+          wireHover(grp);
+        }
+        boxes.forEach(drawBox);
+        // route edges box-edge to box-edge with labels
+        edgeSel.each(function (e) {
+          const s = byId.get(e.source),
+            t = byId.get(e.target);
+          const ps = pos.get(s?.id),
+            pt = pos.get(t?.id);
+          if (!ps || !pt) {
+            d3.select(this).remove();
+            return;
+          }
+          const ss = sizes.get(s.id),
+            st = sizes.get(t.id);
+          const x1 = ps.x + ss.w,
+            y1 = ps.y + ss.h / 2,
+            x2 = pt.x,
+            y2 = pt.y + st.h / 2;
+          const mx = (x1 + x2) / 2;
+          const rel =
+            e.kind === 'implements'
+              ? '«realize»'
+              : e.kind === 'overrides'
+                ? '«override»'
+                : '«extend»';
+          d3.select(this).attr(
+            'd',
+            `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`
+          );
+          g.append('text')
+            .attr('x', mx)
+            .attr('y', (y1 + y2) / 2 - 6)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 10)
+            .attr('fill', '#f778ba')
+            .text(rel);
+        });
+        setViewBox(0, 0, totalW, totalH);
+        legend([
+          [ty.name + ' (' + members.length + ' members)', '#58a6ff'],
+          ['related type', '#bc8cff'],
+          ['heritage', '#f778ba']
+        ]);
+        status(
+          `${ty.name}: ${members.length} members, ${relEdges.length} heritage edges`
+        );
+      }
+
+      function renderLayered() {
+        const detected = DATA.communities || [];
+        if (!detected.length) {
+          status('no communities detected');
+          return;
+        }
+        const commOfMap = new Map();
+        detected.forEach((c) =>
+          c.members.forEach((m) => commOfMap.set(m, c.id))
+        );
+        const weights = new Map();
+        for (const e of DATA.edges) {
+          if (
+            !['calls', 'imports', 'references', 'depends_on'].includes(e.kind)
+          )
+            continue;
+          const a = commOfMap.get(e.source),
+            b = commOfMap.get(e.target);
+          if (a == null || b == null || a === b) continue;
+          const k = a + '→' + b;
+          weights.set(k, (weights.get(k) || 0) + 1);
+        }
+        const indeg = new Map(detected.map((c) => [c.id, 0]));
+        const adjC = new Map();
+        for (const k of weights.keys()) {
+          const [a, b] = k.split('→').map(Number);
+          if (!adjC.has(a)) adjC.set(a, new Set());
+          adjC.get(a).add(b);
+          indeg.set(b, (indeg.get(b) || 0) + 1);
+        }
+        const ready = detected
+          .filter((c) => indeg.get(c.id) === 0)
+          .map((c) => c.id)
+          .sort(
+            (a, b) =>
+              (commById.get(b)?.size || 0) - (commById.get(a)?.size || 0) ||
+              a - b
+          );
+        const order = [];
+        const ind2 = new Map(indeg);
+        while (ready.length) {
+          const id = ready.shift();
+          order.push(id);
+          for (const t of adjC.get(id) || []) {
+            ind2.set(t, ind2.get(t) - 1);
+            if (ind2.get(t) === 0) {
+              ready.push(t);
+              ready.sort(
+                (a, b) =>
+                  (commById.get(b)?.size || 0) - (commById.get(a)?.size || 0) ||
+                  a - b
+              );
+            }
+          }
+        }
+        for (const c of detected) if (!order.includes(c.id)) order.push(c.id);
+        const cols = order.slice(0, 15);
+        const COL_W = 300,
+          ROW_H = 90,
+          PAD = 30;
+        const commNodes = new Map();
+        cols.forEach((cid, i) => {
+          const c = commById.get(cid);
+          if (!c) return;
+          const members = c.members
+            .map((m) => byId.get(m))
+            .filter(participates)
+            .slice(0, 24);
+          commNodes.set(cid, {
+            c,
+            members,
+            x: i * (COL_W + 60) + PAD,
+            y: PAD,
+            w: COL_W,
+            h: Math.max(80, members.length * 15 + 70)
+          });
+        });
+        const maxH = Math.max(
+          ...[...commNodes.values()].map((n) => n.h + 2 * PAD),
+          400
+        );
+        const totalW = cols.length * (COL_W + 60) + PAD * 2;
+        const g = rootG;
+        // community boxes
+        const boxes = g
+          .append('g')
+          .selectAll('g')
+          .data([...commNodes.values()])
+          .join('g')
+          .attr('class', 'node')
+          .attr('transform', (d) => `translate(${d.x},${d.y})`);
+        boxes
+          .append('rect')
+          .attr('width', (d) => d.w)
+          .attr('height', (d) => d.h)
+          .attr('rx', 10)
+          .attr('fill', '#161b22')
+          .attr(
+            'stroke',
+            (d) => COMMUNITY_PALETTE[d.c.id % COMMUNITY_PALETTE.length]
+          )
+          .attr('stroke-width', 1.5);
+        boxes
+          .append('text')
+          .attr('x', 10)
+          .attr('y', 20)
+          .attr('font-size', 12)
+          .attr('font-weight', 600)
+          .attr('fill', '#e6edf3')
+          .text((d) => `${d.c.label} · ${d.c.size}`);
+        boxes
+          .append('text')
+          .attr('x', 10)
+          .attr('y', 36)
+          .attr('font-size', 10)
+          .attr('fill', '#8b949e')
+          .text((d) => `${d.members.length} shown of ${d.c.size} members`);
+        boxes
+          .append('g')
+          .selectAll('text')
+          .data((d) => d.members.slice(0, 20))
+          .join('text')
+          .attr('x', 10)
+          .attr('y', (d, i) => 52 + i * 15)
+          .attr('font-size', 10)
+          .attr('fill', '#c9d1d9')
+          .text((d) =>
+            d.name.length > 30 ? d.name.slice(0, 29) + '…' : d.name
+          );
+        wireHover(boxes);
+        // inter-community edges
+        const edgeData = [];
+        for (const [k, cnt] of weights) {
+          const [a, b] = k.split('→').map(Number);
+          const na = commNodes.get(a),
+            nb = commNodes.get(b);
+          if (na && nb) edgeData.push({ a, b, cnt, na, nb });
+        }
+        const eSel = g
+          .append('g')
+          .selectAll('path')
+          .data(edgeData)
+          .join('path')
+          .attr('fill', 'none')
+          .attr('stroke', '#58a6ff')
+          .attr('stroke-width', 1)
+          .attr('stroke-opacity', 0.4)
+          .attr('marker-end', 'url(#arrL)');
+        const defs = g.append('defs');
+        defs
+          .append('marker')
+          .attr('id', 'arrL')
+          .attr('viewBox', '0 -5 10 10')
+          .attr('refX', 9)
+          .attr('refY', 0)
+          .attr('markerWidth', 6)
+          .attr('markerHeight', 6)
+          .attr('orient', 'auto')
+          .append('path')
+          .attr('d', 'M0,-5L10,0L0,5')
+          .attr('fill', '#58a6ff');
+        eSel.each(function (d) {
+          const x1 = d.na.x + d.na.w,
+            y1 = d.na.y + d.na.h / 2,
+            x2 = d.nb.x,
+            y2 = d.nb.y + d.nb.h / 2,
+            mx = (x1 + x2) / 2;
+          d3.select(this).attr(
+            'd',
+            `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`
+          );
+          g.append('text')
+            .attr('x', mx)
+            .attr('y', (y1 + y2) / 2 - 5)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 9)
+            .attr('fill', '#8b949e')
+            .text(d.cnt > 1 ? d.cnt : '');
+        });
+        // column order labels
+        cols.forEach((cid, i) => {
+          g.append('text')
+            .attr('x', PAD + i * (COL_W + 60) + COL_W / 2)
+            .attr('y', PAD - 10)
+            .attr('text-anchor', 'middle')
+            .attr('font-size', 10)
+            .attr('fill', '#6e7681')
+            .text(`layer ${i + 1}`);
+        });
+        setViewBox(0, 0, totalW, maxH + PAD * 2 + 30);
+        legend(
+          cols.slice(0, 14).map((cid) => {
+            const c = commById.get(cid);
+            return [
+              c ? c.label : '?',
+              COMMUNITY_PALETTE[cid % COMMUNITY_PALETTE.length]
+            ];
+          })
+        );
+        status(
+          `${cols.length} community layers · ${edgeData.length} inter-layer edges`
+        );
+      }
+
+      const RENDER = {
+        flowchart: renderFlowchart,
+        class: renderClass,
+        pie: renderPie,
+        mindmap: renderMindmap,
+        layered: renderLayered
+      };
+      let currentKind =
+        DATA.kind && RENDER[DATA.kind] ? DATA.kind : 'flowchart';
+      function render(kind) {
+        if (currentRender) {
+          try {
+            currentRender();
+          } catch (e) {}
+        }
+        currentRender = null;
+        currentKind = kind || currentKind;
+        document
+          .querySelectorAll('#tabs button')
+          .forEach((b) =>
+            b.classList.toggle('active', b.dataset.kind === currentKind)
+          );
+        ensureScaffold();
+        legend([]);
+        status('');
+        document.getElementById('tooltip').style.display = 'none';
+        RENDER[currentKind]();
+      }
+      // tabs
+      const tabs = document.getElementById('tabs');
+      KINDS.forEach((k) => {
+        const b = document.createElement('button');
+        b.textContent = KIND_LABEL[k];
+        b.dataset.kind = k;
+        b.onclick = () => render(k);
+        tabs.appendChild(b);
+      });
+      document.getElementById('subtitle').textContent =
+        (DATA.repository ? DATA.repository + ' · ' : '') +
+        (DATA.selector
+          ? `scope: ${DATA.selector}`
+          : `${DATA.nodes.length} nodes`);
+      document.getElementById('search').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        if (!q) {
+          svg.selectAll('.node').style('opacity', 1);
+          return;
+        }
+        svg.selectAll('.node').style('opacity', function () {
+          const d = d3.select(this).datum();
+          const id = d.id || d.data?.id;
+          const n = id ? byId.get(id) : null;
+          const name = (n ? n.name : d.name || d.c?.label || '').toLowerCase();
+          return name.includes(q) ? 1 : 0.12;
+        });
+      });
+      document.getElementById('btn-reset').onclick = () => {
+        svg
+          .transition()
+          .duration(300)
+          .call(zoomBehavior.transform, d3.zoomIdentity);
+      };
+      function serializeSvg() {
+        const clone = svg.node().cloneNode(true);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        clone.setAttribute('width', '1600');
+        clone.setAttribute('height', '1000');
+        const vb = svg.attr('viewBox');
+        if (vb) {
+          const p = vb.split(/\s+/).map(Number);
+          clone.setAttribute('viewBox', vb);
+          clone.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        }
+        clone.querySelectorAll('.node').forEach((n) => (n.style.opacity = 1));
+        clone
+          .querySelectorAll('.edge')
+          .forEach((n) => (n.style.opacity = 0.55));
+        return new XMLSerializer().serializeToString(clone);
+      }
+      document.getElementById('btn-svg').onclick = () => {
+        const blob = new Blob([serializeSvg()], { type: 'image/svg+xml' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'diagram.svg';
+        a.click();
+      };
+      document.getElementById('btn-png').onclick = () => {
+        const svgStr = serializeSvg();
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 3200;
+          c.height = 2000;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#0d1117';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob((b) => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(b);
+            a.download = 'diagram.png';
+            a.click();
+          });
+        };
+        img.src =
+          'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      };
+      render(currentKind);
+    </script>
+  </body>
+</html>

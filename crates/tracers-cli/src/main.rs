@@ -284,6 +284,7 @@ fn run() -> Result<()> {
             path,
             graph,
             max_nodes,
+            format,
             output,
         } => crate::cli::diagram::cmd_diagram(
             &kind,
@@ -292,6 +293,7 @@ fn run() -> Result<()> {
             graph.as_deref(),
             output.as_deref(),
             max_nodes,
+            &format,
         ),
         Commands::Docs {
             dir,

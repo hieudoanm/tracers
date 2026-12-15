@@ -663,6 +663,35 @@ fn diagram_class_renders_type() {
 }
 
 #[test]
+fn diagram_html_embeds_graph_and_all_kinds() {
+    let graph = examples_dir()
+        .join("typescript")
+        .join(".tracers")
+        .join("graph.json");
+    let output = run_tracers(&[
+        "diagram",
+        "layered",
+        "--graph",
+        graph.to_str().unwrap(),
+        "--format",
+        "html",
+        "--max-nodes",
+        "50",
+    ]);
+    assert!(
+        output.contains("__TRACERS_DATA__"),
+        "missing data injection"
+    );
+    for kind in ["flowchart", "class", "pie", "mindmap", "layered"] {
+        assert!(
+            output.contains(&format!("\"{kind}\"")),
+            "missing kind {kind}"
+        );
+    }
+    assert!(output.contains("btn-png"), "missing PNG export");
+}
+
+#[test]
 fn docs_ingests_markdown_with_symbol_mentions() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(

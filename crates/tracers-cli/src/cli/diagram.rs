@@ -13,9 +13,10 @@ use tracers_core::graph::communities;
 use tracers_core::{EdgeKind, Graph, Node, NodeKind};
 
 use crate::cli::queries::resolve_target;
-use crate::cli::scan::load_or_build_graph;
+use crate::cli::scan::{graph_html, load_or_build_graph};
 
 const EGO_DEPTH: usize = 2;
+const DIAGRAM_TEMPLATE: &str = include_str!("../diagram_template.html");
 
 /// Diagram kinds that take part in renderers (anchors and placeholders
 /// excluded).
@@ -40,8 +41,15 @@ pub(crate) fn cmd_diagram(
     graph_file: Option<&Path>,
     output: Option<&Path>,
     max_nodes: usize,
+    format: &str,
 ) -> Result<()> {
     let graph = load_or_build_graph(path, graph_file)?.graph;
+    if format == "html" {
+        return html_diagram(&graph, kind, selector, path, output, max_nodes);
+    }
+    if format != "mermaid" {
+        bail!("unknown format `{format}` (expected mermaid or html)");
+    }
     let mermaid = match kind {
         "flowchart" => flowchart(&graph, selector, path, max_nodes)?,
         "class" => {
@@ -65,6 +73,75 @@ pub(crate) fn cmd_diagram(
             eprintln!("Wrote {kind} diagram to {}", path.display());
         }
         None => print!("{mermaid}"),
+    }
+    Ok(())
+}
+
+/// Embed the graph plus precomputed communities into the interactive HTML
+/// diagram page. The page renders every diagram kind client-side, so the
+/// requested KIND only selects the initial tab.
+fn html_diagram(
+    graph: &Graph,
+    kind: &str,
+    selector: Option<&str>,
+    path: &Path,
+    output: Option<&Path>,
+    max_nodes: usize,
+) -> Result<()> {
+    if !matches!(kind, "flowchart" | "class" | "pie" | "mindmap" | "layered") {
+        bail!(
+            "unknown diagram kind `{kind}` (expected flowchart, class, pie, mindmap, or layered)"
+        );
+    }
+    let detected = communities::detect(graph);
+    let communities: Vec<serde_json::Value> = detected
+        .iter()
+        .map(|c| {
+            serde_json::json!({
+                "id": c.id,
+                "label": c.label,
+                "size": c.size,
+                "members": c.members,
+            })
+        })
+        .collect();
+    let nodes: Vec<serde_json::Value> = graph
+        .nodes()
+        .iter()
+        .map(|n| serde_json::to_value(n).unwrap_or(serde_json::Value::Null))
+        .collect();
+    // Strip `sites` (source ranges) — the diagram only needs topology, and
+    // they dominate payload size on large graphs.
+    let edges: Vec<serde_json::Value> = graph
+        .edges()
+        .iter()
+        .map(|e| {
+            serde_json::json!({
+                "source": e.source,
+                "target": e.target,
+                "kind": e.kind.as_str(),
+                "status": e.status,
+            })
+        })
+        .collect();
+    let payload = serde_json::json!({
+        "kind": kind,
+        "selector": selector,
+        "maxNodes": max_nodes,
+        "repository": path.file_name().map(|n| n.to_string_lossy().to_string()),
+        "nodes": nodes,
+        "edges": edges,
+        "communities": communities,
+    });
+    let json = serde_json::to_string(&payload).context("failed to serialize diagram data")?;
+    let html = graph_html(DIAGRAM_TEMPLATE, &json);
+    match output {
+        Some(path) => {
+            std::fs::write(path, &html)
+                .with_context(|| format!("failed to write {}", path.display()))?;
+            eprintln!("Wrote {kind} diagram (html) to {}", path.display());
+        }
+        None => print!("{html}"),
     }
     Ok(())
 }

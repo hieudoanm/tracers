@@ -346,7 +346,9 @@ pub enum Commands {
         #[arg(short = 'o', long)]
         output: Option<PathBuf>,
     },
-    /// Render a typed Mermaid diagram over the code graph.
+    /// Render a typed diagram over the code graph — Mermaid text by
+    /// default, or a self-contained interactive HTML page with
+    /// `--format html`.
     ///
     /// KIND is one of: `flowchart` (community-grouped overview, or a
     /// symbol's neighborhood when SYMBOL is given), `class` (type members
@@ -372,6 +374,11 @@ pub enum Commands {
         /// Maximum rendered nodes.
         #[arg(long, default_value = "200")]
         max_nodes: usize,
+
+        /// Output format: `mermaid` (text) or `html` (interactive page with
+        /// all diagram kinds, zoom, and SVG/PNG export).
+        #[arg(long, default_value = "mermaid")]
+        format: String,
 
         /// Write the diagram to PATH instead of stdout.
         #[arg(short = 'o', long)]
