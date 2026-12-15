@@ -216,12 +216,26 @@ pub fn resolve_imports(index: &mut RepositoryIndex) -> ImportPass {
     // be invisible to earlier files (`use chess_core::Position` → lib.rs
     // `pub use position::Position`). Round 1 only warms the export maps;
     // its edges/diagnostics are discarded.
-    for round in 0..2 {
-        if round == 1 {
+    // Re-export chains (`pub use a::X` → `pub use b::X` → struct) resolve
+    // one hop per round, and file order is alphabetical — a consumer crate
+    // can sort before its producer (`tracers-cli` < `tracers-core`), so a
+    // fixed two rounds leaves late bindings stale. Iterate to a fixpoint:
+    // stop once no file's export map grew during a round.
+    for round in 0..10 {
+        if round > 0 {
             pass.edges.clear();
             pass.diagnostics.clear();
             pass.package_pairs.clear();
         }
+        let exports_before: Vec<(String, BTreeMap<String, Vec<String>>)> = paths
+            .iter()
+            .filter_map(|path| {
+                index
+                    .files
+                    .get(path)
+                    .map(|state| (path.clone(), state.exports.clone()))
+            })
+            .collect();
         for path in &paths {
             let Some(state) = index.files.get(path) else {
                 continue;
@@ -254,6 +268,15 @@ pub fn resolve_imports(index: &mut RepositoryIndex) -> ImportPass {
                     ids.dedup();
                 }
             }
+        }
+        let converged = exports_before.iter().all(|(path, before)| {
+            index
+                .files
+                .get(path)
+                .is_some_and(|state| &state.exports == before)
+        });
+        if converged {
+            break;
         }
     }
     pass.diagnostics

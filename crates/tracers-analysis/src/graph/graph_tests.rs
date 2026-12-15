@@ -240,3 +240,107 @@ fn rust_wildcard_reexport_chain_resolves() {
         "unexpected unresolved edges: {unresolved:?}"
     );
 }
+
+fn call_status(
+    graph: &tracers_core::Graph,
+    source_qualified: &str,
+    target_suffix: &str,
+) -> Option<ResolutionStatus> {
+    graph
+        .edges()
+        .iter()
+        .find(|edge| {
+            edge.kind == EdgeKind::Calls
+                && edge.source.contains(source_qualified)
+                && edge.target.ends_with(target_suffix)
+        })
+        .map(|edge| edge.status)
+}
+
+#[test]
+fn rust_let_call_result_types_receiver() {
+    let dir = tempdir().unwrap();
+    let parsed = vec![parse(
+        "src/lib.rs",
+        Language::Rust,
+        "pub struct S;\nimpl S {\n    pub fn make() -> S { S }\n    pub fn mm(&self) -> u32 { 1 }\n}\npub fn f() -> u32 {\n    let x = S::make();\n    x.mm()\n}\n",
+    )];
+    let mut index = RepositoryIndex::build(dir.path(), parsed).unwrap();
+    let import_pass = resolve_imports(&mut index);
+    let result = GraphBuilder::new()
+        .build_from_index(&index, &import_pass, &[])
+        .unwrap();
+    assert_eq!(
+        call_status(&result.graph, "::f", "::S.mm"),
+        Some(ResolutionStatus::ResolvedInternal)
+    );
+}
+
+#[test]
+fn rust_chained_and_method_call_receivers() {
+    let dir = tempdir().unwrap();
+    let parsed = vec![parse(
+        "src/lib.rs",
+        Language::Rust,
+        "pub struct S;\nimpl S {\n    pub fn new() -> Self { S }\n    pub fn with_v(self) -> Self { self }\n    pub fn mm(&self) -> u32 { 1 }\n    pub fn inner(&self) -> S { S }\n}\npub fn f(s: &S) -> u32 {\n    S::new().with_v().mm()\n}\npub fn g(s: &S) -> u32 {\n    let x = s.inner();\n    x.mm()\n}\n",
+    )];
+    let mut index = RepositoryIndex::build(dir.path(), parsed).unwrap();
+    let import_pass = resolve_imports(&mut index);
+    let result = GraphBuilder::new()
+        .build_from_index(&index, &import_pass, &[])
+        .unwrap();
+    assert_eq!(
+        call_status(&result.graph, "::f", "::S.mm"),
+        Some(ResolutionStatus::ResolvedInternal)
+    );
+    assert_eq!(
+        call_status(&result.graph, "::g", "::S.mm"),
+        Some(ResolutionStatus::ResolvedInternal)
+    );
+}
+
+#[test]
+fn rust_cross_crate_reexport_chain_resolves() {
+    let dir = tempdir().unwrap();
+    assert!(std::fs::create_dir_all(dir.path().join("crates/core/src")).is_ok());
+    assert!(std::fs::create_dir_all(dir.path().join("crates/app/src")).is_ok());
+    let parsed = vec![
+        parse(
+            "crates/core/src/lib.rs",
+            Language::Rust,
+            "pub mod g;\npub use g::S;\n",
+        ),
+        parse(
+            "crates/core/src/g.rs",
+            Language::Rust,
+            "pub mod s;\npub use s::S;\n",
+        ),
+        parse(
+            "crates/core/src/g/s.rs",
+            Language::Rust,
+            "pub use self::t::S;\npub mod t;\n",
+        ),
+        parse(
+            "crates/core/src/g/s/t.rs",
+            Language::Rust,
+            "pub struct S;\nimpl S {\n    pub fn mm(&self) -> u32 { 1 }\n}\n",
+        ),
+        parse(
+            "crates/app/src/lib.rs",
+            Language::Rust,
+            "use core_crate::S;\npub fn f(s: &S) -> u32 { s.mm() }\n",
+        ),
+    ];
+    let mut index = RepositoryIndex::build(dir.path(), parsed).unwrap();
+    index
+        .rust_crates
+        .insert("core_crate".to_string(), "crates/core".to_string());
+    let import_pass = resolve_imports(&mut index);
+    let result = GraphBuilder::new()
+        .build_from_index(&index, &import_pass, &[])
+        .unwrap();
+    assert_eq!(
+        call_status(&result.graph, "::f", "::S.mm"),
+        Some(ResolutionStatus::ResolvedInternal)
+    );
+}

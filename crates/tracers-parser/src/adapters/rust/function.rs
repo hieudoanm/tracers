@@ -53,6 +53,23 @@ pub(crate) fn collect_function_signature(builder: &mut SyntaxBuilder<'_>, node: 
     }
     if let Some(return_type) = child_field(node, "return_type") {
         collect_type_refs(builder, return_type);
+        // `signature()` keeps only the first line, so multi-line headers
+        // lose their `-> Type`. Re-attach it for the analysis-side
+        // `@call:` result-type expansion.
+        let caller = builder.caller();
+        let ret = builder.text(return_type).trim().to_string();
+        if let Some(symbol) = builder
+            .symbols
+            .iter_mut()
+            .find(|symbol| Some(symbol.local_id) == caller)
+        {
+            if let Some(signature) = symbol.signature.as_mut() {
+                if !signature.ends_with("...") {
+                    signature.push(' ');
+                    signature.push_str(&ret);
+                }
+            }
+        }
     }
     if let Some(type_parameters) = child_field(node, "type_parameters") {
         for parameter in named_children(type_parameters) {

@@ -9,6 +9,33 @@ use crate::resolve::resolve_resolver::{Resolver, clean_name};
 
 use super::graph_types::{CallTarget, GraphBuilder};
 
+// Recursion depth for `@call:`/`@meth|` sentinel expansion — self-referential
+// local types (`let x = x.f()`) would otherwise loop forever.
+thread_local! {
+    static SENTINEL_DEPTH: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+}
+
+struct SentinelDepthGuard;
+
+impl SentinelDepthGuard {
+    fn enter() -> Option<Self> {
+        SENTINEL_DEPTH.with(|depth| {
+            let value = depth.get();
+            if value >= 16 {
+                return None;
+            }
+            depth.set(value + 1);
+            Some(Self)
+        })
+    }
+}
+
+impl Drop for SentinelDepthGuard {
+    fn drop(&mut self) {
+        SENTINEL_DEPTH.with(|depth| depth.set(depth.get() - 1));
+    }
+}
+
 /// Resolve the target of a call expression.
 impl GraphBuilder {
     #[allow(clippy::collapsible_match)]
@@ -39,6 +66,42 @@ impl GraphBuilder {
                     }
                 }
             }
+            // `f().g()` chains: the parser records the receiver as a
+            // `@call:{callee}:0` sentinel — its type is the inner callee's
+            // declared result type (`Node::new(..).with_language(..)`).
+            if receiver.starts_with("@call:") || receiver.starts_with("@meth|") {
+                if let Some(resolution) = self.expr_type_resolution(
+                    index,
+                    state,
+                    resolver,
+                    call.caller,
+                    call.range.start.byte,
+                    receiver,
+                ) {
+                    match resolution {
+                        crate::resolve::Resolution::Internal(symbol) => {
+                            if let crate::resolve::Resolution::Internal(member) = resolver
+                                .resolve_member(
+                                    &symbol,
+                                    &call.name,
+                                    crate::resolve::resolve_types::Want::Callable,
+                                )
+                            {
+                                return CallTarget::Internal(member.node_id);
+                            }
+                            if let Some(member) =
+                                self.find_type_member(index, &symbol, &call.name, true)
+                            {
+                                return CallTarget::Internal(member.node_id);
+                            }
+                        }
+                        crate::resolve::Resolution::External { qualified, .. } => {
+                            return CallTarget::External(format!("{qualified}.{}", call.name));
+                        }
+                        _ => {}
+                    }
+                }
+            }
             // Receiver is a local with a recorded type
             // (`position.get_piece()` where `position: &Position`).
             if !cleaned.contains("::") && !cleaned.contains('.') {
@@ -49,8 +112,10 @@ impl GraphBuilder {
                     // through the callee's declared result types — in the
                     // callee file's context, since result qualifiers refer
                     // to the callee's imports (`db.NewSession` → `*gocql.Session`).
-                    let resolution = if type_name.starts_with("@call:") {
-                        self.expand_call_type(
+                    let resolution = if type_name.starts_with("@call:")
+                        || type_name.starts_with("@meth|")
+                    {
+                        self.expr_type_resolution(
                             index,
                             state,
                             resolver,
@@ -443,12 +508,25 @@ impl GraphBuilder {
         at_byte: u32,
         type_name: &str,
     ) -> Option<crate::resolve::Resolution> {
-        use crate::resolve::Resolution;
-
+        let _guard = SentinelDepthGuard::enter()?;
         let rest = type_name.strip_prefix("@call:")?;
         let (callee, index_) = rest.rsplit_once(':')?;
         let result_index: usize = index_.parse().ok()?;
         let symbol = self.resolve_callee_symbol(index, state, resolver, scope, at_byte, callee)?;
+        self.result_type_resolution(index, resolver, &symbol, result_index)
+    }
+
+    /// Resolve `symbol`'s declared result type at `result_index` (Go or
+    /// Rust signature) in the symbol's own file context.
+    fn result_type_resolution(
+        &self,
+        index: &RepositoryIndex,
+        resolver: &Resolver,
+        symbol: &crate::index::SymbolRef,
+        result_index: usize,
+    ) -> Option<crate::resolve::Resolution> {
+        use crate::resolve::Resolution;
+
         let callee_state = index.files.get(&symbol.path)?;
         let signature = callee_state
             .parsed
@@ -456,12 +534,102 @@ impl GraphBuilder {
             .iter()
             .find(|data| data.local_id == symbol.local_id)
             .and_then(|data| data.signature.clone())?;
-        let result_type = go_signature_results(&signature).get(result_index)?.clone();
+        let result_type = match go_signature_results(&signature).get(result_index) {
+            Some(result) => result.clone(),
+            None => rust_signature_results(&signature)
+                .get(result_index)?
+                .clone(),
+        };
+        // `-> Self` means the impl's own type — the callee symbol's parent.
+        if result_type == "Self" {
+            return index
+                .parent_type_of(callee_state, symbol.local_id)
+                .map(Resolution::Internal);
+        }
         match resolver.resolve_type_name(callee_state, Some(symbol.local_id), &result_type) {
             Resolution::Internal(symbol) if symbol.is_type() => Some(Resolution::Internal(symbol)),
             resolution @ Resolution::External { .. } => Some(resolution),
             _ => None,
         }
+    }
+
+    /// Resolve a receiver/type expression — `@call:`/`@meth|` sentinels
+    /// (recursive), `self`, a local with a recorded type, or a plain type
+    /// name — to a type `Resolution`.
+    fn expr_type_resolution(
+        &self,
+        index: &RepositoryIndex,
+        state: &FileState,
+        resolver: &Resolver,
+        scope: Option<u32>,
+        at_byte: u32,
+        expr: &str,
+    ) -> Option<crate::resolve::Resolution> {
+        use crate::resolve::Resolution;
+
+        if expr.starts_with("@call:") {
+            return self.expand_call_type(index, state, resolver, scope, at_byte, expr);
+        }
+        if expr.starts_with("@meth|") {
+            return self.expand_meth_type(index, state, resolver, scope, at_byte, expr);
+        }
+        if matches!(expr, "self" | "this" | "Self") {
+            return index
+                .parent_type_of(state, scope?)
+                .map(Resolution::Internal);
+        }
+        let type_name = resolver
+            .local_type(state, scope, expr, at_byte)
+            .unwrap_or_else(|| expr.to_string());
+        if type_name.starts_with("@call:") {
+            return self.expand_call_type(index, state, resolver, scope, at_byte, &type_name);
+        }
+        if type_name.starts_with("@meth|") {
+            return self.expand_meth_type(index, state, resolver, scope, at_byte, &type_name);
+        }
+        match resolver.resolve_type_name(state, scope, &type_name) {
+            Resolution::Internal(symbol) if symbol.is_type() => Some(Resolution::Internal(symbol)),
+            resolution @ Resolution::External { .. } => Some(resolution),
+            _ if type_name.contains('.') => {
+                self.resolve_type_expr(index, state, resolver, scope, &type_name, at_byte)
+            }
+            _ => None,
+        }
+    }
+
+    /// Expand a `@meth|{recv}|{name}` sentinel: type the receiver
+    /// expression, find the callable member, and return its declared
+    /// result type.
+    fn expand_meth_type(
+        &self,
+        index: &RepositoryIndex,
+        state: &FileState,
+        resolver: &Resolver,
+        scope: Option<u32>,
+        at_byte: u32,
+        spec: &str,
+    ) -> Option<crate::resolve::Resolution> {
+        use crate::resolve::Resolution;
+        use crate::resolve::resolve_types::Want;
+
+        let _guard = SentinelDepthGuard::enter()?;
+        let body = spec.strip_prefix("@meth|")?;
+        let (recv, name) = body.rsplit_once('|')?;
+        let ty = self.expr_type_resolution(index, state, resolver, scope, at_byte, recv)?;
+        let Resolution::Internal(ty) = ty else {
+            return match ty {
+                resolution @ Resolution::External { .. } => Some(resolution),
+                _ => None,
+            };
+        };
+        if !ty.is_type() {
+            return None;
+        }
+        let member = match resolver.resolve_member(&ty, name, Want::Callable) {
+            Resolution::Internal(member) => member,
+            _ => self.find_type_member(index, &ty, name, true)?,
+        };
+        self.result_type_resolution(index, resolver, &member, 0)
     }
 
     /// Resolve a `@call:` sentinel callee to its symbol. Handles plain
@@ -481,7 +649,29 @@ impl GraphBuilder {
         use crate::resolve::Resolution;
         use crate::resolve::resolve_types::Want;
 
-        if !callee.contains('.') && !callee.contains("::") {
+        if callee.contains("::") && !callee.contains('.') {
+            // `module::func` / `crate::foo::func` Rust paths.
+            if let Some(Resolution::Internal(symbol)) =
+                resolver.resolve_rust_path(state, callee, Want::Callable)
+            {
+                return Some(symbol);
+            }
+            // `Type::assoc(..)`: head resolves as a type, tail as its
+            // associated function (`Node::new`, `a::S::make`).
+            let (head, name) = callee.rsplit_once("::")?;
+            let Resolution::Internal(ty) = resolver.resolve_type_name(state, scope, head) else {
+                return None;
+            };
+            if !ty.is_type() {
+                return None;
+            }
+            if let Resolution::Internal(member) = resolver.resolve_member(&ty, name, Want::Callable)
+            {
+                return Some(member);
+            }
+            return self.find_type_member(index, &ty, name, true);
+        }
+        if !callee.contains('.') {
             return match resolver.resolve_callable_name(state, scope, callee) {
                 Resolution::Internal(symbol) => Some(symbol),
                 _ => None,
@@ -681,6 +871,81 @@ fn go_signature_results(signature: &str) -> Vec<String> {
         })
         .filter(|part| !part.is_empty())
         .collect()
+}
+
+/// Extract the `-> Type` return type from a Rust signature line such as
+/// `pub fn make() -> Graph {`. `Result<T, E>`/`Option<T>` (and lookalike
+/// wrappers) unwrap to `T` since callers bind the `?`/unwrap value;
+/// references, lifetimes, and `mut` are stripped.
+fn rust_signature_results(signature: &str) -> Vec<String> {
+    // The return arrow follows the parameter list; searching only after
+    // its closing paren avoids `->` inside fn-pointer parameter types.
+    let bytes = signature.as_bytes();
+    let arrow = match bytes.iter().position(|&b| b == b'(') {
+        Some(open) => matching_delim(bytes, open, b'(', b')')
+            .and_then(|close| signature[close + 1..].find("->").map(|idx| close + 1 + idx)),
+        None => signature.find("->"),
+    };
+    let Some(arrow) = arrow else {
+        return Vec::new();
+    };
+    let mut rest = signature[arrow + 2..].trim();
+    for cut in ['{', ';'] {
+        if let Some(idx) = rest.find(cut) {
+            rest = &rest[..idx];
+        }
+    }
+    if let Some(idx) = rest.find(" where ") {
+        rest = rest[..idx].trim_end();
+    }
+    let cleaned = clean_rust_type(rest);
+    if cleaned.is_empty() {
+        Vec::new()
+    } else {
+        vec![cleaned]
+    }
+}
+
+/// Normalize a Rust type spelling for name resolution: strip `&`/`mut`,
+/// leading lifetimes (`'a `), and unwrap `Result`/`Option`-style wrappers
+/// to their first generic argument.
+fn clean_rust_type(raw: &str) -> String {
+    let mut t = raw.trim();
+    loop {
+        t = t.trim_start_matches('&').trim_start();
+        t = t.trim_start_matches("mut ").trim_start();
+        if t.starts_with('\'') {
+            match t.find(char::is_whitespace) {
+                Some(idx) => t = t[idx..].trim_start(),
+                None => break,
+            }
+            continue;
+        }
+        break;
+    }
+    if let Some(inner) = unwrap_result_option(t) {
+        return clean_rust_type(&inner);
+    }
+    t.to_string()
+}
+
+/// If `t` is `…Result<Inner, …>` or `…Option<Inner>` (any path whose last
+/// segment is `Result` or `Option`), return `Inner`.
+fn unwrap_result_option(t: &str) -> Option<String> {
+    let lt = t.find('<')?;
+    let head = t[..lt].trim_end();
+    let last = head.rsplit("::").next().unwrap_or(head);
+    if last != "Result" && last != "Option" {
+        return None;
+    }
+    let bytes = t.as_bytes();
+    let close = matching_delim(bytes, lt, b'<', b'>')?;
+    let inner = &t[lt + 1..close];
+    split_top_level_commas(inner)
+        .into_iter()
+        .next()
+        .map(|part| part.trim().to_string())
+        .filter(|part| !part.is_empty())
 }
 
 /// Index just past the delimiter matching the one at `start`, or `None`.

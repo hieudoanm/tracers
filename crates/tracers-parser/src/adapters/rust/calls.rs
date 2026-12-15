@@ -37,8 +37,9 @@ pub(crate) fn parse_call(builder: &mut SyntaxBuilder<'_>, node: TsNode<'_>) {
         }
         "field_expression" => {
             let full = builder.text(function).to_string();
-            let receiver =
-                child_field(function, "value").map(|value| builder.text(value).to_string());
+            let receiver = child_field(function, "value").map(|value| {
+                chained_receiver(builder, value).unwrap_or_else(|| builder.text(value).to_string())
+            });
             let name = child_field(function, "field")
                 .map(|field| builder.text(field).to_string())
                 .unwrap_or_else(|| full.rsplit('.').next().unwrap_or(&full).to_string());
@@ -66,6 +67,68 @@ pub(crate) fn parse_call(builder: &mut SyntaxBuilder<'_>, node: TsNode<'_>) {
                 builder.add_call(None, name, full, CallKind::Function, node);
             }
         }
+    }
+}
+
+/// For `f().g()` chains, express the receiver as a type sentinel so
+/// analysis can recover it from the inner callee's declared result type
+/// (`Node::new(..).with_language(..)` → receiver type `Node`).
+/// `@call:{callee}:0` covers plain/path calls; `@meth|{recv}|{name}`
+/// covers method calls whose receiver is itself expressible. Returns
+/// `None` for receivers that are not simple calls.
+fn chained_receiver(builder: &SyntaxBuilder<'_>, node: TsNode<'_>) -> Option<String> {
+    let mut inner = node;
+    while matches!(
+        inner.kind(),
+        "try_expression" | "await_expression" | "parenthesized_expression"
+    ) {
+        inner = first_named(inner)?;
+    }
+    (inner.kind() == "call_expression")
+        .then(|| child_field(inner, "function"))
+        .flatten()
+        .and_then(|function| function_sentinel(builder, function))
+}
+
+fn function_sentinel(builder: &SyntaxBuilder<'_>, function: TsNode<'_>) -> Option<String> {
+    match function.kind() {
+        "identifier" | "scoped_identifier" => {
+            let callee = builder.text(function);
+            (!callee.is_empty()).then(|| format!("@call:{callee}:0"))
+        }
+        "generic_function" => {
+            child_field(function, "function").and_then(|inner| function_sentinel(builder, inner))
+        }
+        "field_expression" => {
+            let value = child_field(function, "value")?;
+            let field = child_field(function, "field")?;
+            let recv = value_sentinel(builder, value)?;
+            let name = builder.text(field);
+            (!name.is_empty()).then(|| format!("@meth|{recv}|{name}"))
+        }
+        _ => None,
+    }
+}
+
+/// Receiver expression inside a method call: a nested call sentinel, or a
+/// bare local/self name the analysis can type.
+fn value_sentinel(builder: &SyntaxBuilder<'_>, node: TsNode<'_>) -> Option<String> {
+    let mut inner = node;
+    while matches!(
+        inner.kind(),
+        "try_expression" | "await_expression" | "parenthesized_expression"
+    ) {
+        inner = first_named(inner)?;
+    }
+    match inner.kind() {
+        "call_expression" => {
+            child_field(inner, "function").and_then(|function| function_sentinel(builder, function))
+        }
+        "identifier" => {
+            let name = builder.text(inner);
+            (!name.is_empty()).then(|| name.to_string())
+        }
+        _ => None,
     }
 }
 
@@ -186,6 +249,39 @@ pub(crate) fn infer_expression_type(
                     }
                 }
             }
+            // `let x = recv.method()`: same deferral through `@meth` —
+            // the method's result type supplies the binding's type.
+            if function.kind() == "field_expression" {
+                if let (Some(value), Some(field)) = (
+                    child_field(function, "value"),
+                    child_field(function, "field"),
+                ) {
+                    if let Some(recv) = value_sentinel(builder, value) {
+                        let name = builder.text(field);
+                        if !name.is_empty() {
+                            return Some(format!("@meth|{recv}|{name}"));
+                        }
+                    }
+                }
+            }
+            // `let x = f()` / `let x = module::f()`: defer to analysis via
+            // the `@call:` sentinel — the callee's `-> Type` signature
+            // supplies the binding's type.
+            match function.kind() {
+                "identifier" => {
+                    let name = builder.text(function);
+                    if !is_builtin_type(name) {
+                        return Some(format!("@call:{name}:0"));
+                    }
+                }
+                "scoped_identifier" => {
+                    let full = builder.text(function);
+                    if full.contains("::") {
+                        return Some(format!("@call:{full}:0"));
+                    }
+                }
+                _ => {}
+            }
             None
         }
         // `let x = a.b` / `let x = self.a.b`: record the field path; the
@@ -199,7 +295,10 @@ pub(crate) fn infer_expression_type(
             }
             Some(format!("{base}.{}", builder.text(field)))
         }
-        "reference_expression" | "parenthesized_expression" | "await_expression" => {
+        "reference_expression"
+        | "parenthesized_expression"
+        | "await_expression"
+        | "try_expression" => {
             first_named(node).and_then(|inner| infer_expression_type(builder, inner))
         }
         _ => None,
