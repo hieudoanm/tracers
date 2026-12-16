@@ -13,7 +13,7 @@
     "directory": "packages/extensions/editors/vscode"
   },
   "engines": {
-    "vscode": "1.150.0"
+    "vscode": "1.151.0"
   },
   "categories": [
     "Programming Languages"
