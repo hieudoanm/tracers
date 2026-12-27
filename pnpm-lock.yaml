@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  minimatch@>=7.0.0 <11.0.1: 11.0.27
+  minimatch@>=7.0.0 <11.0.1: 11.0.28
   minimatch@>=7.4.0 <=11.0.7: 11.0.28
   postcss-selector-parser: 7.2.1
 
@@ -4890,7 +4890,7 @@ snapshots:
       jsonc-parser: 3.3.1
       marked: 18.4.4
       mime: 1.6.0
-      minimatch: 11.0.27
+      minimatch: 11.0.28
       parse5: 8.1.1
       proper-lockfile: 4.1.2
       read: 1.0.7
