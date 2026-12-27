@@ -8,7 +8,7 @@ allowBuilds:
   tree-sitter-cli: true
 
 overrides:
-  minimatch@>=7.0.0 <11.0.1: 11.0.27
+  minimatch@>=7.0.0 <11.0.1: 11.0.28
   minimatch@>=7.4.0 <=11.0.7: 11.0.27
   # @tailwindcss/typography pins postcss-selector-parser@6.0.10 exactly;
   # force the security-patched 6.1.x line.
