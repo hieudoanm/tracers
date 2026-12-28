@@ -13,7 +13,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-editors-extensions-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group:
+    ci-editors-extensions-${{ github.workflow }}-${{
+    github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,17 +27,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1
+      - name: Set up Node.js via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          version: 12.31.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          install: 'node rust'
 
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
@@ -58,16 +53,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-wasip2
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: packages/extensions/editors/zed
-
       - name: Package Zed extension
         working-directory: packages/extensions/editors/zed
         run: make package
@@ -87,11 +72,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6.3.0
+      - name: Set up java via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          distribution: temurin
-          java-version: '25.0.5+100000002.0.LTS'
+          install: 'java'
 
       - name: Cache Gradle
         uses: actions/cache@v6.1.0
@@ -99,7 +83,11 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('packages/extensions/editors/jetbrains/**/*.gradle*', 'packages/extensions/editors/jetbrains/gradle/wrapper/gradle-wrapper.properties') }}
+          key:
+            ${{ runner.os }}-gradle-${{
+            hashFiles('packages/extensions/editors/jetbrains/**/*.gradle*',
+            'packages/extensions/editors/jetbrains/gradle/wrapper/gradle-wrapper.properties')
+            }}
           restore-keys: ${{ runner.os }}-gradle-
 
       - name: Build plugin
