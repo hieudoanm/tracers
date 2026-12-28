@@ -1,5 +1,3 @@
-package shapes
-
 // Shape is a protocol for geometric shapes.
 protocol Shape {
     func area() -> Double

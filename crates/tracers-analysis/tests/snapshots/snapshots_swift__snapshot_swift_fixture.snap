@@ -1,5 +1,6 @@
 ---
 source: crates/tracers-analysis/tests/snapshots_swift.rs
+assertion_line: 51
 expression: document
 ---
 {
@@ -50,7 +51,7 @@ expression: document
       "parent": "module:src/Complex.swift",
       "exported": false,
       "metadata": {
-        "community": "6"
+        "community": "4"
       }
     },
     {
@@ -100,7 +101,7 @@ expression: document
       "parent": "module:src/Service.swift",
       "exported": false,
       "metadata": {
-        "community": "7"
+        "community": "5"
       }
     },
     {
@@ -111,14 +112,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 10,
+          "line": 8,
           "column": 1,
-          "byte": 189
+          "byte": 173
         },
         "end": {
-          "line": 24,
+          "line": 22,
           "column": 2,
-          "byte": 443
+          "byte": 427
         }
       },
       "language": "swift",
@@ -136,14 +137,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 27,
+          "line": 25,
           "column": 1,
-          "byte": 504
+          "byte": 488
         },
         "end": {
-          "line": 43,
+          "line": 41,
           "column": 2,
-          "byte": 822
+          "byte": 806
         }
       },
       "language": "swift",
@@ -161,14 +162,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 46,
+          "line": 44,
           "column": 1,
-          "byte": 867
+          "byte": 851
         },
         "end": {
-          "line": 60,
+          "line": 58,
           "column": 2,
-          "byte": 1095
+          "byte": 1079
         }
       },
       "language": "swift",
@@ -255,14 +256,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 13,
+          "line": 11,
           "column": 5,
-          "byte": 240
+          "byte": 224
         },
         "end": {
-          "line": 15,
+          "line": 13,
           "column": 6,
-          "byte": 297
+          "byte": 281
         }
       },
       "language": "swift",
@@ -277,14 +278,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 31,
+          "line": 29,
           "column": 5,
-          "byte": 580
+          "byte": 564
         },
         "end": {
-          "line": 34,
+          "line": 32,
           "column": 6,
-          "byte": 679
+          "byte": 663
         }
       },
       "language": "swift",
@@ -299,14 +300,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 49,
+          "line": 47,
           "column": 5,
-          "byte": 916
+          "byte": 900
         },
         "end": {
-          "line": 51,
+          "line": 49,
           "column": 6,
-          "byte": 967
+          "byte": 951
         }
       },
       "language": "swift",
@@ -376,7 +377,7 @@ expression: document
       "parent": "module:src/Complex.swift",
       "exported": false,
       "metadata": {
-        "community": "3"
+        "community": "6"
       }
     },
     {
@@ -401,7 +402,7 @@ expression: document
       "parent": "module:src/Service.swift",
       "exported": false,
       "metadata": {
-        "community": "7"
+        "community": "5"
       }
     },
     {
@@ -412,21 +413,21 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 63,
+          "line": 61,
           "column": 1,
-          "byte": 1151
+          "byte": 1135
         },
         "end": {
-          "line": 65,
+          "line": 63,
           "column": 2,
-          "byte": 1245
+          "byte": 1229
         }
       },
       "language": "swift",
       "parent": "module:src/shapes.swift",
       "exported": false,
       "metadata": {
-        "community": "3"
+        "community": "7"
       }
     },
     {
@@ -498,7 +499,7 @@ expression: document
       "parent": "module:src/Complex.swift",
       "exported": false,
       "metadata": {
-        "community": "6"
+        "community": "4"
       }
     },
     {
@@ -509,14 +510,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 4,
+          "line": 2,
           "column": 1,
-          "byte": 61
+          "byte": 45
         },
         "end": {
-          "line": 7,
+          "line": 5,
           "column": 2,
-          "byte": 136
+          "byte": 120
         }
       },
       "language": "swift",
@@ -592,7 +593,7 @@ expression: document
       "parent": "class:src/Service.swift::InMemoryRepository",
       "exported": false,
       "metadata": {
-        "community": "4"
+        "community": "3"
       }
     },
     {
@@ -617,7 +618,7 @@ expression: document
       "parent": "class:src/Service.swift::InMemoryRepository",
       "exported": false,
       "metadata": {
-        "community": "4"
+        "community": "3"
       }
     },
     {
@@ -642,7 +643,7 @@ expression: document
       "parent": "class:src/Service.swift::ShapeService",
       "exported": false,
       "metadata": {
-        "community": "5",
+        "community": "8",
         "complexity": "2"
       }
     },
@@ -654,14 +655,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 17,
+          "line": 15,
           "column": 5,
-          "byte": 303
+          "byte": 287
         },
         "end": {
-          "line": 19,
+          "line": 17,
           "column": 6,
-          "byte": 369
+          "byte": 353
         }
       },
       "language": "swift",
@@ -676,14 +677,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 21,
+          "line": 19,
           "column": 5,
-          "byte": 375
+          "byte": 359
         },
         "end": {
-          "line": 23,
+          "line": 21,
           "column": 6,
-          "byte": 441
+          "byte": 425
         }
       },
       "language": "swift",
@@ -698,14 +699,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 36,
+          "line": 34,
           "column": 5,
-          "byte": 685
+          "byte": 669
         },
         "end": {
-          "line": 38,
+          "line": 36,
           "column": 6,
-          "byte": 744
+          "byte": 728
         }
       },
       "language": "swift",
@@ -720,14 +721,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 40,
+          "line": 38,
           "column": 5,
-          "byte": 750
+          "byte": 734
         },
         "end": {
-          "line": 42,
+          "line": 40,
           "column": 6,
-          "byte": 820
+          "byte": 804
         }
       },
       "language": "swift",
@@ -742,14 +743,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 5,
+          "line": 3,
           "column": 5,
-          "byte": 82
+          "byte": 66
         },
         "end": {
-          "line": 5,
+          "line": 3,
           "column": 26,
-          "byte": 103
+          "byte": 87
         }
       },
       "language": "swift",
@@ -764,14 +765,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 6,
+          "line": 4,
           "column": 5,
-          "byte": 108
+          "byte": 92
         },
         "end": {
-          "line": 6,
+          "line": 4,
           "column": 31,
-          "byte": 134
+          "byte": 118
         }
       },
       "language": "swift",
@@ -786,14 +787,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 53,
+          "line": 51,
           "column": 5,
-          "byte": 973
+          "byte": 957
         },
         "end": {
-          "line": 55,
+          "line": 53,
           "column": 6,
-          "byte": 1029
+          "byte": 1013
         }
       },
       "language": "swift",
@@ -808,14 +809,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 57,
+          "line": 55,
           "column": 5,
-          "byte": 1035
+          "byte": 1019
         },
         "end": {
-          "line": 59,
+          "line": 57,
           "column": 6,
-          "byte": 1093
+          "byte": 1077
         }
       },
       "language": "swift",
@@ -904,7 +905,7 @@ expression: document
       "parent": "class:src/Service.swift::InMemoryRepository",
       "exported": false,
       "metadata": {
-        "community": "4"
+        "community": "3"
       }
     },
     {
@@ -937,14 +938,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 11,
+          "line": 9,
           "column": 5,
-          "byte": 216
+          "byte": 200
         },
         "end": {
-          "line": 11,
+          "line": 9,
           "column": 23,
-          "byte": 234
+          "byte": 218
         }
       },
       "language": "swift",
@@ -959,14 +960,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 29,
+          "line": 27,
           "column": 5,
-          "byte": 556
+          "byte": 540
         },
         "end": {
-          "line": 29,
+          "line": 27,
           "column": 23,
-          "byte": 574
+          "byte": 558
         }
       },
       "language": "swift",
@@ -981,14 +982,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 28,
+          "line": 26,
           "column": 5,
-          "byte": 534
+          "byte": 518
         },
         "end": {
-          "line": 28,
+          "line": 26,
           "column": 22,
-          "byte": 551
+          "byte": 535
         }
       },
       "language": "swift",
@@ -1003,14 +1004,14 @@ expression: document
       "file": "src/shapes.swift",
       "range": {
         "start": {
-          "line": 47,
+          "line": 45,
           "column": 5,
-          "byte": 894
+          "byte": 878
         },
         "end": {
-          "line": 47,
+          "line": 45,
           "column": 21,
-          "byte": 910
+          "byte": 894
         }
       },
       "language": "swift",
@@ -1046,7 +1047,7 @@ expression: document
       "name": "area",
       "language": "swift",
       "metadata": {
-        "community": "5"
+        "community": "7"
       }
     },
     {
@@ -1055,7 +1056,7 @@ expression: document
       "name": "fatalError",
       "language": "swift",
       "metadata": {
-        "community": "5"
+        "community": "8"
       }
     },
     {
@@ -1073,7 +1074,7 @@ expression: document
       "name": "reduce",
       "language": "swift",
       "metadata": {
-        "community": "3"
+        "community": "6"
       }
     }
   ],
@@ -1171,14 +1172,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 10,
+            "line": 8,
             "column": 16,
-            "byte": 204
+            "byte": 188
           },
           "end": {
-            "line": 10,
+            "line": 8,
             "column": 21,
-            "byte": 209
+            "byte": 193
           }
         }
       ]
@@ -1192,14 +1193,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 10,
+            "line": 8,
             "column": 16,
-            "byte": 204
+            "byte": 188
           },
           "end": {
-            "line": 10,
+            "line": 8,
             "column": 21,
-            "byte": 209
+            "byte": 193
           }
         }
       ]
@@ -1213,14 +1214,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 27,
+            "line": 25,
             "column": 19,
-            "byte": 522
+            "byte": 506
           },
           "end": {
-            "line": 27,
+            "line": 25,
             "column": 24,
-            "byte": 527
+            "byte": 511
           }
         }
       ]
@@ -1234,14 +1235,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 27,
+            "line": 25,
             "column": 19,
-            "byte": 522
+            "byte": 506
           },
           "end": {
-            "line": 27,
+            "line": 25,
             "column": 24,
-            "byte": 527
+            "byte": 511
           }
         }
       ]
@@ -1255,14 +1256,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 46,
+            "line": 44,
             "column": 16,
-            "byte": 882
+            "byte": 866
           },
           "end": {
-            "line": 46,
+            "line": 44,
             "column": 21,
-            "byte": 887
+            "byte": 871
           }
         }
       ]
@@ -1276,14 +1277,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 46,
+            "line": 44,
             "column": 16,
-            "byte": 882
+            "byte": 866
           },
           "end": {
-            "line": 46,
+            "line": 44,
             "column": 21,
-            "byte": 887
+            "byte": 871
           }
         }
       ]
@@ -1682,6 +1683,27 @@ expression: document
     },
     {
       "source": "function:src/Complex.swift::total",
+      "target": "unresolved:swift:area",
+      "kind": "calls",
+      "status": "unresolved",
+      "origin": "syntax",
+      "sites": [
+        {
+          "start": {
+            "line": 3,
+            "column": 67,
+            "byte": 185
+          },
+          "end": {
+            "line": 3,
+            "column": 76,
+            "byte": 194
+          }
+        }
+      ]
+    },
+    {
+      "source": "function:src/Complex.swift::total",
       "target": "unresolved:swift:reduce",
       "kind": "calls",
       "status": "unresolved",
@@ -1745,6 +1767,27 @@ expression: document
     },
     {
       "source": "function:src/shapes.swift::totalArea",
+      "target": "unresolved:swift:area",
+      "kind": "calls",
+      "status": "unresolved",
+      "origin": "syntax",
+      "sites": [
+        {
+          "start": {
+            "line": 62,
+            "column": 38,
+            "byte": 1216
+          },
+          "end": {
+            "line": 62,
+            "column": 47,
+            "byte": 1225
+          }
+        }
+      ]
+    },
+    {
+      "source": "function:src/shapes.swift::totalArea",
       "target": "unresolved:swift:reduce",
       "kind": "calls",
       "status": "unresolved",
@@ -1752,14 +1795,14 @@ expression: document
       "sites": [
         {
           "start": {
-            "line": 64,
+            "line": 62,
             "column": 12,
-            "byte": 1206
+            "byte": 1190
           },
           "end": {
-            "line": 64,
+            "line": 62,
             "column": 49,
-            "byte": 1243
+            "byte": 1227
           }
         }
       ]
@@ -1991,6 +2034,27 @@ expression: document
             "line": 9,
             "column": 40,
             "byte": 204
+          }
+        }
+      ]
+    },
+    {
+      "source": "module:src/main.swift",
+      "target": "unresolved:swift:area",
+      "kind": "calls",
+      "status": "unresolved",
+      "origin": "syntax",
+      "sites": [
+        {
+          "start": {
+            "line": 8,
+            "column": 39,
+            "byte": 153
+          },
+          "end": {
+            "line": 8,
+            "column": 48,
+            "byte": 162
           }
         }
       ]
@@ -2262,35 +2326,15 @@ expression: document
       "origin": "syntax"
     }
   ],
-  "diagnostics": [
-    {
-      "severity": "error",
-      "kind": "parse_error",
-      "message": "syntax error near `shapes`; file was partially analysed",
-      "file": "src/shapes.swift",
-      "range": {
-        "start": {
-          "line": 1,
-          "column": 9,
-          "byte": 8
-        },
-        "end": {
-          "line": 1,
-          "column": 15,
-          "byte": 14
-        }
-      },
-      "language": "swift"
-    }
-  ],
+  "diagnostics": [],
   "statistics": {
     "files": 5,
     "packages": 0,
     "nodes": 57,
-    "edges": 115,
+    "edges": 118,
     "symbols": 39,
-    "unresolvedEdges": 9,
-    "diagnostics": 1,
+    "unresolvedEdges": 12,
+    "diagnostics": 0,
     "byNodeKind": {
       "class": 6,
       "constant": 2,
@@ -2306,7 +2350,7 @@ expression: document
       "unknown": 6
     },
     "byEdgeKind": {
-      "calls": 11,
+      "calls": 14,
       "contains": 49,
       "defines": 39,
       "imports": 2,
@@ -2319,7 +2363,7 @@ expression: document
     "byStatus": {
       "resolved_external": 2,
       "resolved_internal": 104,
-      "unresolved": 9
+      "unresolved": 12
     },
     "byFramework": {}
   },
@@ -2341,27 +2385,32 @@ expression: document
     },
     {
       "id": 3,
-      "label": "reduce",
-      "size": 3
-    },
-    {
-      "id": 4,
       "label": "find",
       "size": 3
     },
     {
-      "id": 5,
-      "label": "area",
-      "size": 3
-    },
-    {
-      "id": 6,
+      "id": 4,
       "label": "Circle",
       "size": 2
     },
     {
-      "id": 7,
+      "id": 5,
       "label": "ShapeService",
+      "size": 2
+    },
+    {
+      "id": 6,
+      "label": "reduce",
+      "size": 2
+    },
+    {
+      "id": 7,
+      "label": "area",
+      "size": 2
+    },
+    {
+      "id": 8,
+      "label": "area",
       "size": 2
     }
   ]
