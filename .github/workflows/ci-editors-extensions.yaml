@@ -72,11 +72,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6.3.0
+      - name: Set up java via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          distribution: temurin
-          java-version: '25.0.5+100000002.0.LTS'
+          install: 'java'
 
       - name: Cache Gradle
         uses: actions/cache@v6.1.0
