@@ -1,5 +1,7 @@
 //! Tracers CLI entry point.
 
+mod figlet;
+
 mod cli;
 mod mcp;
 mod mcp_http;
@@ -40,6 +42,7 @@ struct Cli {
 }
 
 fn main() {
+    eprintln!("{}", figlet::self_banner());
     if let Err(error) = run() {
         // `{:#}` prints the full anyhow cause chain on one line; plain `{}`
         // would only show the outermost context and hide the real failure.
