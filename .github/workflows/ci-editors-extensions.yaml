@@ -50,7 +50,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Package VS Code extension
-        run: pnpm --filter tracers-vscode run package
+        run: pnpm --filter @tracers/tracers-vscode run package
 
       - name: Upload extension artifact
         uses: actions/upload-artifact@v7.0.2

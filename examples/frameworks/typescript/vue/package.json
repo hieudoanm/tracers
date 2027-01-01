@@ -1,5 +1,5 @@
 {
-  "name": "vue-app",
+  "name": "@tracers/@tracers/vue-app",
   "version": "1.0.0",
   "dependencies": {
     "vue": "3.5.47"

@@ -1,5 +1,5 @@
 {
-  "name": "react-app",
+  "name": "@tracers/@tracers/react-app",
   "version": "1.0.0",
   "dependencies": {
     "react": "19.3.1",

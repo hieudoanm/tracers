@@ -1,5 +1,5 @@
 {
-  "name": "tree-sitter-dotenv",
+  "name": "@tracers/@tracers/tree-sitter-dotenv",
   "version": "0.0.1",
   "description": "Tree-sitter grammar for .env (dotenv) files",
   "license": "MIT",
@@ -11,7 +11,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/hieudoanm/tracers",
-    "directory": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv"
+    "directory": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv"
   },
   "keywords": [
     "tree-sitter",

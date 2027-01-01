@@ -1,5 +1,5 @@
 {
-  "name": "tracers-vscode",
+  "name": "@tracers/@tracers/tracers-vscode",
   "displayName": "Tracers Dotenv",
   "icon": "icons/icon.png",
   "description": "Syntax highlighting, validation and key completion for .env files — a drop-in replacement for mikestead.dotenv.",

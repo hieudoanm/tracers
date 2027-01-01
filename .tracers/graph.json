@@ -30697,38 +30697,38 @@
       "language": "markdown"
     },
     {
-      "id": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "id": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "kind": "file",
-      "name": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "name": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "language": "javascript"
     },
     {
-      "id": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "id": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "kind": "file",
-      "name": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "name": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "language": "c"
     },
     {
-      "id": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "id": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "kind": "file",
-      "name": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "name": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "language": "c"
     },
     {
-      "id": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "id": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "kind": "file",
-      "name": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "name": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "language": "c"
     },
     {
-      "id": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "id": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "kind": "file",
-      "name": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "name": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "language": "c"
     },
     {
@@ -57776,11 +57776,11 @@
       }
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::language",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::language",
       "kind": "function",
       "name": "language",
       "qualifiedName": "language",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 982,
@@ -57794,15 +57794,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::tree_sitter_dotenv",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::tree_sitter_dotenv",
       "kind": "function",
       "name": "tree_sitter_dotenv",
       "qualifiedName": "tree_sitter_dotenv",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 981,
@@ -57816,15 +57816,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_alias_sequences",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_alias_sequences",
       "kind": "function",
       "name": "ts_alias_sequences",
       "qualifiedName": "ts_alias_sequences",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 218,
@@ -57838,15 +57838,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_map_entries",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_map_entries",
       "kind": "function",
       "name": "ts_field_map_entries",
       "qualifiedName": "ts_field_map_entries",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 205,
@@ -57860,15 +57860,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_map_slices",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_map_slices",
       "kind": "function",
       "name": "ts_field_map_slices",
       "qualifiedName": "ts_field_map_slices",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 198,
@@ -57882,15 +57882,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_names",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_names",
       "kind": "function",
       "name": "ts_field_names",
       "qualifiedName": "ts_field_names",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 192,
@@ -57904,15 +57904,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_lex",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_lex",
       "kind": "function",
       "name": "ts_lex",
       "qualifiedName": "ts_lex",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 252,
@@ -57926,18 +57926,18 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false,
       "metadata": {
         "complexity": "328"
       }
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_lex_modes",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_lex_modes",
       "kind": "function",
       "name": "ts_lex_modes",
       "qualifiedName": "ts_lex_modes",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 648,
@@ -57951,15 +57951,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_non_terminal_alias_map",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_non_terminal_alias_map",
       "kind": "function",
       "name": "ts_non_terminal_alias_map",
       "qualifiedName": "ts_non_terminal_alias_map",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 222,
@@ -57973,15 +57973,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_parse_actions",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_parse_actions",
       "kind": "function",
       "name": "ts_parse_actions",
       "qualifiedName": "ts_parse_actions",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 914,
@@ -57995,15 +57995,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_parse_table",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_parse_table",
       "kind": "function",
       "name": "ts_parse_table",
       "qualifiedName": "ts_parse_table",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 674,
@@ -58017,15 +58017,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_primary_state_ids",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_primary_state_ids",
       "kind": "function",
       "name": "ts_primary_state_ids",
       "qualifiedName": "ts_primary_state_ids",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 226,
@@ -58039,15 +58039,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_small_parse_table",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_small_parse_table",
       "kind": "function",
       "name": "ts_small_parse_table",
       "qualifiedName": "ts_small_parse_table",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 701,
@@ -58061,15 +58061,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_small_parse_table_map",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_small_parse_table_map",
       "kind": "function",
       "name": "ts_small_parse_table_map",
       "qualifiedName": "ts_small_parse_table_map",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 890,
@@ -58083,15 +58083,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_map",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_map",
       "kind": "function",
       "name": "ts_symbol_map",
       "qualifiedName": "ts_symbol_map",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 71,
@@ -58105,15 +58105,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_metadata",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_metadata",
       "kind": "function",
       "name": "ts_symbol_metadata",
       "qualifiedName": "ts_symbol_metadata",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 96,
@@ -58127,15 +58127,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_names",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_names",
       "kind": "function",
       "name": "ts_symbol_names",
       "qualifiedName": "ts_symbol_names",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 46,
@@ -58149,15 +58149,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_calloc",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_calloc",
       "kind": "function",
       "name": "ts_current_calloc",
       "qualifiedName": "ts_current_calloc",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "range": {
         "start": {
           "line": 16,
@@ -58171,15 +58171,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_free",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_free",
       "kind": "function",
       "name": "ts_current_free",
       "qualifiedName": "ts_current_free",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "range": {
         "start": {
           "line": 18,
@@ -58193,15 +58193,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_malloc",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_malloc",
       "kind": "function",
       "name": "ts_current_malloc",
       "qualifiedName": "ts_current_malloc",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "range": {
         "start": {
           "line": 15,
@@ -58215,15 +58215,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_realloc",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_realloc",
       "kind": "function",
       "name": "ts_current_realloc",
       "qualifiedName": "ts_current_realloc",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "range": {
         "start": {
           "line": 17,
@@ -58237,15 +58237,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__assign",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__assign",
       "kind": "function",
       "name": "_array__assign",
       "qualifiedName": "_array__assign",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 195,
@@ -58259,15 +58259,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__delete",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__delete",
       "kind": "function",
       "name": "_array__delete",
       "qualifiedName": "_array__delete",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 163,
@@ -58281,18 +58281,18 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false,
       "metadata": {
         "complexity": "2"
       }
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__erase",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__erase",
       "kind": "function",
       "name": "_array__erase",
       "qualifiedName": "_array__erase",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 173,
@@ -58306,15 +58306,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__grow",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__grow",
       "kind": "function",
       "name": "_array__grow",
       "qualifiedName": "_array__grow",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 209,
@@ -58328,18 +58328,18 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false,
       "metadata": {
         "complexity": "4"
       }
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__reserve",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__reserve",
       "kind": "function",
       "name": "_array__reserve",
       "qualifiedName": "_array__reserve",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 183,
@@ -58353,18 +58353,18 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false,
       "metadata": {
         "complexity": "3"
       }
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__splice",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__splice",
       "kind": "function",
       "name": "_array__splice",
       "qualifiedName": "_array__splice",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 220,
@@ -58378,18 +58378,18 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false,
       "metadata": {
         "complexity": "4"
       }
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__swap",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__swap",
       "kind": "function",
       "name": "_array__swap",
       "qualifiedName": "_array__swap",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 202,
@@ -58403,15 +58403,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::contents",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::contents",
       "kind": "function",
       "name": "contents",
       "qualifiedName": "contents",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 176,
@@ -58425,15 +58425,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::contents~1",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::contents~1",
       "kind": "function",
       "name": "contents",
       "qualifiedName": "contents",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 230,
@@ -58447,15 +58447,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_capacity",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_capacity",
       "kind": "function",
       "name": "new_capacity",
       "qualifiedName": "new_capacity",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 212,
@@ -58469,15 +58469,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_end",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_end",
       "kind": "function",
       "name": "new_end",
       "qualifiedName": "new_end",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 225,
@@ -58491,15 +58491,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_size",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_size",
       "kind": "function",
       "name": "new_size",
       "qualifiedName": "new_size",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 210,
@@ -58513,15 +58513,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_size~1",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_size~1",
       "kind": "function",
       "name": "new_size",
       "qualifiedName": "new_size",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 223,
@@ -58535,15 +58535,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::old_end",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::old_end",
       "kind": "function",
       "name": "old_end",
       "qualifiedName": "old_end",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 224,
@@ -58557,15 +58557,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::swap",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::swap",
       "kind": "function",
       "name": "swap",
       "qualifiedName": "swap",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 203,
@@ -58579,15 +58579,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::half_size",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::half_size",
       "kind": "function",
       "name": "half_size",
       "qualifiedName": "half_size",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 158,
@@ -58601,15 +58601,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::index",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::index",
       "kind": "function",
       "name": "index",
       "qualifiedName": "index",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 155,
@@ -58623,15 +58623,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::mid_index",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::mid_index",
       "kind": "function",
       "name": "mid_index",
       "qualifiedName": "mid_index",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 159,
@@ -58645,15 +58645,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::range",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::range",
       "kind": "function",
       "name": "range",
       "qualifiedName": "range",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 160,
@@ -58667,15 +58667,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::range~1",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::range~1",
       "kind": "function",
       "name": "range",
       "qualifiedName": "range",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 168,
@@ -58689,15 +58689,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::set_contains",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::set_contains",
       "kind": "function",
       "name": "set_contains",
       "qualifiedName": "set_contains",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 154,
@@ -58711,18 +58711,18 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false,
       "metadata": {
         "complexity": "6"
       }
     },
     {
-      "id": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::size",
+      "id": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::size",
       "kind": "function",
       "name": "size",
       "qualifiedName": "size",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 156,
@@ -58736,7 +58736,7 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
@@ -84659,41 +84659,41 @@
       "language": "markdown"
     },
     {
-      "id": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "id": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "kind": "module",
       "name": "grammar",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "language": "javascript",
       "metadata": {
         "community": "45"
       }
     },
     {
-      "id": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "id": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "kind": "module",
       "name": "parser",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "language": "c"
     },
     {
-      "id": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "id": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "kind": "module",
       "name": "alloc",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "language": "c"
     },
     {
-      "id": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "id": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "kind": "module",
       "name": "array",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "language": "c"
     },
     {
-      "id": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "id": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "kind": "module",
       "name": "parser",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "language": "c"
     },
     {
@@ -85389,9 +85389,9 @@
       "name": "package:packages/extensions/editors/zed"
     },
     {
-      "id": "package:packages/extensions/editors/zed/grammars/tree-sitter-dotenv",
+      "id": "package:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv",
       "kind": "package",
-      "name": "package:packages/extensions/editors/zed/grammars/tree-sitter-dotenv"
+      "name": "package:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv"
     },
     {
       "id": "package:packages/landing",
@@ -102449,11 +102449,11 @@
       }
     },
     {
-      "id": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_identifiers",
+      "id": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_identifiers",
       "kind": "struct",
       "name": "ts_field_identifiers",
       "qualifiedName": "ts_field_identifiers",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 187,
@@ -102467,15 +102467,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_identifiers",
+      "id": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_identifiers",
       "kind": "struct",
       "name": "ts_symbol_identifiers",
       "qualifiedName": "ts_symbol_identifiers",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 22,
@@ -102489,15 +102489,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "exported": false
     },
     {
-      "id": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage",
+      "id": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage",
       "kind": "struct",
       "name": "TSLanguage",
       "qualifiedName": "TSLanguage",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 20,
@@ -102511,15 +102511,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguageMetadata",
+      "id": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguageMetadata",
       "kind": "struct",
       "name": "TSLanguageMetadata",
       "qualifiedName": "TSLanguageMetadata",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 21,
@@ -102533,15 +102533,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage~1",
+      "id": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage~1",
       "kind": "struct",
       "name": "TSLanguage",
       "qualifiedName": "TSLanguage",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 107,
@@ -102555,15 +102555,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer",
+      "id": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer",
       "kind": "struct",
       "name": "TSLexer",
       "qualifiedName": "TSLexer",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 46,
@@ -102577,15 +102577,15 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
-      "id": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer~1",
+      "id": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer~1",
       "kind": "struct",
       "name": "TSLexer",
       "qualifiedName": "TSLexer",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 48,
@@ -102599,7 +102599,7 @@
         }
       },
       "language": "c",
-      "parent": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "parent": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "exported": false
     },
     {
@@ -273164,386 +273164,386 @@
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
-      "target": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
+      "target": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::language",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::language",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::tree_sitter_dotenv",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::tree_sitter_dotenv",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_alias_sequences",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_alias_sequences",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_map_entries",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_map_entries",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_map_slices",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_map_slices",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_names",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_names",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_lex",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_lex",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_lex_modes",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_lex_modes",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_non_terminal_alias_map",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_non_terminal_alias_map",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_parse_actions",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_parse_actions",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_parse_table",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_parse_table",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_primary_state_ids",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_primary_state_ids",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_small_parse_table",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_small_parse_table",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_small_parse_table_map",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_small_parse_table_map",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_map",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_map",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_metadata",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_metadata",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_names",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_names",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_identifiers",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_identifiers",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_identifiers",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_identifiers",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_calloc",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_calloc",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_free",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_free",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_malloc",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_malloc",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_realloc",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_realloc",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__assign",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__assign",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__delete",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__delete",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__erase",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__erase",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__grow",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__grow",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__reserve",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__reserve",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__splice",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__splice",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__swap",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__swap",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::contents",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::contents",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::contents~1",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::contents~1",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_capacity",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_capacity",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_end",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_end",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_size",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_size",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_size~1",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_size~1",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::old_end",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::old_end",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::swap",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::swap",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::half_size",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::half_size",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::index",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::index",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::mid_index",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::mid_index",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::range",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::range",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::range~1",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::range~1",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::set_contains",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::set_contains",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::size",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::size",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguageMetadata",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguageMetadata",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage~1",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage~1",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer~1",
+      "source": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer~1",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
@@ -691888,7 +691888,7 @@
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "external:javascript:lib::repeat",
       "kind": "calls",
       "status": "resolved_external",
@@ -691933,7 +691933,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:alias",
       "kind": "calls",
       "status": "unresolved",
@@ -691954,7 +691954,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:choice",
       "kind": "calls",
       "status": "unresolved",
@@ -692011,7 +692011,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:field",
       "kind": "calls",
       "status": "unresolved",
@@ -692044,7 +692044,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:grammar",
       "kind": "calls",
       "status": "unresolved",
@@ -692065,7 +692065,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:optional",
       "kind": "calls",
       "status": "unresolved",
@@ -692098,7 +692098,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:prec",
       "kind": "calls",
       "status": "unresolved",
@@ -692119,7 +692119,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:seq",
       "kind": "calls",
       "status": "unresolved",
@@ -692164,7 +692164,7 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "target": "unresolved:javascript:token",
       "kind": "calls",
       "status": "unresolved",
@@ -692185,351 +692185,351 @@
       ]
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::language",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::language",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::tree_sitter_dotenv",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::tree_sitter_dotenv",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_alias_sequences",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_alias_sequences",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_map_entries",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_map_entries",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_map_slices",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_map_slices",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_names",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_names",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_lex",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_lex",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_lex_modes",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_lex_modes",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_non_terminal_alias_map",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_non_terminal_alias_map",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_parse_actions",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_parse_actions",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_parse_table",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_parse_table",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_primary_state_ids",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_primary_state_ids",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_small_parse_table",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_small_parse_table",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_small_parse_table_map",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_small_parse_table_map",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_map",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_map",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_metadata",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_metadata",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_names",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_names",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_field_identifiers",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_field_identifiers",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c::ts_symbol_identifiers",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c::ts_symbol_identifiers",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_calloc",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_calloc",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_free",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_free",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_malloc",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_malloc",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_realloc",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h::ts_current_realloc",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__assign",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__assign",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__delete",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__delete",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__erase",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__erase",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__grow",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__grow",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__reserve",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__reserve",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__splice",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__splice",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::_array__swap",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::_array__swap",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::contents",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::contents",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::contents~1",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::contents~1",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_capacity",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_capacity",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_end",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_end",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_size",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_size",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::new_size~1",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::new_size~1",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::old_end",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::old_end",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h::swap",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h::swap",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::half_size",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::half_size",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::index",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::index",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::mid_index",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::mid_index",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::range",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::range",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::range~1",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::range~1",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::set_contains",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::set_contains",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "function:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::size",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "function:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::size",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguageMetadata",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguageMetadata",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage~1",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLanguage~1",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "module:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
-      "target": "struct:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer~1",
+      "source": "module:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "struct:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h::TSLexer~1",
       "kind": "defines",
       "status": "resolved_internal",
       "origin": "syntax"
@@ -699027,14 +699027,14 @@
       "origin": "import"
     },
     {
-      "source": "package:packages/extensions/editors/zed/grammars/tree-sitter-dotenv",
-      "target": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "source": "package:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv",
+      "target": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
-      "source": "package:packages/extensions/editors/zed/grammars/tree-sitter-dotenv",
+      "source": "package:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv",
       "target": "external:javascript:tree-sitter-cli",
       "kind": "depends_on",
       "status": "resolved_external",
@@ -703025,35 +703025,35 @@
     },
     {
       "source": "repository:.",
-      "target": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/grammar.js",
+      "target": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/grammar.js",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
       "source": "repository:.",
-      "target": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "target": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
       "source": "repository:.",
-      "target": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "target": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
       "source": "repository:.",
-      "target": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "target": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
     },
     {
       "source": "repository:.",
-      "target": "file:packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "target": "file:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
@@ -703788,7 +703788,7 @@
     },
     {
       "source": "repository:.",
-      "target": "package:packages/extensions/editors/zed/grammars/tree-sitter-dotenv",
+      "target": "package:packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv",
       "kind": "contains",
       "status": "resolved_internal",
       "origin": "syntax"
@@ -708207,7 +708207,7 @@
       "severity": "error",
       "kind": "parse_error",
       "message": "syntax error near `TSLanguage`; file was partially analysed",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 981,
@@ -708739,7 +708739,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 269,
@@ -708758,7 +708758,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 292,
@@ -708777,7 +708777,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 309,
@@ -708796,7 +708796,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 373,
@@ -708815,7 +708815,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/parser.c",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/parser.c",
       "range": {
         "start": {
           "line": 1011,
@@ -708834,7 +708834,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/alloc.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/alloc.h",
       "range": {
         "start": {
           "line": 50,
@@ -708853,7 +708853,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/array.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/array.h",
       "range": {
         "start": {
           "line": 287,
@@ -708872,7 +708872,7 @@
       "severity": "warning",
       "kind": "unsupported_syntax",
       "message": "parser expected a missing syntax element",
-      "file": "packages/extensions/editors/zed/grammars/tree-sitter-dotenv/src/tree_sitter/parser.h",
+      "file": "packages/extensions/editors/zed/grammars/@tracers/tree-sitter-dotenv/src/tree_sitter/parser.h",
       "range": {
         "start": {
           "line": 282,

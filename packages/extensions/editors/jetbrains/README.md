@@ -1,26 +1,26 @@
 # Tracers Dotenv for JetBrains IDEs
 
 IntelliJ Platform plugin for [tracers](https://github.com/hieudoanm/tracers) —
-dotenv (`.env`) editor support, a Kotlin port of the `tracers-vscode`
+dotenv (`.env`) editor support, a Kotlin port of the `@tracers/tracers-vscode`
 extension. Built with the `org.jetbrains.intellij.platform` Gradle plugin.
 
 ## Features
 
 - **File type** — `.env`, `.flaskenv`, `.env.*` (e.g. `.env.local`,
-  `.env.production`) and `*.env` / `*.env.*` files get the Dotenv file type
-  and icon.
+  `.env.production`) and `*.env` / `*.env.*` files get the Dotenv file type and
+  icon.
 - **Syntax highlighting** — hand-written line-oriented lexer mirroring
-  `vscode/syntaxes/dotenv.tmLanguage.json`: `#` comments, `export` prefix,
-  keys, `=`, quoted strings, bare and numeric values.
+  `vscode/syntaxes/dotenv.tmLanguage.json`: `#` comments, `export` prefix, keys,
+  `=`, quoted strings, bare and numeric values.
 - **Validation** — `DotenvInspection` runs the Kotlin port of
-  `vscode/src/dotenv.ts` on the current buffer (including unsaved changes)
-  and reports structural issues: lines without `=`, missing/whitespace
-  keys, duplicate keys, unterminated quotes.
-- **Completion** — `DotenvCompletionContributor` suggests environment
-  variable names collected from `.env*`/`*.env` files in the project
-  (same globs and exclusions as the VS Code extension). Keys already
-  defined in the current file are excluded; open unsaved buffers win over
-  disk contents. Values are never shown.
+  `vscode/src/dotenv.ts` on the current buffer (including unsaved changes) and
+  reports structural issues: lines without `=`, missing/whitespace keys,
+  duplicate keys, unterminated quotes.
+- **Completion** — `DotenvCompletionContributor` suggests environment variable
+  names collected from `.env*`/`*.env` files in the project (same globs and
+  exclusions as the VS Code extension). Keys already defined in the current file
+  are excluded; open unsaved buffers win over disk contents. Values are never
+  shown.
 
 ## Settings
 
