@@ -1,5 +1,5 @@
 {
-  "name": "angular-app",
+  "name": "@tracers/angular-app",
   "version": "1.0.0",
   "dependencies": {
     "@angular/core": "22.3.3",

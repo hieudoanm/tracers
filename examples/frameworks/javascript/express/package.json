@@ -1,5 +1,5 @@
 {
-  "name": "express-app",
+  "name": "@tracers/express-app",
   "version": "1.0.0",
   "dependencies": {
     "express": "5.3.0"

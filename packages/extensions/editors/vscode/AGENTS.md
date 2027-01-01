@@ -24,11 +24,11 @@ diagnostics, and env-key completion from workspace `.env*` files.
 ## Commands
 
 ```bash
-pnpm --filter tracers-vscode typecheck
-pnpm --filter tracers-vscode lint
-pnpm --filter tracers-vscode test
-pnpm --filter tracers-vscode build      # tsc → out/
-pnpm --filter tracers-vscode package    # → vsix/extension-vscode-tracers.vsix
+pnpm --filter @tracers/tracers-vscode typecheck
+pnpm --filter @tracers/tracers-vscode lint
+pnpm --filter @tracers/tracers-vscode test
+pnpm --filter @tracers/tracers-vscode build      # tsc → out/
+pnpm --filter @tracers/tracers-vscode package    # → vsix/extension-vscode-tracers.vsix
 ```
 
 ## Conventions

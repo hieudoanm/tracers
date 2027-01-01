@@ -1,5 +1,5 @@
 {
-  "name": "tree-sitter-dotenv",
+  "name": "@tracers/tree-sitter-dotenv",
   "version": "0.0.1",
   "description": "Tree-sitter grammar for .env (dotenv) files",
   "license": "MIT",

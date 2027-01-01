@@ -1,5 +1,5 @@
 {
-  "name": "nestjs-app",
+  "name": "@tracers/nestjs-app",
   "version": "1.0.0",
   "dependencies": {
     "@nestjs/core": "12.6.3",
