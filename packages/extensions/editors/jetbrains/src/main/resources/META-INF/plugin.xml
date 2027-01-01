@@ -4,7 +4,7 @@
     <vendor>hieudoanm</vendor>
     <description><![CDATA[
         Dotenv (.env) support for JetBrains IDEs — a port of the
-        @tracers/tracers-vscode extension.
+        tracers-vscode extension.
 
         Provides the dotenv file type (.env, .env.*, *.env, .flaskenv) with
         syntax highlighting, structural validation (missing `=`, duplicate
