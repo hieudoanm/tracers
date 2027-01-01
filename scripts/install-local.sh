@@ -75,7 +75,7 @@ install_vscode() {
   if command -v code >/dev/null 2>&1; then
     log "Installing extension: code --install-extension $vsix"
     if code --install-extension "$vsix"; then
-      log "Installed @tracers/tracers-vscode"
+      log "Installed tracers-vscode"
     else
       log "code --install-extension failed; copied $dir/extension-vscode-tracers.vsix"
       cp "$vsix" "$dir/extension-vscode-tracers.vsix"

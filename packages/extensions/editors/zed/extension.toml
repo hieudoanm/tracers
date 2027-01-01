@@ -11,4 +11,4 @@ license = "MIT"
 path = "languages/dotenv"
 
 [grammars.dotenv]
-repository = "file://./grammars/@tracers/tree-sitter-dotenv"
+repository = "file://./grammars/tree-sitter-dotenv"
